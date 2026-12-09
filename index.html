@@ -75,7 +75,14 @@ button.utility:hover{border-color:var(--accent)}
 .staff-note{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0;color:var(--muted);font-size:12px}
 @media(max-width:520px){.staff-head{display:block}.staff-actions{margin-top:12px}}
 @media (max-width:420px){.it.grand .v{font-size:18px}}
+
+/* Fixed administrator shortcut */
+.admin-side-button{position:fixed;right:0;top:45%;z-index:50;writing-mode:vertical-rl;transform:rotate(180deg);text-decoration:none;background:#d71920;color:#fff;font-weight:700;font-size:12px;letter-spacing:.08em;padding:14px 10px;border-radius:0 9px 9px 0;box-shadow:0 4px 18px #0003}
+.admin-side-button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media print{.admin-side-button{display:none}}
 </style>
+
+<a class="admin-side-button" id="adminSideButton" href="./admin.html" aria-label="Open administrator dashboard">ADMIN</a>
 
 <div class="wrap">
   <header class="staff-head">
