@@ -28,6 +28,17 @@ grant execute on function public.is_worldlink_admin() to authenticated;
 alter table public.worldlink_admins enable row level security;
 alter table public.daily_branch_reports enable row level security;
 alter table public.monthly_performance enable row level security;
+-- Public staff portal: anonymous visitors may read branch reports only.
+-- Anonymous users receive no INSERT/UPDATE/DELETE privileges.
+grant select on public.daily_branch_reports to anon;
+drop policy if exists "Public read daily branch reports" on public.daily_branch_reports;
+create policy "Public read daily branch reports" on public.daily_branch_reports
+ for select to anon using (true);
+grant select on public.monthly_performance to anon;
+drop policy if exists "Public read monthly performance" on public.monthly_performance;
+create policy "Public read monthly performance" on public.monthly_performance
+ for select to anon using (true);
+
 grant select on public.worldlink_admins to authenticated;
 drop policy if exists "Admins read own profile" on public.worldlink_admins;
 create policy "Admins read own profile" on public.worldlink_admins for select to authenticated using(user_id=(select auth.uid()));
