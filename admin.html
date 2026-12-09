@@ -80,7 +80,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--red)}textarea{min-hei
 <div class="field wide"><label>MONTHLY REVIEW / NOTES</label><textarea id="mNotes" placeholder="Performance review, gaps, action plan..."></textarea></div>
 </div><div class="actions"><button class="btn primary" id="saveMonthly">Save monthly report</button></div><p class="status" id="monthlyStatus"></p>
 </section>
-<section id="historyView" class="panel hidden"><h2>Recent reports</h2><p class="desc">Latest daily and monthly records available to this administrator.</p><div class="records" id="records"></div></section>
+<section id="historyView" class="panel"><h2>Saved branch reports</h2><p class="desc">Private administrator view · Daily and monthly records saved in Supabase. This information is not displayed on the public staff rate calculator.</p><div class="records" id="records"></div></section>
 </section>
 </main>
 </div>
@@ -106,7 +106,7 @@ async function login(){
  if(pe||!profile||!profile.is_active){await client.auth.signOut();status('loginStatus','This account is not an active WorldLink administrator. Check the admin registration SQL.','error');return}
  $('adminEmail').textContent=data.user.email;show('loginPanel',false);show('dashboard',true);await refresh();
 }
-function setTab(tab){activeTab=tab;['daily','monthly','history'].forEach(t=>{ $(''+t+'View').classList.toggle('hidden',t!==tab);document.querySelector('[data-tab="'+t+'"]').setAttribute('aria-selected',String(t===tab));})}
+function setTab(tab){activeTab=tab;['daily','monthly'].forEach(t=>{ $(t+'View').classList.toggle('hidden',t!==tab);document.querySelector('[data-tab="'+t+'"]').setAttribute('aria-selected',String(t===tab));});document.querySelector('[data-tab="history"]').setAttribute('aria-selected','false');}
 async function refresh(){
  status('dailyStatus','');status('monthlyStatus','');
  const [d,m]=await Promise.all([
@@ -116,7 +116,7 @@ async function refresh(){
  if(d.error||m.error){status('dailyStatus',(d.error||m.error).message,'error');return}
  $('dailyCount').textContent=d.data.length;$('monthlyCount').textContent=m.data.length;
  const items=[...d.data.map(x=>({kind:'Daily',date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),...m.data.map(x=>({kind:'Monthly',date:x.month_start,branch:x.branch_name,metrics:x.metrics,notes:x.notes}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,40);
- $('records').innerHTML=items.length?items.map(x=>'<article class="record"><strong>'+x.kind+' · '+x.date+' · '+(x.branch||'NBU-6')+'</strong><small>'+Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' · ')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''):'<p class="desc">No reports saved yet.</p>';
+ $('records').innerHTML=items.length?items.map(x=>'<article class="record"><strong>'+escapeHtml(x.kind)+' · '+escapeHtml(x.date)+' · '+escapeHtml(x.branch||'NBU-6')+'</strong><small>'+Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>escapeHtml(k.replaceAll('_',' '))+': '+escapeHtml(String(v))).join(' · ')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''):'<p class="desc">No reports saved yet. Save a daily or monthly report above and it will appear here.</p>';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function saveDaily(){
