@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101010"><title>WorldLink Region 7 · NBU-6 Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--panel2:#1d1d1d;--line:#303030;--ink:#f5f5f5;--muted:#aaa;--red:#e3262e;--green:#55c58a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,system-ui,sans-serif;line-height:1.5}
+a{color:inherit}.shell{max-width:1100px;margin:auto;padding:22px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand small{color:var(--red);font-weight:800;letter-spacing:.14em;font-size:10px}.brand h1{font-size:21px;margin:4px 0}.brand p{margin:0;color:var(--muted);font-size:12px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:10px 14px;border-radius:8px;font:600 12px Inter;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn.primary{background:var(--red);border-color:var(--red);color:white}.btn:disabled{opacity:.5;cursor:not-allowed}
+main{padding-top:22px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.tab[aria-selected=true]{background:var(--red);border-color:var(--red);color:white}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 4px}.desc{color:var(--muted);font-size:12px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:11px;color:#c7c7c7;font-weight:700}
+input,textarea,select{width:100%;background:#0e0e0e;color:var(--ink);border:1px solid #393939;border-radius:8px;padding:11px;font:13px Inter;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--red)}textarea{min-height:84px;resize:vertical}.wide{grid-column:1/-1}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.status{font-size:12px;color:var(--muted);margin:12px 0 0}.status.error{color:#ff8585}.status.ok{color:var(--green)}
+.hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.stat{background:var(--panel2);border:1px solid var(--line);padding:14px;border-radius:10px}.stat b{font-size:22px;display:block}.stat span{color:var(--muted);font-size:11px}
+.records{display:grid;gap:9px}.record{padding:12px;border:1px solid var(--line);border-radius:9px;background:#101010}.record strong{display:block}.record small{color:var(--muted)}
+#loginPanel{max-width:440px;margin:42px auto}.note{font-size:11px;color:var(--muted);margin-top:16px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}.top{align-items:flex-start}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:440px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.shell{padding-inline:13px}.brand h1{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><div class="brand"><small>WORLDLINK COMMUNICATIONS LTD.</small><h1>Region 7 · NBU-6</h1><p>Branch performance & operations control</p></div><a class="btn" href="./index.html">← Rate calculator</a></header>
+<main>
+<section id="setupPanel" class="panel">
+<h2>Connect your Supabase project</h2><p class="desc">Enter your project URL and publishable (anon) key. These are frontend configuration values, not your database password or service-role secret.</p>
+<div class="grid"><div class="field wide"><label>SUPABASE PROJECT URL</label><input id="projectUrl" placeholder="https://your-project-ref.supabase.co" autocomplete="url"></div><div class="field wide"><label>PUBLISHABLE / ANON KEY</label><textarea id="publicKey" placeholder="Paste your publishable key (sb_publishable_...) or legacy anon key"></textarea></div></div>
+<div class="actions"><button class="btn primary" id="connectBtn">Connect & save on this device</button></div><p class="status" id="setupStatus">Find these under Project Settings → API Keys / Data API in Supabase.</p>
+<p class="note">Do not paste a service_role key, secret key, database password, or personal access token here. Configuration is stored in this browser only.</p>
+</section>
+<section id="loginPanel" class="panel hidden">
+<h2>Administrator sign in</h2><p class="desc">Sign in using the account you created in Supabase Authentication.</p>
+<div class="field"><label>EMAIL</label><input id="email" type="email" autocomplete="username" placeholder="admin@company.com"></div><div class="field" style="margin-top:12px"><label>PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="Your password"></div>
+<div class="actions"><button class="btn primary" id="loginBtn">Sign in</button></div><p class="status" id="loginStatus"></p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="stats"><div class="stat"><b id="dailyCount">—</b><span>Daily reports loaded</span></div><div class="stat"><b id="monthlyCount">—</b><span>Monthly reports loaded</span></div><div class="stat"><b id="adminEmail">—</b><span>Signed-in administrator</span></div></div>
+<nav class="tabs"><button class="btn tab" data-tab="daily" aria-selected="true">Daily update</button><button class="btn tab" data-tab="monthly" aria-selected="false">Monthly performance</button><button class="btn tab" data-tab="history" aria-selected="false">Report history</button><button class="btn" id="refreshBtn">↻ Refresh</button><button class="btn" id="logoutBtn">Sign out</button></nav>
+<section id="dailyView" class="panel">
+<h2>Daily branch report</h2><p class="desc">Enter the day's branch activity and operational indicators.</p>
+<div class="grid">
+<div class="field"><label>REPORT DATE</label><input id="dDate" type="date"></div>
+<div class="field"><label>BRANCH</label><input id="dBranch" placeholder="e.g. Doti / Baitadi"></div>
+<div class="field"><label>INSTALLATION</label><input id="dInstallation" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>GROWTH</label><input id="dGrowth" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>ART</label><input id="dArt" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>CRM</label><input id="dCrm" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>BIZ</label><input id="dBiz" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>OPPORTUNITY</label><input id="dOpportunity" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>PAID SALES</label><input id="dPaidSales" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>CHURN</label><input id="dChurn" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>OLT UPTIME (%)</label><input id="dOlt" type="number" min="0" max="100" step=".01" placeholder="99.95"></div>
+<div class="field"><label>MTTR</label><input id="dMttr" type="number" min="0" step=".1" placeholder="Hours"></div>
+<div class="field"><label>RETAIL REVENUE (NPR)</label><input id="dRetail" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>ENTERPRISE REVENUE (NPR)</label><input id="dEnterprise" type="number" min="0" placeholder="0"></div>
+<div class="field wide"><label>NOTES / KEY UPDATES</label><textarea id="dNotes" placeholder="Branch highlights, issues, follow-ups..."></textarea></div>
+</div><div class="actions"><button class="btn primary" id="saveDaily">Save daily report</button></div><p class="status" id="dailyStatus"></p>
+</section>
+<section id="monthlyView" class="panel hidden">
+<h2>Monthly performance</h2><p class="desc">Record monthly targets, achievements, revenue and KPI notes.</p>
+<div class="grid">
+<div class="field"><label>MONTH</label><input id="mDate" type="month"></div><div class="field"><label>BRANCH</label><input id="mBranch" placeholder="Branch name"></div>
+<div class="field"><label>PAID SALES TARGET</label><input id="mTarget" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>PAID SALES ACHIEVED</label><input id="mAchieved" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>CHURN</label><input id="mChurn" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>RETAIL REVENUE (NPR)</label><input id="mRetail" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>ENTERPRISE REVENUE (NPR)</label><input id="mEnterprise" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>EBITDA (NPR)</label><input id="mEbitda" type="number" step=".01" placeholder="0"></div>
+<div class="field"><label>OLT UPTIME (%)</label><input id="mOlt" type="number" min="0" max="100" step=".01" placeholder="99.95"></div>
+<div class="field"><label>MTTR</label><input id="mMttr" type="number" min="0" step=".1" placeholder="Hours"></div>
+<div class="field"><label>MANPOWER / STAFF</label><input id="mManpower" type="number" min="0" placeholder="0"></div>
+<div class="field wide"><label>MONTHLY REVIEW / NOTES</label><textarea id="mNotes" placeholder="Performance review, gaps, action plan..."></textarea></div>
+</div><div class="actions"><button class="btn primary" id="saveMonthly">Save monthly report</button></div><p class="status" id="monthlyStatus"></p>
+</section>
+<section id="historyView" class="panel hidden"><h2>Recent reports</h2><p class="desc">Latest daily and monthly records available to this administrator.</p><div class="records" id="records"></div></section>
+</section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $=id=>document.getElementById(id);
+let client=null,activeTab='daily';
+const today=new Date();$('dDate').value=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);$('mDate').value=today.toISOString().slice(0,7);
+function status(id,msg,type=''){const e=$(id);e.textContent=msg;e.className='status '+type}
+function show(id,on){$(id).classList.toggle('hidden',!on)}
+function number(id){const v=$(id).value;return v===''?null:Number(v)}
+function config(){return {url:$('projectUrl').value.trim().replace(/\/$/,''),key:$('publicKey').value.trim()}}
+async function connect(){
+ const c=config();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(c.url)||!c.key){status('setupStatus','Enter a valid Supabase project URL and publishable/anon key.','error');return}
+ localStorage.setItem('wl7_supabase_url',c.url);localStorage.setItem('wl7_supabase_key',c.key);
+ client=window.supabase.createClient(c.url,c.key);
+ status('setupStatus','Connection configured on this device.','ok');show('setupPanel',false);show('loginPanel',true);
+}
+async function login(){
+ status('loginStatus','Signing in…');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ if(error){status('loginStatus',error.message,'error');return}
+ const {data:profile,error:pe}=await client.from('worldlink_admins').select('role,is_active').eq('user_id',data.user.id).maybeSingle();
+ if(pe||!profile||!profile.is_active){await client.auth.signOut();status('loginStatus','This account is not an active WorldLink administrator. Check the admin registration SQL.','error');return}
+ $('adminEmail').textContent=data.user.email;show('loginPanel',false);show('dashboard',true);await refresh();
+}
+function setTab(tab){activeTab=tab;['daily','monthly','history'].forEach(t=>{ $(''+t+'View').classList.toggle('hidden',t!==tab);document.querySelector('[data-tab="'+t+'"]').setAttribute('aria-selected',String(t===tab));})}
+async function refresh(){
+ status('dailyStatus','');status('monthlyStatus','');
+ const [d,m]=await Promise.all([
+  client.from('daily_branch_reports').select('id,report_date,branch_name,metrics,notes,created_at').order('report_date',{ascending:false}).limit(100),
+  client.from('monthly_performance').select('id,month_start,branch_name,metrics,notes,created_at').order('month_start',{ascending:false}).limit(100)
+ ]);
+ if(d.error||m.error){status('dailyStatus',(d.error||m.error).message,'error');return}
+ $('dailyCount').textContent=d.data.length;$('monthlyCount').textContent=m.data.length;
+ const items=[...d.data.map(x=>({kind:'Daily',date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),...m.data.map(x=>({kind:'Monthly',date:x.month_start,branch:x.branch_name,metrics:x.metrics,notes:x.notes}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,40);
+ $('records').innerHTML=items.length?items.map(x=>'<article class="record"><strong>'+x.kind+' · '+x.date+' · '+(x.branch||'NBU-6')+'</strong><small>'+Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' · ')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''):'<p class="desc">No reports saved yet.</p>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function saveDaily(){
+ const metrics={installation:number('dInstallation'),growth:number('dGrowth'),art:number('dArt'),crm:number('dCrm'),biz:number('dBiz'),opportunity:number('dOpportunity'),paid_sales:number('dPaidSales'),churn:number('dChurn'),olt_uptime:number('dOlt'),mttr:number('dMttr'),retail_revenue_npr:number('dRetail'),enterprise_revenue_npr:number('dEnterprise')};
+ const {error}=await client.from('daily_branch_reports').insert({report_date:$('dDate').value,branch_name:$('dBranch').value.trim()||null,metrics,notes:$('dNotes').value.trim()||null});
+ status('dailyStatus',error?error.message:'Daily report saved successfully.',''+(error?'error':'ok'));if(!error)await refresh();
+}
+async function saveMonthly(){
+ const month=$('mDate').value;if(!month){status('monthlyStatus','Select a month first.','error');return}
+ const metrics={paid_sales_target:number('mTarget'),paid_sales_achieved:number('mAchieved'),churn:number('mChurn'),retail_revenue_npr:number('mRetail'),enterprise_revenue_npr:number('mEnterprise'),ebitda_npr:number('mEbitda'),olt_uptime:number('mOlt'),mttr:number('mMttr'),manpower:number('mManpower')};
+ const {error}=await client.from('monthly_performance').insert({month_start:month+'-01',branch_name:$('mBranch').value.trim()||null,metrics,notes:$('mNotes').value.trim()||null});
+ status('monthlyStatus',error?error.message:'Monthly report saved successfully.',''+(error?'error':'ok'));if(!error)await refresh();
+}
+$('connectBtn').addEventListener('click',connect);$('loginBtn').addEventListener('click',login);$('saveDaily').addEventListener('click',saveDaily);$('saveMonthly').addEventListener('click',saveMonthly);$('refreshBtn').addEventListener('click',refresh);$('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();show('dashboard',false);show('loginPanel',true)});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+(function init(){const url=localStorage.getItem('wl7_supabase_url'),key=localStorage.getItem('wl7_supabase_key');if(url&&key){$('projectUrl').value=url;$('publicKey').value=key;client=window.supabase.createClient(url,key);show('setupPanel',false);show('loginPanel',true);client.auth.getSession().then(({data})=>{if(data.session){$('email').value=data.session.user.email||'';login()}})}})();
+</script>
+</body></html>
