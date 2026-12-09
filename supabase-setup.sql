@@ -38,8 +38,8 @@ grant select,insert,update,delete on public.monthly_performance to authenticated
 drop policy if exists "Authorized admins manage monthly" on public.monthly_performance;
 create policy "Authorized admins manage monthly" on public.monthly_performance for all to authenticated using(public.is_worldlink_admin()) with check(public.is_worldlink_admin());
 do $$ declare v_id uuid; v_email text; begin
- select id,email into v_id,v_email from auth.users where lower(email)=lower('YOUR_ADMIN_EMAIL');
- if v_id is null then raise exception 'Admin email not found. Replace YOUR_ADMIN_EMAIL with the exact Supabase Auth email.'; end if;
+ select id,email into v_id,v_email from auth.users where lower(email)=lower('kabijwe@gmail.com');
+ if v_id is null then raise exception 'Admin email not found. Replace kabijwe@gmail.com with the exact Supabase Auth email.'; end if;
  insert into public.worldlink_admins(user_id,email,role,is_active) values(v_id,v_email,'super_admin',true)
  on conflict(user_id) do update set email=excluded.email,role='super_admin',is_active=true;
 end $$;
