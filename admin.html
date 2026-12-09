@@ -132,6 +132,6 @@ async function saveMonthly(){
 }
 $('connectBtn').addEventListener('click',connect);$('loginBtn').addEventListener('click',login);$('saveDaily').addEventListener('click',saveDaily);$('saveMonthly').addEventListener('click',saveMonthly);$('refreshBtn').addEventListener('click',refresh);$('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();show('dashboard',false);show('loginPanel',true)});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
-(function init(){const url=localStorage.getItem('wl7_supabase_url'),key=localStorage.getItem('wl7_supabase_key');if(url&&key){$('projectUrl').value=url;$('publicKey').value=key;client=window.supabase.createClient(url,key);show('setupPanel',false);show('loginPanel',true);client.auth.getSession().then(({data})=>{if(data.session){$('email').value=data.session.user.email||'';login()}})}})();
+(function init(){const url='https://fzdjlqbepokbnubfjyni.supabase.co';const key='sb_publishable_E5pCX3rQfuDW8zjEfZnsfA_NL-HyPp-';$('projectUrl').value=url;$('publicKey').value=key;client=window.supabase.createClient(url,key);show('setupPanel',false);show('loginPanel',true);client.auth.getSession().then(({data})=>{if(data.session){$('email').value=data.session.user.email||'';login()}})})();
 </script>
 </body></html>
