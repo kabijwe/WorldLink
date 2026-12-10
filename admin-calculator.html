@@ -75,6 +75,42 @@ button.utility:hover{border-color:var(--accent)}
 .staff-note{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0;color:var(--muted);font-size:12px}
 .discount-panel{margin-top:18px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}.discount-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.discount-head strong{font-size:13px}.discount-value{font:700 20px var(--font-num);color:var(--accent)}.discount-controls{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;align-items:center;margin-top:10px}.discount-controls input[type=range]{width:100%;accent-color:var(--accent)}.discount-controls input[type=number]{width:100%;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:600 14px var(--font-num)}.discount-hint{font-size:11px;color:var(--muted);margin:7px 0 0}.it.discount-line .k,.it.discount-line .v{color:#ff777d;font-weight:700}
 @media(max-width:520px){.staff-head{display:block}.staff-actions{margin-top:12px}}
+
+.quote-details{margin-top:16px;padding:13px 15px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.quote-details h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 9px}
+.quote-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.quote-fields label{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}
+.quote-fields input{width:100%;min-width:0;padding:9px 10px;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:13px var(--font-ui)}
+.print-header{display:none}
+@media print{
+  @page{size:A4;margin:15mm}
+  :root{color-scheme:light;--bg:#fff;--surface:#fff;--surface-2:#f4f4f4;--ink:#111;--muted:#555;--line:#ccc;--accent:#c8102e;--refund:#555}
+  html,body{background:#fff!important;color:#111!important;font:10pt Arial,sans-serif!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{max-width:none;margin:0;padding:0}
+  .staff-head{padding:0 0 12px;border-bottom:2px solid #c8102e}
+  .staff-kicker{color:#c8102e!important}
+  .staff-head h1{font-size:19pt;color:#111}
+  .staff-head .sub{color:#444}
+  .staff-actions,.staff-note,.block,.discount-panel,.quote-details,.strip,.admin-side-button{display:none!important}
+  .print-header{display:block!important;margin:14px 0 12px;padding:0 0 10px;border-bottom:1px solid #bbb}
+  .print-header h2{margin:0 0 5px;font-size:16pt;color:#111}
+  .print-header p{margin:3px 0;color:#333;font-size:9pt}
+  .bill{margin:0;border:1px solid #bbb;border-radius:0;background:#fff;overflow:visible;break-inside:avoid}
+  .bill .hd{background:#f1f1f1!important;color:#111!important;border-bottom:1px solid #bbb;padding:10px 12px}
+  .bill .hd b{color:#111!important}
+  .items{padding:8px 12px 0}
+  .it{font-size:9.5pt;color:#111;border-bottom:1px solid #ddd;padding:7px 0}
+  .it .k small{color:#555}
+  .it .v{color:#111}
+  .it.discount-line .k,.it.discount-line .v{color:#b00020!important}
+  .it.grand{background:#f1f1f1!important;color:#111!important;margin:9px -12px 0;padding:12px;font-size:12pt;border-top:2px solid #777}
+  .it.grand .v{font-size:15pt;color:#111!important}
+  .tag{color:#444!important}
+  .split{padding:9px 12px 12px;color:#333}
+  footer{margin-top:14px;padding-top:8px;color:#444;border-top:1px solid #bbb;font-size:8.5pt}
+}
+@media(max-width:520px){.quote-fields{grid-template-columns:1fr}}
+
 @media (max-width:420px){.it.grand .v{font-size:18px}}
 
 /* Fixed administrator shortcut */
@@ -98,6 +134,19 @@ button.utility:hover{border-color:var(--accent)}
     </div>
   </header>
 
+<section class="quote-details" aria-label="Quotation customer details">
+  <h2>Quotation details (optional)</h2>
+  <div class="quote-fields">
+    <div><label for="customerName">Customer / organisation</label><input id="customerName" type="text" maxlength="100" placeholder="Customer name"></div>
+    <div><label for="customerPhone">Contact number</label><input id="customerPhone" type="tel" maxlength="30" placeholder="Phone number"></div>
+  </div>
+</section>
+<div class="print-header" id="printHeader">
+  <h2>PRICE QUOTATION</h2>
+  <p><strong>WorldLink Communications Ltd.</strong> · Region 7 · NBU-6</p>
+  <p id="printCustomer"></p>
+  <p id="printDate"></p>
+</div>
 <p class="staff-note">Administrator-only quotation tool. Adjust the package discount from 0% to 10%. The discount applies to the package charge only; rentals, installation charges and refundable deposits remain unchanged.</p>
 
   <div class="block">
@@ -451,7 +500,13 @@ async function verifyAdminAccess(){
 }
 verifyAdminAccess();
 
-el("printBtn").addEventListener("click", () => window.print());
+el("printBtn").addEventListener("click", () => {
+  const customer=el("customerName").value.trim();
+  const phone=el("customerPhone").value.trim();
+  el("printCustomer").textContent=[customer?("Customer: "+customer):"",phone?("Contact: "+phone):""].filter(Boolean).join(" · ") || "Customer: —";
+  el("printDate").textContent="Quotation date: "+new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"long",year:"numeric"}).format(new Date());
+  window.print();
+});
 
 </script>
 
