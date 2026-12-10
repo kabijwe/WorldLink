@@ -205,11 +205,12 @@ async function refresh(){
   ['Churn',pick(latest,'churn')],
   ['Revenue · NPR',addKnown(dailyRetail,dailyEnterprise)]
  ]);
+ const churnPct=actual(lm,'churn_pct','churn_percent_actual','churn_percentage');
  renderNumbers('monthlyNumericKpis',[
   ['Paid sales',actual(lm,'paid_sales','paid_sales_achieved')],
   ['Customer closing',actual(lm,'closing')],
-  ['Total revenue · NPR',actual(lm,'total_revenue','total_revenue_npr')],
-  ['EBITDA · NPR',actual(lm,'ebitda','ebitda_npr')]
+  ['Churn %',churnPct],
+  ['Total revenue · NPR',actual(lm,'total_revenue','total_revenue_npr')]
  ]);
  let fyLabel='No yearly data';
  let yearlyRows=[];
@@ -221,8 +222,6 @@ async function refresh(){
   fyLabel='FY '+(fyStartYear+57)+'-'+String(fyStartYear+58).slice(-2)+' · '+yearlyRows.length+' month(s) reported';
  }
  const sumYear=(...keys)=>{let total=0,count=0;for(const row of yearlyRows){const value=pick(row.metrics||{},...keys);if(value!=null&&Number.isFinite(Number(value))){total+=Number(value);count++}}return count?total:null};
- const latestYearMetrics=yearlyRows[yearlyRows.length-1]?.metrics||{};
- $('yearlyNumericKpis').insertAdjacentHTML('beforebegin','');
  const yearlyLabel=$('yearlyNumericKpis').previousElementSibling;
  if(yearlyLabel)yearlyLabel.textContent='YEARLY · '+fyLabel;
  renderNumbers('yearlyNumericKpis',[
@@ -231,7 +230,6 @@ async function refresh(){
   ['Total revenue · NPR',sumYear('total_revenue_actual','total_revenue_npr')],
   ['EBITDA · NPR',sumYear('ebitda_actual','ebitda_npr')]
  ]);
- const churnPct=actual(lm,'churn_pct','churn_percent_actual','churn_percentage');
  const detailRows=[
  ['Customer Movement','opening','Opening'],['Customer Movement','new_addition','New Addition'],['Customer Movement','churn','Churn'],['Customer Movement','closing','Closing'],['Customer Movement','growth','Growth'],['Customer Movement','paid_sales','Paid Sales'],['Customer Movement','churn_pct','Churn %'],['ARPU','arpu','ARPU for Month'],
  ['Revenue','retail_operating_income','Retail Operating Income'],['Revenue','retail_revenue','Retail Revenue'],['Revenue','otc_revenue','OTC Revenue'],['Revenue','equipment_sales','Equipment Sales'],['Revenue','enterprise_operating_income','Enterprise Operating Income'],['Revenue','enterprise_revenue','Enterprise Revenue'],['Revenue','vas','VAS'],['Revenue','total_revenue','Total Revenue'],
