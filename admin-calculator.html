@@ -300,7 +300,7 @@ function renderBiz(){
   const host = el("bizplans");
   host.textContent = "";
   BIZ.forEach(p => {
-    opt(host, "bz-" + p.id, p.tier + " " + p.bw + ' <span class="ont">' + rs(p.fee) + "</span>",
+    opt(host, "bz-" + p.id, p.tier + " " + p.bw + ' <span class="ont">' + rs(p.fee-Math.round(p.fee*discountPct/100)) + (discountPct>0?" net":"") + "</span>",
         p.id === bizId, () => {
           bizId = p.id;
           if (apQty > p.aps) apQty = p.aps;
