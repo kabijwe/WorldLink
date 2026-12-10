@@ -53,10 +53,14 @@ input:focus,textarea:focus,select:focus{border-color:var(--red)}textarea{min-hei
 </section>
 <section id="dashboard" class="hidden">
 <div class="stats"><div class="stat"><b id="dailyCount">—</b><span>Daily reports loaded</span></div><div class="stat"><b id="monthlyCount">—</b><span>Monthly reports loaded</span></div><div class="stat"><b id="adminEmail">—</b><span>Signed-in administrator</span></div></div>
-<nav class="tabs"><button class="btn tab" data-tab="overview" aria-selected="true">Overview</button><button class="btn tab" data-tab="daily" aria-selected="false">Daily update</button><button class="btn tab" data-tab="monthly" aria-selected="false">Monthly performance</button><button class="btn tab" data-tab="history" aria-selected="false">Report history</button><button class="btn tab" data-tab="calculator" aria-selected="false">Discount calculator</button><button class="btn" id="refreshBtn">↻ Refresh</button><button class="btn" id="logoutBtn">Sign out</button></nav>
+<nav class="tabs"><button class="btn tab" data-tab="overview" aria-selected="true">Overview</button><a class="btn" href="./data-entry.html">＋ Data entry (Daily / Monthly / Quarterly)</a><button class="btn tab" data-tab="daily" aria-selected="false">Daily update</button><button class="btn tab" data-tab="monthly" aria-selected="false">Monthly performance</button><button class="btn tab" data-tab="history" aria-selected="false">Report history</button><button class="btn tab" data-tab="calculator" aria-selected="false">Discount calculator</button><button class="btn" id="refreshBtn">↻ Refresh</button><button class="btn" id="logoutBtn">Sign out</button></nav>
 <section id="overviewView" class="panel">
 <h2>Region 7 · NBU-6 performance overview</h2><p class="desc">Latest saved branch performance figures and recent reports. Visible only to signed-in administrators.</p>
-<div class="stats" id="overviewKpis"><div class="stat"><span>Latest installations</span><b>—</b></div><div class="stat"><span>Latest paid sales</span><b>—</b></div><div class="stat"><span>Retail revenue (NPR)</span><b>—</b></div><div class="stat"><span>Enterprise revenue (NPR)</span><b>—</b></div></div>
+<div class="stats" id="overviewKpis"><div class="stat"><span>Latest installations</span><b>—</b></div><div class="stat"><span>Paid sales</span><b>—</b></div><div class="stat"><span>Total revenue · NPR</span><b>—</b></div><div class="stat"><span>EBITDA · NPR</span><b>—</b></div></div>
+<div class="stats"><div class="stat"><span>Customer closing</span><b id="kpiClosing">—</b></div><div class="stat"><span>Churn %</span><b id="kpiChurn">—</b></div><div class="stat"><span>Retail revenue</span><b id="kpiRetail">—</b></div><div class="stat"><span>Enterprise revenue</span><b id="kpiEnterprise">—</b></div></div>
+<div class="panel" style="margin-top:14px"><h2>Revenue trend</h2><p class="desc">Monthly target vs actual · NPR</p><canvas id="revenueChart" height="110"></canvas></div>
+<div class="panel"><h2>Customer movement</h2><p class="desc">New additions, churn and closing customer base</p><canvas id="customerChart" height="110"></canvas></div>
+<div class="panel"><h2>Profitability trend</h2><p class="desc">EBITDA and PBBT · NPR</p><canvas id="profitChart" height="110"></canvas></div>
 <h2 style="margin-top:20px">Latest daily & monthly reports</h2><div class="records" id="overviewReports"><p class="desc">Reports will appear here after loading.</p></div>
 </section>
 <section id="dailyView" class="panel hidden">
@@ -102,7 +106,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--red)}textarea{min-hei
 </section>
 </main>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let client=null,activeTab='overview';
@@ -167,6 +171,8 @@ async function login(){
  $('adminEmail').textContent=data.user.email;show('loginPanel',false);show('dashboard',true);setTab('overview');await refresh();
 }
 function setTab(tab){activeTab=tab;['overview','daily','monthly','history','calculator'].forEach(t=>{ $(t+'View').classList.toggle('hidden',t!==tab);document.querySelector('[data-tab="'+t+'"]').setAttribute('aria-selected',String(t===tab));});}
+let wlCharts={};
+function drawChart(id,type,labels,sets){const el=$(id);if(!el)return;if(wlCharts[id])wlCharts[id].destroy();wlCharts[id]=new Chart(el,{type,data:{labels,datasets:sets.map(x=>({label:x.label,data:x.data,borderWidth:2,tension:.3,fill:false}))},options:{responsive:true,plugins:{legend:{labels:{color:'#ddd'}}},scales:{x:{ticks:{color:'#aaa'},grid:{color:'#292929'}},y:{ticks:{color:'#aaa'},grid:{color:'#292929'}}}}});}
 async function refresh(){
  status('dailyStatus','');status('monthlyStatus','');
  const [d,m]=await Promise.all([
@@ -175,13 +181,24 @@ async function refresh(){
  ]);
  if(d.error||m.error){status('dailyStatus',(d.error||m.error).message,'error');return}
  $('dailyCount').textContent=d.data.length;$('monthlyCount').textContent=m.data.length;
- const latest=d.data[0]?.metrics||{};
- const kpis=[['Latest installations',latest.installation],['Latest paid sales',latest.paid_sales],['Retail revenue (NPR)',latest.retail_revenue_npr],['Enterprise revenue (NPR)',latest.enterprise_revenue_npr]];
- $('overviewKpis').innerHTML=kpis.map(([label,value])=>'<div class="stat"><span>'+escapeHtml(label)+'</span><b>'+escapeHtml(value==null?'—':Number(value).toLocaleString('en-IN'))+'</b></div>').join('');
- const latestItems=[...d.data.map(x=>({kind:'Daily',date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),...m.data.map(x=>({kind:'Monthly',date:x.month_start,branch:x.branch_name,metrics:x.metrics,notes:x.notes}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
- $('overviewReports').innerHTML=latestItems.length?latestItems.map(x=>'<article class="record"><strong>'+escapeHtml(x.kind)+' · '+escapeHtml(x.date)+' · '+escapeHtml(x.branch||'NBU-6')+'</strong><small>'+Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>escapeHtml(k.replaceAll('_',' '))+': '+escapeHtml(String(v))).join(' · ')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''):'<p class="desc">No reports saved yet. Add a daily or monthly report to get started.</p>';
- const items=[...d.data.map(x=>({kind:'Daily',date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),...m.data.map(x=>({kind:'Monthly',date:x.month_start,branch:x.branch_name,metrics:x.metrics,notes:x.notes}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,40);
- $('records').innerHTML=items.length?items.map(x=>'<article class="record"><strong>'+escapeHtml(x.kind)+' · '+escapeHtml(x.date)+' · '+escapeHtml(x.branch||'NBU-6')+'</strong><small>'+Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>escapeHtml(k.replaceAll('_',' '))+': '+escapeHtml(String(v))).join(' · ')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''):'<p class="desc">No reports saved yet. Save a daily or monthly report above and it will appear here.</p>';
+ const monthRows=m.data.filter(x=>(x.metrics||{}).period_type!=='quarterly').sort((a,b)=>a.month_start.localeCompare(b.month_start));
+ const latestMonth=monthRows[monthRows.length-1],lm=latestMonth?.metrics||{},latest=d.data[0]?.metrics||{};
+ const pick=(o,...keys)=>{for(const k of keys)if(o[k]!==undefined&&o[k]!==null)return o[k];return null};
+ const fmt=v=>v==null?'—':Number(v).toLocaleString('en-IN');
+ const kpis=[['Latest installations',pick(latest,'installation')],['Paid sales',pick(lm,'paid_sales_achieved','paid_sales_actual','paid_sales')??pick(latest,'paid_sales')],['Total revenue · NPR',pick(lm,'total_revenue_actual','total_revenue_npr')],['EBITDA · NPR',pick(lm,'ebitda_npr','ebitda_actual')]];
+ $('overviewKpis').innerHTML=kpis.map(([label,value])=>'<div class="stat"><span>'+escapeHtml(label)+'</span><b>'+escapeHtml(fmt(value))+'</b></div>').join('');
+ $('kpiClosing').textContent=fmt(pick(lm,'closing_actual','closing'));
+ $('kpiChurn').textContent=(pick(lm,'churn_percent_actual','churn_percentage')==null?'—':fmt(pick(lm,'churn_percent_actual','churn_percentage'))+'%');
+ $('kpiRetail').textContent=fmt(pick(lm,'retail_revenue_actual','retail_revenue_npr'));
+ $('kpiEnterprise').textContent=fmt(pick(lm,'enterprise_revenue_actual','enterprise_revenue_npr'));
+ const labels=monthRows.map(x=>x.metrics?.period_label||x.month_start.slice(0,7));
+ drawChart('revenueChart','line',labels,[{label:'Revenue target',data:monthRows.map(x=>pick(x.metrics||{},'total_revenue_target'))},{label:'Revenue actual',data:monthRows.map(x=>pick(x.metrics||{},'total_revenue_actual','total_revenue_npr'))}]);
+ drawChart('customerChart','bar',labels,[{label:'New additions',data:monthRows.map(x=>pick(x.metrics||{},'new_addition_actual','new_addition'))},{label:'Churn',data:monthRows.map(x=>pick(x.metrics||{},'churn_actual','churn'))},{label:'Closing',data:monthRows.map(x=>pick(x.metrics||{},'closing_actual','closing'))}]);
+ drawChart('profitChart','line',labels,[{label:'EBITDA',data:monthRows.map(x=>pick(x.metrics||{},'ebitda_actual','ebitda_npr'))},{label:'PBBT',data:monthRows.map(x=>pick(x.metrics||{},'pbbt_actual','pbbt_npr'))}]);
+ const latestItems=[...d.data.map(x=>({kind:'Daily',date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),...m.data.map(x=>({kind:(x.metrics||{}).period_type==='quarterly'?'Quarterly':'Monthly',date:x.month_start,branch:x.branch_name,metrics:x.metrics,notes:x.notes}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+ $('overviewReports').innerHTML=latestItems.length?latestItems.map(x=>'<article class="record"><strong>'+escapeHtml(x.kind)+' · '+escapeHtml(x.date)+' · '+escapeHtml(x.branch||'NBU-6')+'</strong><small>'+Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>escapeHtml(k.replaceAll('_',' '))+': '+escapeHtml(String(v))).join(' · ')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''):'<p class="desc">No reports saved yet. Add a report using Data entry.</p>';
+ const items=[...d.data.map(x=>({kind:'Daily',date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),...m.data.map(x=>({kind:(x.metrics||{}).period_type==='quarterly'?'Quarterly':'Monthly',date:x.month_start,branch:x.branch_name,metrics:x.metrics,notes:x.notes}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,60);
+ $('records').innerHTML=items.length?items.map(x=>'<article class="record"><strong>'+escapeHtml(x.kind)+' · '+escapeHtml(x.date)+' · '+escapeHtml(x.branch||'NBU-6')+'</strong><small>'+Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>escapeHtml(k.replaceAll('_',' '))+': '+escapeHtml(String(v))).join(' · ')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''):'<p class="desc">No reports saved yet.</p>';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function saveDaily(){
