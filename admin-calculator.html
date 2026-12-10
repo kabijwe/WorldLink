@@ -1,0 +1,458 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>WorldLink Admin · Discounted Rate Calculator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* One screen: three numbered choices down the page, bill underneath. */
+:root{
+  --bg:#090909; --surface:#151515; --surface-2:#1d1d1d;
+  --ink:#f5f5f5; --muted:#aaa; --line:#303030;
+  --accent:#e3262e; --accent-ink:#ffffff; --refund:#ff777d;
+  --font-ui:"Archivo","Segoe UI",system-ui,sans-serif;
+  --font-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#090909; --surface:#151515; --surface-2:#1d1d1d;
+  --ink:#f5f5f5; --muted:#aaa; --line:#303030;
+  --accent:#e3262e; --accent-ink:#ffffff; --refund:#ff777d;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --surface:#171e28; --surface-2:#1e2632;
+  --ink:#e7edf5; --muted:#97a3b4; --line:#2b3441;
+  --accent:#3fd0b8; --accent-ink:#06211d; --refund:#6ea4ff;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);line-height:1.45}
+.wrap{max-width:820px;margin:0 auto;padding-inline:16px;padding-block:24px 48px}
+h1{font-size:20px;font-weight:700;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:12.5px;margin:3px 0 0}
+
+.block{margin-top:20px}
+.block h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.n{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;
+   background:var(--accent);color:var(--accent-ink);font-family:var(--font-num);font-size:11px;font-weight:600;letter-spacing:0}
+.opts{display:flex;flex-wrap:wrap;gap:7px}
+button.opt{appearance:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);background:var(--surface);
+  border:1px solid var(--line);border-radius:8px;padding:8px 13px;cursor:pointer;white-space:nowrap}
+button.opt:hover{color:var(--ink);border-color:var(--accent)}
+button.opt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.opt[disabled]{opacity:.35;cursor:not-allowed}
+button.opt[disabled]:hover{color:var(--muted);border-color:var(--line)}
+button.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.opt .ont{font-weight:500;opacity:.75;font-size:12px}
+button.opt.qty{min-width:40px;text-align:center;font-family:var(--font-num);font-size:14px}
+.hint{font-size:11.5px;color:var(--muted);margin:7px 0 0}
+
+.bill{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:24px;overflow:hidden}
+.bill .hd{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface-2);
+  font-size:12.5px;font-weight:600;color:var(--muted)}
+.bill .hd b{color:var(--ink)}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:12px 16px 0}
+.strip button{appearance:none;font:inherit;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;
+  padding:8px 4px;cursor:pointer;color:var(--muted);display:flex;flex-direction:column;gap:1px;align-items:center;min-width:0}
+.strip button:hover{color:var(--ink)}
+.strip button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--surface));color:var(--ink)}
+.strip .t{font-size:10.5px;font-weight:700;letter-spacing:.07em}
+.strip .v{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:13px;font-weight:600}
+.items{padding:10px 16px 0}
+.it{display:flex;justify-content:space-between;gap:14px;padding:6px 0;font-size:13.5px;border-bottom:1px dashed var(--line)}
+.it .k{min-width:0}
+.it .k small{display:block;font-size:11px;color:var(--muted)}
+.it .v{font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.it.grand{background:var(--surface-2);margin:10px -16px 0;padding:14px 16px;font-size:16px;font-weight:700;
+  border-bottom:0;border-top:1px solid var(--line)}
+.it.grand .v{font-size:21px}
+.tag{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--refund);
+  border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-left:7px;vertical-align:1px}
+.split{padding:9px 16px 13px;font-size:11.5px;color:var(--muted)}
+footer{margin-top:20px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:11.5px}
+.staff-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.staff-kicker{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--accent);margin-bottom:5px}
+.staff-actions{display:flex;gap:7px;flex-wrap:wrap}
+button.utility{appearance:none;font:inherit;font-size:12px;font-weight:700;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+button.utility:hover{border-color:var(--accent)}
+.staff-note{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0;color:var(--muted);font-size:12px}
+.discount-panel{margin-top:18px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}.discount-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.discount-head strong{font-size:13px}.discount-value{font:700 20px var(--font-num);color:var(--accent)}.discount-controls{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;align-items:center;margin-top:10px}.discount-controls input[type=range]{width:100%;accent-color:var(--accent)}.discount-controls input[type=number]{width:100%;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:600 14px var(--font-num)}.discount-hint{font-size:11px;color:var(--muted);margin:7px 0 0}.it.discount-line .k,.it.discount-line .v{color:#ff777d;font-weight:700}
+@media(max-width:520px){.staff-head{display:block}.staff-actions{margin-top:12px}}
+@media (max-width:420px){.it.grand .v{font-size:18px}}
+
+/* Fixed administrator shortcut */
+.admin-side-button{position:fixed;right:0;top:45%;z-index:50;writing-mode:vertical-rl;transform:rotate(180deg);text-decoration:none;background:#d71920;color:#fff;font-weight:700;font-size:12px;letter-spacing:.08em;padding:14px 10px;border-radius:0 9px 9px 0;box-shadow:0 4px 18px #0003}
+.admin-side-button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media print{.admin-side-button{display:none}}
+</style>
+
+
+
+<div class="wrap">
+  <header class="staff-head">
+    <div>
+      <div class="staff-kicker">ADMINISTRATOR TOOL · DISCOUNTED QUOTATIONS</div>
+      <h1>WorldLink Communications</h1>
+      <p class="sub">Region 7 · NBU-6 — Retail &amp; BIZ 24</p>
+    </div>
+    <div class="staff-actions">
+      <a class="utility" href="./admin.html" style="text-decoration:none">← Admin dashboard</a>
+      <button type="button" class="utility" id="printBtn">Print quotation</button>
+    </div>
+  </header>
+
+<p class="staff-note">Administrator-only quotation tool. Adjust the package discount from 0% to 10%. The discount applies to the package charge only; rentals, installation charges and refundable deposits remain unchanged.</p>
+
+  <div class="block">
+    <h2>Service</h2>
+    <div class="opts" id="kinds"></div>
+  </div>
+
+  <div id="retail">
+  <div class="block">
+    <h2><span class="n">1</span>Package</h2>
+    <div class="opts" id="plans"></div>
+  </div>
+
+  <div class="block">
+    <h2><span class="n">2</span>IPTV</h2>
+    <div class="opts" id="tvs"></div>
+    <div class="opts" id="boxes" style="margin-top:7px"></div>
+    <p class="hint" id="tvhint"></p>
+  </div>
+
+  <div class="block">
+    <h2><span class="n">3</span>Beacon router</h2>
+    <div class="opts" id="beacons"></div>
+    <p class="hint" id="bchint"></p>
+  </div>
+
+  </div><!-- /retail -->
+
+  <div id="biz" hidden>
+    <div class="block">
+      <h2><span class="n">1</span>BIZ 24 plan</h2>
+      <div class="opts" id="bizplans"></div>
+    </div>
+    <div class="block">
+      <h2><span class="n">2</span>Access points</h2>
+      <div class="opts" id="aps"></div>
+      <p class="hint" id="aphint"></p>
+    </div>
+    <div class="block">
+      <h2><span class="n">3</span>ATV</h2>
+      <div class="opts" id="batv"></div>
+      <p class="hint" id="atvhint"></p>
+    </div>
+  </div>
+
+
+  <section class="discount-panel" aria-label="Package discount control">
+    <div class="discount-head"><strong>Package charge discount</strong><span class="discount-value" id="discountValue">0%</span></div>
+    <div class="discount-controls"><input id="discountSlider" type="range" min="0" max="10" step="0.5" value="0" aria-label="Discount percentage, maximum 10 percent"><input id="discountInput" type="number" min="0" max="10" step="0.5" value="0" aria-label="Discount percentage"></div>
+    <p class="discount-hint">Maximum allowed: 10%. Discount is calculated on the package charge only. ONT/router rentals, drop-wire, TV/ATV, Beacon, AP charges and refundable deposits are not discounted.</p>
+  </section>
+
+  <section class="bill">
+    <div class="hd" id="billhd"></div>
+    <div class="strip" id="strip"></div>
+    <div class="items" id="items"></div>
+    <p class="split" id="split"></p>
+  </section>
+
+  <footer>Deposits are refundable on surrender of the device. Package charge, rental and drop-wire are not.</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const TERMS = [{k:"1M",m:1},{k:"3M",m:3},{k:"6M",m:6},{k:"12M",m:12}];
+
+// Package charge: plan → ONT type → bandwidth → [1M, 3M, 6M, 12M]
+const PKG = {
+  net:{
+    "5G":{50:[1100,3200,6270,11200], 80:[1200,3500,6840,12240], 100:[1400,4100,7980,14280],
+          150:[1500,4400,8550,15300], 200:[1650,4800,9405,16830]},
+    "6G":{200:[1650,4800,9405,16830], 400:[1800,5250,10260,18360],
+          500:[1900,5500,10830,19400], 600:[2100,6100,11970,22600]}
+  },
+  tv1:{
+    "5G":{50:[1350,3900,7470,13600], 80:[1450,4200,8040,14640], 100:[1650,4800,9180,16680],
+          150:[1750,5100,9750,17700], 200:[1900,5500,10605,19230]},
+    "6G":{200:[1900,5500,10605,19230], 400:[2050,5950,11460,20760],
+          500:[2150,6200,12030,21800], 600:[2350,6800,13170,25000]}
+  },
+  tv2:{"6G":{400:[2300,6650,12660,23160], 500:[2400,6900,13230,24200], 600:[2600,7500,14370,27400]}},
+  tv3:{"6G":{500:[2650,7600,14430,26600], 600:[2850,8200,15570,29800]}}
+};
+
+const ONT = {
+  "5G":{name:"Dual-Band", rental:[3390,2260,1695,1130], deposit:[1000,1000,1000,1000], drop:[1130,1130,1130,1130]},
+  "6G":{name:"Wi-Fi 6",   rental:[3390,2260,1695,1130], deposit:[1000,1000,1000,1000], drop:[1130,1130,1130,1130]}
+};
+
+const DEVS = {
+  "STB":        {primary:[3390,2260,1695,1130], secondary:[2260,2260,2260,2260], deposit:[1000,1000,1000,1000]},
+  "ATV":        {primary:[3390,2825,2825,2260], secondary:[3390,3390,3390,3390], deposit:[1000,1000,1000,1000]},
+  "Beacon 1.1": {primary:[2825,2825,2260,1695], secondary:[3390,3390,3390,3390], deposit:[1500,1500,1500,1500]},
+  "Beacon 3.1": {primary:[3955,3390,2825,2260], secondary:[3390,3390,3390,3390], deposit:[1500,1500,1500,1500]}
+};
+
+// Beacon 1.1 on 5G plans of 100 Mbps and up (max 2); Beacon 3.1 on any 6G plan (max 3).
+const BEACON_MAX = {"Beacon 1.1":2, "Beacon 3.1":3};
+const beaconFor = (o, b) => o === "6G" ? "Beacon 3.1" : (b >= 100 ? "Beacon 1.1" : null);
+
+// BIZ 24 rate sheet — all plans run 12 months (365 days), charge includes VAT.
+// Every deposit on that sheet is Rs 1,500 and refundable: ONU, router and each AP.
+const BIZ_DEPOSIT = 1500;
+// ATV is the only set-top box on BIZ 24: up to 6 per connection.
+const BIZ_ATV = {max:6, rental:2260, deposit:1500, replacement:1695};
+const BIZ = [
+  {id:"72587",  tier:"Rise", bw:"200 Mbps", fee:33900,  aps:2},
+  {id:"72588",  tier:"Rise", bw:"250 Mbps", fee:39550,  aps:2},
+  {id:"72589",  tier:"Rise", bw:"300 Mbps", fee:45200,  aps:2},
+  {id:"725810", tier:"Gro",  bw:"300 Mbps", fee:50850,  aps:3},
+  {id:"725811", tier:"Gro",  bw:"400 Mbps", fee:62150,  aps:3},
+  {id:"725812", tier:"Gro",  bw:"600 Mbps", fee:73450,  aps:3},
+  {id:"725813", tier:"Pro",  bw:"600 Mbps", fee:84750,  aps:4},
+  {id:"725814", tier:"Pro",  bw:"800 Mbps", fee:101700, aps:4},
+  {id:"725815", tier:"Pro",  bw:"1 Gbps",   fee:135600, aps:4}
+];
+
+const rs = n => n.toLocaleString("en-IN");
+const el = id => document.getElementById(id);
+
+// ---- selections --------------------------------------------------------
+let service = "retail";                  // retail | biz
+let ont = "5G", bw = 100, tvQty = 0, box = "STB", beaconQty = 0, ti = 3;
+let bizId = BIZ[0].id, apQty = 0, atvQty = 0;
+let discountPct = 0;
+
+const packKey = () => tvQty === 0 ? "net" : "tv" + tvQty;
+const sold = (n, o, b) => !!(PKG["tv" + n] && PKG["tv" + n][o] && PKG["tv" + n][o][b]);
+
+// every bandwidth sold, each carrying its ONT type
+function allPlans(){
+  const out = [];
+  Object.keys(PKG.net).forEach(o =>
+    Object.keys(PKG.net[o]).map(Number).forEach(b => out.push([o, b])));
+  return out.sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1));
+}
+
+// ---- the bill ----------------------------------------------------------
+function quote(i){
+  const o = ONT[ont];
+  const lines = [
+    {k:"Package charge", s:TERMS[i].k + " subscription", v:PKG[packKey()][ont][bw][i]},
+    ...(discountPct>0?[{k:"Package discount ("+discountPct+"%)",s:"applied to package charge only",v:-Math.round(PKG[packKey()][ont][bw][i]*discountPct/100),discount:true}]:[]),
+    {k:"ONT rental", s:o.name + ", incl. VAT", v:o.rental[i]},
+    {k:"Drop-wire", s:"installation cable", v:o.drop[i]},
+    {k:"ONT deposit", s:"", v:o.deposit[i], refund:true}
+  ];
+  if (tvQty > 0){
+    const d = DEVS[box], dn = box === "ATV" ? "ATV (Android STB)" : "NetTV STB";
+    lines.push({k:dn + " rental — 1st box", s:"incl. VAT", v:d.primary[i]});
+    if (tvQty > 1) lines.push({k:dn + " rental — additional × " + (tvQty - 1), s:"incl. VAT", v:d.secondary[i] * (tvQty - 1)});
+    lines.push({k:dn + " deposit × " + tvQty, s:"", v:d.deposit[i] * tvQty, refund:true});
+  }
+  const model = beaconFor(ont, bw);
+  if (beaconQty > 0 && model){
+    const bd = DEVS[model];
+    lines.push({k:model + " rental — 1st unit", s:"incl. VAT", v:bd.primary[i]});
+    if (beaconQty > 1) lines.push({k:model + " rental — additional × " + (beaconQty - 1), s:"incl. VAT", v:bd.secondary[i] * (beaconQty - 1)});
+    lines.push({k:model + " deposit × " + beaconQty, s:"", v:bd.deposit[i] * beaconQty, refund:true});
+  }
+  return lines;
+}
+const total = ls => ls.reduce((s, l) => s + l.v, 0);
+
+function opt(host, id, label, on, click, cls, off){
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "opt" + (cls ? " " + cls : "");
+  b.id = id;
+  b.innerHTML = label;
+  b.setAttribute("aria-pressed", String(on));
+  if (off){ b.disabled = true; } else { b.addEventListener("click", click); }
+  host.appendChild(b);
+  return b;
+}
+
+const bizPlan = () => BIZ.find(p => p.id === bizId);
+
+function bizQuote(){
+  const p = bizPlan();
+  const lines = [
+    {k:"Package charge", s:"yearly, 365 days, VAT incl.", v:p.fee},
+    ...(discountPct>0?[{k:"Package discount ("+discountPct+"%)",s:"applied to package charge only",v:-Math.round(p.fee*discountPct/100),discount:true}]:[]),
+    {k:"ONU deposit", s:"", v:BIZ_DEPOSIT, refund:true},
+    {k:"Router deposit", s:"", v:BIZ_DEPOSIT, refund:true}
+  ];
+  for (let i = 1; i <= apQty; i++)
+    lines.push({k:"AP" + i + " deposit", s:"", v:BIZ_DEPOSIT, refund:true});
+  if (atvQty > 0){
+    lines.push({k:"ATV rental × " + atvQty, s:rs(BIZ_ATV.rental) + " per STB, yearly", v:BIZ_ATV.rental * atvQty});
+    lines.push({k:"ATV deposit × " + atvQty, s:rs(BIZ_ATV.deposit) + " per STB", v:BIZ_ATV.deposit * atvQty, refund:true});
+  }
+  return lines;
+}
+
+function renderBiz(){
+  el("retail").hidden = true;
+  el("biz").hidden = false;
+
+  const host = el("bizplans");
+  host.textContent = "";
+  BIZ.forEach(p => {
+    opt(host, "bz-" + p.id, p.tier + " " + p.bw + ' <span class="ont">' + rs(p.fee) + "</span>",
+        p.id === bizId, () => {
+          bizId = p.id;
+          if (apQty > p.aps) apQty = p.aps;
+          render();
+        });
+  });
+
+  const max = bizPlan().aps;
+  const ah = el("aps");
+  ah.textContent = "";
+  opt(ah, "ap-0", "None", apQty === 0, () => { apQty = 0; render(); });
+  for (let q = 1; q <= 4; q++)
+    opt(ah, "ap-" + q, String(q), apQty === q, () => { apQty = q; render(); }, "qty", q > max);
+  el("aphint").textContent = "BIZ 24 " + bizPlan().tier + " supports up to " + max +
+    " access points. Each AP carries a Rs " + rs(BIZ_DEPOSIT) + " refundable deposit.";
+
+  const th = el("batv");
+  th.textContent = "";
+  opt(th, "atv-0", "None", atvQty === 0, () => { atvQty = 0; render(); });
+  for (let q = 1; q <= BIZ_ATV.max; q++)
+    opt(th, "atv-" + q, String(q), atvQty === q, () => { atvQty = q; render(); }, "qty");
+  el("atvhint").textContent = "ATV is the only set-top box on BIZ 24, up to " + BIZ_ATV.max +
+    " per connection. Rental Rs " + rs(BIZ_ATV.rental) + " per STB yearly, deposit Rs " +
+    rs(BIZ_ATV.deposit) + " per STB refundable. Replacement costs Rs " + rs(BIZ_ATV.replacement) + " per STB.";
+
+  const p = bizPlan();
+  el("billhd").innerHTML = "<b>BIZ 24 " + p.tier + " " + p.bw + "</b> · " +
+    (apQty ? apQty + (apQty === 1 ? " AP" : " APs") : "no AP") +
+    (atvQty ? " · " + atvQty + " ATV" : "") + " · 1 year · ID " + p.id;
+  el("strip").textContent = "";
+  paint(bizQuote());
+}
+
+// writes the itemised lines, grand total and the refundable split
+function paint(lines){
+  const sum = total(lines);
+  const refundable = lines.filter(l => l.refund).reduce((s, l) => s + l.v, 0);
+  const items = el("items");
+  items.textContent = "";
+  lines.forEach(l => {
+    const row = document.createElement("div");
+    row.className = "it" + (l.discount ? " discount-line" : "");
+    row.innerHTML = '<span class="k">' + l.k + (l.refund ? '<span class="tag">refundable</span>' : '') +
+      (l.s ? '<small>' + l.s + '</small>' : '') + '</span><span class="v">' + rs(l.v) + '</span>';
+    items.appendChild(row);
+  });
+  const g = document.createElement("div");
+  g.className = "it grand";
+  g.innerHTML = '<span class="k">Total payable</span><span class="v">Rs ' + rs(sum) + '</span>';
+  items.appendChild(g);
+  el("split").textContent = "Refundable deposit Rs " + rs(refundable) +
+    " · non-refundable Rs " + rs(sum - refundable) + ".";
+}
+
+function render(){
+  el("discountValue").textContent=discountPct+"%";
+  el("discountSlider").value=String(discountPct);
+  el("discountInput").value=String(discountPct);
+  const kinds = el("kinds");
+  kinds.textContent = "";
+  opt(kinds, "sv-retail", "Retail", service === "retail", () => { service = "retail"; render(); });
+  opt(kinds, "sv-biz", "BIZ 24", service === "biz", () => { service = "biz"; render(); });
+  if (service === "biz") return renderBiz();
+  el("retail").hidden = false;
+  el("biz").hidden = true;
+
+  // 1 — package
+  const plans = el("plans");
+  plans.textContent = "";
+  allPlans().forEach(([o, b]) => {
+    opt(plans, "pl-" + o + b, b + ' Mbps <span class="ont">' + o + "</span>", o === ont && b === bw, () => {
+      ont = o; bw = b;
+      if (tvQty > 0 && !sold(tvQty, o, b)) tvQty = sold(1, o, b) ? 1 : 0;
+      const m = beaconFor(o, b);
+      if (!m) beaconQty = 0;
+      else if (beaconQty > BEACON_MAX[m]) beaconQty = BEACON_MAX[m];
+      render();
+    });
+  });
+
+  // 2 — IPTV count, then the box type once a TV is chosen
+  const tvs = el("tvs");
+  tvs.textContent = "";
+  opt(tvs, "tv-0", "None", tvQty === 0, () => { tvQty = 0; render(); });
+  [1,2,3].forEach(n => {
+    const ok = sold(n, ont, bw);
+    opt(tvs, "tv-" + n, n + (n === 1 ? " TV" : " TVs"), tvQty === n,
+        () => { tvQty = n; render(); }, null, !ok);
+  });
+
+  const boxes = el("boxes");
+  boxes.textContent = "";
+  if (tvQty > 0){
+    opt(boxes, "bx-stb", "NetTV STB", box === "STB", () => { box = "STB"; render(); });
+    opt(boxes, "bx-atv", "ATV (Android STB)", box === "ATV", () => { box = "ATV"; render(); });
+  }
+  el("tvhint").textContent = (ont === "5G" && tvQty <= 1)
+    ? "2 TVs and 3 TVs are sold on 6G plans only."
+    : "";
+
+  // 3 — Beacon
+  const model = beaconFor(ont, bw);
+  const bcs = el("beacons");
+  bcs.textContent = "";
+  opt(bcs, "bc-0", "None", beaconQty === 0, () => { beaconQty = 0; render(); }, null, !model);
+  if (model){
+    for (let q = 1; q <= BEACON_MAX[model]; q++){
+      opt(bcs, "bc-" + q, String(q), beaconQty === q, () => { beaconQty = q; render(); }, "qty");
+    }
+  }
+  el("bchint").textContent = model
+    ? model + " on this plan · up to " + BEACON_MAX[model] + " units"
+    : "Beacon needs a 6G plan, or a 5G plan of 100 Mbps or more.";
+
+  // bill
+  el("billhd").innerHTML = "<b>" + bw + " Mbps</b> " + ont + " · " +
+    (tvQty ? tvQty + " × " + (box === "ATV" ? "ATV" : "NetTV") : "no IPTV") +
+    (beaconQty ? " · " + beaconQty + " × " + model : "") + " · " + TERMS[ti].k;
+
+  const strip = el("strip");
+  strip.textContent = "";
+  TERMS.forEach((t, j) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "tn-" + t.k;
+    b.setAttribute("aria-pressed", String(j === ti));
+    b.innerHTML = '<span class="t">' + t.k + '</span><span class="v">' + rs(total(quote(j))) + '</span>';
+    b.addEventListener("click", () => { ti = j; render(); });
+    strip.appendChild(b);
+  });
+
+  paint(quote(ti));
+}
+
+function setDiscount(value){const n=Number(value);discountPct=Number.isFinite(n)?Math.max(0,Math.min(10,Math.round(n*2)/2)):0;render();}
+el("discountSlider").addEventListener("input",e=>setDiscount(e.target.value));
+el("discountInput").addEventListener("input",e=>{if(e.target.value==="")return;setDiscount(e.target.value);});
+el("discountInput").addEventListener("change",()=>{el("discountInput").value=String(discountPct);});
+
+async function verifyAdminAccess(){
+  const url="https://fzdjlqbepokbnubfjyni.supabase.co";
+  const key="sb_publishable_E5pCX3rQfuDW8zjEfZnsfA_NL-HyPp-";
+  const authClient=window.supabase.createClient(url,key);
+  const {data:{session},error}=await authClient.auth.getSession();
+  if(error||!session){document.body.innerHTML='<main style="max-width:520px;margin:12vh auto;padding:24px;color:#fff;font:14px system-ui"><h2>Administrator sign-in required</h2><p>Please sign in to the WorldLink admin dashboard first.</p><a style="color:#ff777d" href="./admin.html">Open Admin Dashboard</a></main>';return;}
+  const {data:profile,error:profileError}=await authClient.from("worldlink_admins").select("is_active").eq("user_id",session.user.id).maybeSingle();
+  if(profileError||!profile||!profile.is_active){document.body.innerHTML='<main style="max-width:520px;margin:12vh auto;padding:24px;color:#fff;font:14px system-ui"><h2>Admin access not authorised</h2><p>This account is not an active WorldLink administrator.</p><a style="color:#ff777d" href="./admin.html">Return to Admin Dashboard</a></main>';return;}
+  render();
+}
+verifyAdminAccess();
+
+el("printBtn").addEventListener("click", () => window.print());
+
+</script>
+
+</body></html>
