@@ -43,7 +43,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--red)}textarea{min-hei
 </section>
 <section id="dashboard" class="hidden">
 <div class="stats"><div class="stat"><b id="dailyCount">—</b><span>Daily reports loaded</span></div><div class="stat"><b id="monthlyCount">—</b><span>Monthly reports loaded</span></div><div class="stat"><b id="adminEmail">—</b><span>Signed-in administrator</span></div></div>
-<nav class="tabs"><button class="btn tab" data-tab="overview" aria-selected="true">Overview</button><button class="btn tab" data-tab="daily" aria-selected="false">Daily update</button><button class="btn tab" data-tab="monthly" aria-selected="false">Monthly performance</button><button class="btn tab" data-tab="history" aria-selected="false">Report history</button><button class="btn" id="refreshBtn">↻ Refresh</button><button class="btn" id="logoutBtn">Sign out</button></nav>
+<nav class="tabs"><button class="btn tab" data-tab="overview" aria-selected="true">Overview</button><button class="btn tab" data-tab="daily" aria-selected="false">Daily update</button><button class="btn tab" data-tab="monthly" aria-selected="false">Monthly performance</button><button class="btn tab" data-tab="history" aria-selected="false">Report history</button><button class="btn tab" data-tab="calculator" aria-selected="false">Discount calculator</button><button class="btn" id="refreshBtn">↻ Refresh</button><button class="btn" id="logoutBtn">Sign out</button></nav>
 <section id="overviewView" class="panel">
 <h2>Region 7 · NBU-6 performance overview</h2><p class="desc">Latest saved branch performance figures and recent reports. Visible only to signed-in administrators.</p>
 <div class="stats" id="overviewKpis"><div class="stat"><span>Latest installations</span><b>—</b></div><div class="stat"><span>Latest paid sales</span><b>—</b></div><div class="stat"><span>Retail revenue (NPR)</span><b>—</b></div><div class="stat"><span>Enterprise revenue (NPR)</span><b>—</b></div></div>
@@ -86,6 +86,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--red)}textarea{min-hei
 </div><div class="actions"><button class="btn primary" id="saveMonthly">Save monthly report</button></div><p class="status" id="monthlyStatus"></p>
 </section>
 <section id="historyView" class="panel hidden"><h2>Saved branch reports</h2><p class="desc">Private administrator view · Daily and monthly records saved in Supabase. This information is not displayed on the public staff rate calculator.</p><div class="records" id="records"></div></section>
+<section id="calculatorView" class="panel hidden" style="padding:0;overflow:hidden"><iframe src="./admin-calculator.html" title="WorldLink discounted rate calculator" style="display:block;width:100%;height:1800px;border:0;background:#090909" loading="lazy"></iframe></section>
 </section>
 </main>
 </div>
@@ -111,7 +112,7 @@ async function login(){
  if(pe||!profile||!profile.is_active){await client.auth.signOut();status('loginStatus','This account is not an active WorldLink administrator. Check the admin registration SQL.','error');return}
  $('adminEmail').textContent=data.user.email;show('loginPanel',false);show('dashboard',true);setTab('overview');await refresh();
 }
-function setTab(tab){activeTab=tab;['overview','daily','monthly','history'].forEach(t=>{ $(t+'View').classList.toggle('hidden',t!==tab);document.querySelector('[data-tab="'+t+'"]').setAttribute('aria-selected',String(t===tab));});}
+function setTab(tab){activeTab=tab;['overview','daily','monthly','history','calculator'].forEach(t=>{ $(t+'View').classList.toggle('hidden',t!==tab);document.querySelector('[data-tab="'+t+'"]').setAttribute('aria-selected',String(t===tab));});}
 async function refresh(){
  status('dailyStatus','');status('monthlyStatus','');
  const [d,m]=await Promise.all([
