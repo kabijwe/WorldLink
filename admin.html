@@ -54,7 +54,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--red)}textarea{min-hei
 </section>
 <section id="dashboard" class="hidden">
 <div class="stats"><div class="stat"><b id="dailyCount">—</b><span>Daily reports loaded</span></div><div class="stat"><b id="monthlyCount">—</b><span>Monthly reports loaded</span></div><div class="stat"><b id="adminEmail">—</b><span>Signed-in administrator</span></div></div>
-<nav class="tabs"><button class="btn tab" data-tab="overview" aria-selected="true">Overview</button><a class="btn" href="./data-entry.html">＋ Data entry (Daily / Monthly / Quarterly)</a><button class="btn tab" data-tab="daily" aria-selected="false">Daily update</button><button class="btn tab" data-tab="monthly" aria-selected="false">Monthly performance</button><button class="btn tab" data-tab="history" aria-selected="false">Report history</button><button class="btn tab" data-tab="calculator" aria-selected="false">Discount calculator</button><button class="btn" id="refreshBtn">↻ Refresh</button><button class="btn" id="logoutBtn">Sign out</button></nav>
+<nav class="tabs"><button class="btn tab" data-tab="overview" aria-selected="true">Overview</button><a class="btn" href="./data-entry.html">＋ Data entry (Daily / Monthly / Quarterly)</a><button class="btn tab" data-tab="history" aria-selected="false">Report history</button><button class="btn tab" data-tab="calculator" aria-selected="false">Discount calculator</button><button class="btn" id="refreshBtn">↻ Refresh</button><button class="btn" id="logoutBtn">Sign out</button></nav>
 <section id="overviewView" class="panel">
 <h2>Region 7 · NBU-6 performance overview</h2><p class="desc">Latest saved branch performance figures and recent reports. Visible only to signed-in administrators.</p>
 <div class="stats" id="overviewKpis"><div class="stat"><span>Latest installations</span><b>—</b></div><div class="stat"><span>Paid sales</span><b>—</b></div><div class="stat"><span>Total revenue · NPR</span><b>—</b></div><div class="stat"><span>EBITDA · NPR</span><b>—</b></div></div>
@@ -172,7 +172,7 @@ async function login(){
  if(pe||!profile||!profile.is_active){await client.auth.signOut();status('loginStatus','This account is not an active WorldLink administrator. Check the admin registration SQL.','error');return}
  $('adminEmail').textContent=data.user.email;show('loginPanel',false);show('dashboard',true);setTab('overview');await refresh();
 }
-function setTab(tab){activeTab=tab;['overview','daily','monthly','history','calculator'].forEach(t=>{ $(t+'View').classList.toggle('hidden',t!==tab);document.querySelector('[data-tab="'+t+'"]').setAttribute('aria-selected',String(t===tab));});}
+function setTab(tab){activeTab=tab;['overview','history','calculator'].forEach(t=>{ $(t+'View').classList.toggle('hidden',t!==tab);document.querySelector('[data-tab="'+t+'"]').setAttribute('aria-selected',String(t===tab));});$('dailyView').classList.add('hidden');$('monthlyView').classList.add('hidden');}
 let wlCharts={};
 function drawChart(id,type,labels,sets){const el=$(id);if(!el)return;if(wlCharts[id])wlCharts[id].destroy();wlCharts[id]=new Chart(el,{type,data:{labels,datasets:sets.map(x=>({label:x.label,data:x.data,borderWidth:2,tension:.3,fill:false}))},options:{responsive:true,plugins:{legend:{labels:{color:'#ddd'}}},scales:{x:{ticks:{color:'#aaa'},grid:{color:'#292929'}},y:{ticks:{color:'#aaa'},grid:{color:'#292929'}}}}});}
 async function refresh(){
