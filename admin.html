@@ -43,8 +43,13 @@ input:focus,textarea:focus,select:focus{border-color:var(--red)}textarea{min-hei
 </section>
 <section id="dashboard" class="hidden">
 <div class="stats"><div class="stat"><b id="dailyCount">—</b><span>Daily reports loaded</span></div><div class="stat"><b id="monthlyCount">—</b><span>Monthly reports loaded</span></div><div class="stat"><b id="adminEmail">—</b><span>Signed-in administrator</span></div></div>
-<nav class="tabs"><button class="btn tab" data-tab="daily" aria-selected="true">Daily update</button><button class="btn tab" data-tab="monthly" aria-selected="false">Monthly performance</button><button class="btn tab" data-tab="history" aria-selected="false">Report history</button><button class="btn" id="refreshBtn">↻ Refresh</button><button class="btn" id="logoutBtn">Sign out</button></nav>
-<section id="dailyView" class="panel">
+<nav class="tabs"><button class="btn tab" data-tab="overview" aria-selected="true">Overview</button><button class="btn tab" data-tab="daily" aria-selected="false">Daily update</button><button class="btn tab" data-tab="monthly" aria-selected="false">Monthly performance</button><button class="btn tab" data-tab="history" aria-selected="false">Report history</button><button class="btn" id="refreshBtn">↻ Refresh</button><button class="btn" id="logoutBtn">Sign out</button></nav>
+<section id="overviewView" class="panel">
+<h2>Region 7 · NBU-6 performance overview</h2><p class="desc">Latest saved branch performance figures and recent reports. Visible only to signed-in administrators.</p>
+<div class="stats" id="overviewKpis"><div class="stat"><span>Latest installations</span><b>—</b></div><div class="stat"><span>Latest paid sales</span><b>—</b></div><div class="stat"><span>Retail revenue (NPR)</span><b>—</b></div><div class="stat"><span>Enterprise revenue (NPR)</span><b>—</b></div></div>
+<h2 style="margin-top:20px">Latest daily & monthly reports</h2><div class="records" id="overviewReports"><p class="desc">Reports will appear here after loading.</p></div>
+</section>
+<section id="dailyView" class="panel hidden">
 <h2>Daily branch report</h2><p class="desc">Enter the day's branch activity and operational indicators.</p>
 <div class="grid">
 <div class="field"><label>REPORT DATE</label><input id="dDate" type="date"></div>
@@ -80,14 +85,14 @@ input:focus,textarea:focus,select:focus{border-color:var(--red)}textarea{min-hei
 <div class="field wide"><label>MONTHLY REVIEW / NOTES</label><textarea id="mNotes" placeholder="Performance review, gaps, action plan..."></textarea></div>
 </div><div class="actions"><button class="btn primary" id="saveMonthly">Save monthly report</button></div><p class="status" id="monthlyStatus"></p>
 </section>
-<section id="historyView" class="panel"><h2>Saved branch reports</h2><p class="desc">Private administrator view · Daily and monthly records saved in Supabase. This information is not displayed on the public staff rate calculator.</p><div class="records" id="records"></div></section>
+<section id="historyView" class="panel hidden"><h2>Saved branch reports</h2><p class="desc">Private administrator view · Daily and monthly records saved in Supabase. This information is not displayed on the public staff rate calculator.</p><div class="records" id="records"></div></section>
 </section>
 </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
-let client=null,activeTab='daily';
+let client=null,activeTab='overview';
 const today=new Date();$('dDate').value=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);$('mDate').value=today.toISOString().slice(0,7);
 function status(id,msg,type=''){const e=$(id);e.textContent=msg;e.className='status '+type}
 function show(id,on){$(id).classList.toggle('hidden',!on)}
@@ -104,9 +109,9 @@ async function login(){
  if(error){status('loginStatus',error.message,'error');return}
  const {data:profile,error:pe}=await client.from('worldlink_admins').select('role,is_active').eq('user_id',data.user.id).maybeSingle();
  if(pe||!profile||!profile.is_active){await client.auth.signOut();status('loginStatus','This account is not an active WorldLink administrator. Check the admin registration SQL.','error');return}
- $('adminEmail').textContent=data.user.email;show('loginPanel',false);show('dashboard',true);await refresh();
+ $('adminEmail').textContent=data.user.email;show('loginPanel',false);show('dashboard',true);setTab('overview');await refresh();
 }
-function setTab(tab){activeTab=tab;['daily','monthly'].forEach(t=>{ $(t+'View').classList.toggle('hidden',t!==tab);document.querySelector('[data-tab="'+t+'"]').setAttribute('aria-selected',String(t===tab));});document.querySelector('[data-tab="history"]').setAttribute('aria-selected','false');}
+function setTab(tab){activeTab=tab;['overview','daily','monthly','history'].forEach(t=>{ $(t+'View').classList.toggle('hidden',t!==tab);document.querySelector('[data-tab="'+t+'"]').setAttribute('aria-selected',String(t===tab));});}
 async function refresh(){
  status('dailyStatus','');status('monthlyStatus','');
  const [d,m]=await Promise.all([
@@ -115,6 +120,11 @@ async function refresh(){
  ]);
  if(d.error||m.error){status('dailyStatus',(d.error||m.error).message,'error');return}
  $('dailyCount').textContent=d.data.length;$('monthlyCount').textContent=m.data.length;
+ const latest=d.data[0]?.metrics||{};
+ const kpis=[['Latest installations',latest.installation],['Latest paid sales',latest.paid_sales],['Retail revenue (NPR)',latest.retail_revenue_npr],['Enterprise revenue (NPR)',latest.enterprise_revenue_npr]];
+ $('overviewKpis').innerHTML=kpis.map(([label,value])=>'<div class="stat"><span>'+escapeHtml(label)+'</span><b>'+escapeHtml(value==null?'—':Number(value).toLocaleString('en-IN'))+'</b></div>').join('');
+ const latestItems=[...d.data.map(x=>({kind:'Daily',date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),...m.data.map(x=>({kind:'Monthly',date:x.month_start,branch:x.branch_name,metrics:x.metrics,notes:x.notes}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+ $('overviewReports').innerHTML=latestItems.length?latestItems.map(x=>'<article class="record"><strong>'+escapeHtml(x.kind)+' · '+escapeHtml(x.date)+' · '+escapeHtml(x.branch||'NBU-6')+'</strong><small>'+Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>escapeHtml(k.replaceAll('_',' '))+': '+escapeHtml(String(v))).join(' · ')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''):'<p class="desc">No reports saved yet. Add a daily or monthly report to get started.</p>';
  const items=[...d.data.map(x=>({kind:'Daily',date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),...m.data.map(x=>({kind:'Monthly',date:x.month_start,branch:x.branch_name,metrics:x.metrics,notes:x.notes}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,40);
  $('records').innerHTML=items.length?items.map(x=>'<article class="record"><strong>'+escapeHtml(x.kind)+' · '+escapeHtml(x.date)+' · '+escapeHtml(x.branch||'NBU-6')+'</strong><small>'+Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>escapeHtml(k.replaceAll('_',' '))+': '+escapeHtml(String(v))).join(' · ')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''):'<p class="desc">No reports saved yet. Save a daily or monthly report above and it will appear here.</p>';
 }
