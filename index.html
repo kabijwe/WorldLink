@@ -96,18 +96,7 @@ button.utility:hover{border-color:var(--accent)}
       <button type="button" class="utility" id="printBtn">Print</button>
     </div>
   </header>
-  <section id="branchPerformance" class="bill" style="margin-top:22px">
-  <div class="hd"><b>Region 7 · NBU-6</b> — Branch performance overview</div>
-  <div style="padding:14px 16px">
-    <div id="publicReportStatus" class="hint" aria-live="polite">Loading latest branch reports…</div>
-    <div id="publicKpis" class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0"></div>
-    <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-      <strong style="font-size:13px">Recent daily & monthly reports</strong>
-      <button type="button" class="utility" id="publicRefresh">↻ Refresh reports</button>
-    </div>
-    <div id="publicReports" class="records" style="margin-top:10px"></div>
-  </div>
-</section>
+
 <p class="staff-note">Use this calculator to prepare package quotations. All amounts are in NPR (Rs.). Rental charges include VAT where specified. Refundable deposits are shown separately.</p>
 
   <div class="block">
@@ -163,7 +152,6 @@ button.utility:hover{border-color:var(--accent)}
   <footer>Deposits are refundable on surrender of the device. Package charge, rental and drop-wire are not.</footer>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const TERMS = [{k:"1M",m:1},{k:"3M",m:3},{k:"6M",m:6},{k:"12M",m:12}];
 
@@ -433,46 +421,7 @@ function render(){
 
 render();
 
-// Read-only public performance panel. RLS permits anonymous SELECT only;
-// all report writes remain restricted to authenticated WorldLink admins.
-(async function loadPublicBranchReports(){
-  const projectUrl="https://fzdjlqbepokbnubfjyni.supabase.co";
-  const publishableKey="sb_publishable_E5pCX3rQfuDW8zjEfZnsfA_NL-HyPp-";
-  const reportStatus=document.getElementById("publicReportStatus");
-  const kpis=document.getElementById("publicKpis");
-  const reports=document.getElementById("publicReports");
-  const client=window.supabase.createClient(projectUrl,publishableKey);
-  const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const fmt=v=>v==null||v===""?"—":Number(v).toLocaleString("en-IN");
-  async function load(){
-    reportStatus.textContent="Loading latest branch reports…";
-    const [d,m]=await Promise.all([
-      client.from("daily_branch_reports").select("report_date,branch_name,metrics,notes").order("report_date",{ascending:false}).limit(20),
-      client.from("monthly_performance").select("month_start,branch_name,metrics,notes").order("month_start",{ascending:false}).limit(12)
-    ]);
-    if(d.error||m.error){reportStatus.textContent="Reports are not available yet. The administrator may need to run the updated Supabase SQL setup.";kpis.innerHTML="";reports.innerHTML="";return}
-    const daily=d.data||[],monthly=m.data||[];
-    const latest=daily[0]?.metrics||{};
-    const tiles=[
-      ["Latest installations",latest.installation],
-      ["Latest paid sales",latest.paid_sales],
-      ["Retail revenue (NPR)",latest.retail_revenue_npr],
-      ["Enterprise revenue (NPR)",latest.enterprise_revenue_npr]
-    ];
-    kpis.innerHTML=tiles.map(([label,value])=>'<div class="stat"><span>'+safe(label)+'</span><b style="font-size:19px">'+safe(fmt(value))+'</b></div>').join("");
-    const items=[
-      ...daily.map(x=>({type:"Daily",date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),
-      ...monthly.map(x=>({type:"Monthly",date:x.month_start,branch:x.branch_name,metrics:x.metrics,notes:x.notes}))
-    ].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
-    reportStatus.textContent=items.length?"Showing "+items.length+" latest published reports. Read-only view.":"No reports have been published yet. Ask the administrator to add the first report.";
-    reports.innerHTML=items.map(x=>{
-      const pairs=Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=="").map(([k,v])=>safe(k.replaceAll("_"," "))+": "+safe(fmt(v))).join(" · ");
-      return '<article class="record"><strong>'+safe(x.type)+' · '+safe(x.date)+' · '+safe(x.branch||"NBU-6")+'</strong><small>'+pairs+'</small>'+(x.notes?'<p>'+safe(x.notes)+'</p>':"")+'</article>';
-    }).join("");
-  }
-  document.getElementById("publicRefresh").addEventListener("click",load);
-  await load();
-})();
+
 
 el("printBtn").addEventListener("click", () => window.print());
 el("shareBtn").addEventListener("click", async () => {
