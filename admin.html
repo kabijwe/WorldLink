@@ -21,6 +21,16 @@ input:focus,textarea:focus,select:focus{border-color:var(--red)}textarea{min-hei
 .status{font-size:12px;color:var(--muted);margin:12px 0 0}.status.error{color:#ff8585}.status.ok{color:var(--green)}
 .hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.stat{background:var(--panel2);border:1px solid var(--line);padding:14px;border-radius:10px}.stat b{font-size:22px;display:block}.stat span{color:var(--muted);font-size:11px}
 .records{display:grid;gap:9px}.record{padding:12px;border:1px solid var(--line);border-radius:9px;background:#101010}.record strong{display:block}.record small{color:var(--muted)}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.kpi-row{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px;gap:7px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;background:#101010}
+.kpi-row .kpi-name{font-size:11px;font-weight:700;color:#ddd}
+.kpi-row label{font-size:9px;color:var(--muted);display:block;margin-bottom:3px}
+.kpi-row input{padding:8px;font-size:11px}
+.score-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);gap:12px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:11px}
+.score-good{color:#55c58a}.score-watch{color:#f0b44c}.score-bad{color:#ff777d}
+@media(max-width:700px){.kpi-grid{grid-template-columns:1fr}}
+@media(max-width:440px){.kpi-row{grid-template-columns:minmax(0,1fr) 76px 76px}.score-row{gap:6px;font-size:10px}}
+
 #loginPanel{max-width:440px;margin:42px auto}.note{font-size:11px;color:var(--muted);margin-top:16px}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}.top{align-items:flex-start}.stats{grid-template-columns:1fr 1fr}}
 @media(max-width:440px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.shell{padding-inline:13px}.brand h1{font-size:18px}}
@@ -82,6 +92,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--red)}textarea{min-hei
 <div class="field"><label>OLT UPTIME (%)</label><input id="mOlt" type="number" min="0" max="100" step=".01" placeholder="99.95"></div>
 <div class="field"><label>MTTR</label><input id="mMttr" type="number" min="0" step=".1" placeholder="Hours"></div>
 <div class="field"><label>MANPOWER / STAFF</label><input id="mManpower" type="number" min="0" placeholder="0"></div>
+<div class="field wide"><label>MANGSIR KPI TARGETS & ACTUALS</label><div class="desc">Targets are prefilled from your Mangsir plan. Enter actuals only where available; blank actuals remain unreported.</div><div id="monthlyKpiGrid" class="kpi-grid"></div></div>
+<div class="field wide"><label>REVENUE SCORECARD · MANGSIR 2082–83</label><div class="desc">Target and actual values from the supplied monthly report. Achievement is calculated automatically.</div><div id="monthlyRevenueScorecard" class="records"></div></div>
 <div class="field wide"><label>MONTHLY REVIEW / NOTES</label><textarea id="mNotes" placeholder="Performance review, gaps, action plan..."></textarea></div>
 </div><div class="actions"><button class="btn primary" id="saveMonthly">Save monthly report</button></div><p class="status" id="monthlyStatus"></p>
 </section>
@@ -98,6 +110,46 @@ const today=new Date();$('dDate').value=new Date(today.getTime()-today.getTimezo
 function status(id,msg,type=''){const e=$(id);e.textContent=msg;e.className='status '+type}
 function show(id,on){$(id).classList.toggle('hidden',!on)}
 function number(id){const v=$(id).value;return v===''?null:Number(v)}
+const MANGSIR_KPIS=[
+ {key:'paid_sales',label:'Paid sales',target:20},
+ {key:'churn',label:'Churn',target:25},
+ {key:'growth',label:'Growth',target:-5},
+ {key:'accrual_revenue',label:'Accrual revenue (NPR)',target:1253869},
+ {key:'otc_revenue',label:'OTC revenue (NPR)',target:52780,actual:36208},
+ {key:'enterprise_revenue',label:'Enterprise revenue (NPR)',target:702761},
+ {key:'upgrade_6g',label:'6G upgrade',target:10},
+ {key:'biz24_installation',label:'BIZ 24 installation',target:1},
+ {key:'biz24_upgrade',label:'BIZ 24 upgrade',target:1},
+ {key:'olt_uptime',label:'OLT uptime (%)',target:99.95},
+ {key:'mttr',label:'MTTR (hours)',target:8.5},
+ {key:'slow_treatment',label:'Slow treatment (%)',target:100},
+ {key:'pl',label:'PL (%)',target:79},
+ {key:'asd',label:'ASD (hours)',target:9},
+ {key:'fvr',label:'FVR (%)',target:5},
+ {key:'csat_install',label:'CSAT install (%)',target:67},
+ {key:'csat_troubleshoot',label:'CSAT troubleshoot (%)',target:67},
+ {key:'csat_experience',label:'CSAT experience (%)',target:57}
+];
+function renderMonthlyKpis(){
+ const grid=$('monthlyKpiGrid');if(!grid)return;
+ grid.innerHTML=MANGSIR_KPIS.map(k=>'<div class="kpi-row"><div class="kpi-name">'+escapeHtml(k.label)+'</div><div><label for="mkt_'+k.key+'">Target</label><input id="mkt_'+k.key+'" type="number" step="any" value="'+k.target+'"></div><div><label for="mka_'+k.key+'">Actual</label><input id="mka_'+k.key+'" type="number" step="any" '+(k.actual==null?'placeholder="—"':'value="'+k.actual+'"')+'></div></div>').join('');
+ renderRevenueScorecard();
+}
+function renderRevenueScorecard(){
+ const rows=[
+  {name:'Retail revenue',target:1253869,actual:1171824},
+  {name:'OTC revenue',target:52780,actual:36208},
+  {name:'Enterprise revenue',target:702761,actual:null},
+  {name:'Total revenue',target:2009410,actual:1209010}
+ ];
+ $('monthlyRevenueScorecard').innerHTML=rows.map(r=>{
+  const pct=r.actual==null?null:(r.target? r.actual/r.target*100:null);
+  const status=pct==null?'Not reported':pct>=100?'On target':pct>=90?'Watch':'Off track';
+  const cls=pct==null?'':pct>=100?'score-good':pct>=90?'score-watch':'score-bad';
+  return '<div class="score-row"><strong>'+r.name+'</strong><span>Target '+r.target.toLocaleString('en-IN')+'</span><span>Actual '+(r.actual==null?'—':r.actual.toLocaleString('en-IN'))+'</span><b class="'+cls+'">'+(pct==null?'—':pct.toFixed(1)+'%')+' · '+status+'</b></div>';
+ }).join('');
+}
+
 function config(){return {url:$('projectUrl').value.trim().replace(/\/$/,''),key:$('publicKey').value.trim()}}
 async function connect(){
  const c=config();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(c.url)||!c.key){status('setupStatus','Enter a valid Supabase project URL and publishable/anon key.','error');return}
@@ -137,12 +189,14 @@ async function saveDaily(){
 }
 async function saveMonthly(){
  const month=$('mDate').value;if(!month){status('monthlyStatus','Select a month first.','error');return}
- const metrics={paid_sales_target:number('mTarget'),paid_sales_achieved:number('mAchieved'),churn:number('mChurn'),retail_revenue_npr:number('mRetail'),enterprise_revenue_npr:number('mEnterprise'),ebitda_npr:number('mEbitda'),olt_uptime:number('mOlt'),mttr:number('mMttr'),manpower:number('mManpower')};
+ const metrics={paid_sales_target:number('mTarget'),paid_sales_achieved:number('mAchieved'),churn:number('mChurn'),retail_revenue_npr:number('mRetail'),enterprise_revenue_npr:number('mEnterprise'),ebitda_npr:number('mEbitda'),olt_uptime:number('mOlt'),mttr:number('mMttr'),manpower:number('mManpower'),period_label:'Mangsir 2082-83'};
+ MANGSIR_KPIS.forEach(k=>{metrics[k.key+'_target']=number('mkt_'+k.key);metrics[k.key+'_actual']=number('mka_'+k.key)});
  const {error}=await client.from('monthly_performance').insert({month_start:month+'-01',branch_name:$('mBranch').value.trim()||null,metrics,notes:$('mNotes').value.trim()||null});
  status('monthlyStatus',error?error.message:'Monthly report saved successfully.',''+(error?'error':'ok'));if(!error)await refresh();
 }
 $('connectBtn').addEventListener('click',connect);$('loginBtn').addEventListener('click',login);$('saveDaily').addEventListener('click',saveDaily);$('saveMonthly').addEventListener('click',saveMonthly);$('refreshBtn').addEventListener('click',refresh);$('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();show('dashboard',false);show('loginPanel',true)});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+renderMonthlyKpis();
 (function init(){const url='https://fzdjlqbepokbnubfjyni.supabase.co';const key='sb_publishable_E5pCX3rQfuDW8zjEfZnsfA_NL-HyPp-';$('projectUrl').value=url;$('publicKey').value=key;client=window.supabase.createClient(url,key);show('setupPanel',false);show('loginPanel',true);client.auth.getSession().then(({data})=>{if(data.session){$('email').value=data.session.user.email||'';login()}})})();
 </script>
 </body></html>
