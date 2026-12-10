@@ -3,7 +3,7 @@
 -- Run once in Supabase SQL Editor AFTER checking the report labels.
 -- The script avoids inserting a duplicate period_label + month_start combination.
 do $$
-declare r record;
+declare r record; v_count integer;
 begin
  for r in
   select * from (values
@@ -98,7 +98,13 @@ begin
      'closing_headcount_target',23,'installation_exp_mat_customer_target',13697,'installation_exp_mat_customer_actual',1093))
   ) as seed(month_start,period_label,period_type,metrics)
  loop
-  if not exists(select 1 from public.monthly_performance p where p.month_start=r.month_start and p.metrics->>'period_label'=r.period_label) then
+  update public.monthly_performance
+   set metrics=coalesce(metrics,'{}'::jsonb) || r.metrics,
+       branch_name=coalesce(branch_name,'Region-7 NBU-6'),
+       notes=coalesce(notes,'Imported from user-provided FY 2082-83 performance table. Verify source report before final financial circulation.')
+   where month_start=r.month_start and metrics->>'period_label'=r.period_label;
+  get diagnostics v_count = row_count;
+  if v_count=0 then
    insert into public.monthly_performance(month_start,branch_name,metrics,notes)
    values(r.month_start,'Region-7 NBU-6',r.metrics,'Imported from user-provided FY 2082-83 performance table. Verify source report before final financial circulation.');
   end if;
