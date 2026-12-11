@@ -105,6 +105,18 @@ button,select,input,textarea{font:inherit;color:inherit}
 .tile .v{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tile .t{font-size:12.5px;color:#cfe4fa;display:flex;align-items:center;gap:6px}
 .tile .meter{background:rgba(255,255,255,.18);margin-top:8px}
+.glance{position:relative;background:var(--panel);color:var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.glance table{font-size:14.5px}
+.glance th{background:var(--panel2);font-size:12px;color:var(--mute);padding:10px 14px}
+.glance td{padding:11px 14px;vertical-align:middle}
+.glance td:first-child{font-weight:700}
+.glance th.c,.glance td.c{border-left:1px solid var(--line)}
+.gv{display:flex;align-items:center;gap:8px;justify-content:flex-end;white-space:nowrap}
+.gv strong{font-size:18px;font-variant-numeric:tabular-nums}
+.gv small{color:var(--mute);font-size:12.5px}
+.gm{display:grid;grid-template-columns:minmax(60px,1fr) auto;gap:10px;align-items:center}
+@media(max-width:700px){.glance table{table-layout:fixed;font-size:13px}.glance th:first-child{width:38%}.glance td,.glance th{padding:9px 8px;white-space:normal}.gv{flex-wrap:wrap;gap:2px 5px}.gv strong{font-size:15px}.gm{grid-template-columns:minmax(0,1fr)}.gm .meter{display:none}.glance .lg{display:none}}
+.glance .sm{display:none}@media(max-width:700px){.glance .sm{display:inline}}
 .health{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .hk{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
 .hk .l{font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:6px;justify-content:space-between}
@@ -132,7 +144,7 @@ svg .empty{fill:var(--mute);font-size:14px;font-family:"Plus Jakarta Sans",sans-
     <svg class="net" viewBox="0 0 380 240" aria-hidden="true"><g stroke="#fff" stroke-width="1.4" fill="none"><path d="M40 200L120 120 210 160 300 60 360 110M120 120L150 40 300 60M210 160L260 220M150 40L60 70 40 200"/></g><g fill="#fff"><circle cx="40" cy="200" r="5"/><circle cx="120" cy="120" r="7"/><circle cx="210" cy="160" r="5"/><circle cx="300" cy="60" r="8"/><circle cx="360" cy="110" r="4"/><circle cx="150" cy="40" r="5"/><circle cx="260" cy="220" r="4"/><circle cx="60" cy="70" r="4"/></g></svg>
     <div class="k" id="ovKicker"></div>
     <h1 id="ovHead">Loading…</h1>
-    <div class="tiles" id="ovTiles"></div>
+    <div class="glance" id="ovGlance"></div>
   </div>
   <div class="g g2 mt">
     <div class="card"><div class="ch"><div><h2>Installations, last 14 days</h2><p class="cap">Daily entries against daily targets</p></div><a class="btn sm" href="#daily">Update data</a></div>
@@ -539,19 +551,36 @@ function renderOverview(){
   const Y=YEST,D=day(Y.m,Y.d);
   $('#ovKicker').textContent=`${MN[TODAY.m]} ${TODAY.d}, 2083 · branch overview`;
   const entered=OPS.some(o=>has(D[o.k]));
-  const inst=has(D.inst)?+D.inst:null,ti=D.t?.inst??null;
-  $('#ovHead').textContent=!entered?`Yesterday (${MN[Y.m]} ${Y.d}) hasn't been entered yet. Add it in Daily update.`:ti?`Yesterday: ${N(inst)} installations against a target of ${N(ti)}${has(D.grow)?`, net growth ${N(+D.grow)}`:''}.`:`Yesterday: ${N(inst)} installations${has(D.grow)?`, net growth ${N(+D.grow)}`:''}, ${N(has(D.churn)?+D.churn:null)} churn.`;
-  const tile=(l,a,t,u)=>{const s=t!=null?kstat({},a,t):'na',p=t>0&&a!=null?Math.min(100,a/t*100):0;return `<div class="tile ${s}"><div class="l">${esc(l)}</div><div class="v">${F(a,u)}</div><div class="t"><span class="dot"></span>${t!=null?'Target '+F(t,u):'No target set'}</div><div class="meter"><i style="width:${p}%"></i></div></div>`};
-  const g=k=>has(D[k])?+D[k]:null;
-  const ms=[TODAY.m],tr=agg(AKP('Total Revenue'),ms);
-  $('#ovTiles').innerHTML=TG.map(o=>tile(o.sl||o.l,g(o.k),D.t?.[o.k]??null)).join('')+tile('Accrual revenue',g('accr'),null,'npr');
+  const mi=dsum('inst',[Y.m],Y),mtg=mT(AKP('New Addition'),Y.m),mg=dsum('grow',[Y.m],Y);
+  $('#ovHead').textContent=!entered?`Yesterday (${MN[Y.m]} ${Y.d}) hasn't been entered yet. ${MN[Y.m]} so far: ${N(mi)} installations against ${N(mtg)} planned.`:`Yesterday ${N(has(D.inst)?+D.inst:0)} installations${has(D.grow)?`, growth ${(+D.grow>0?'+':'')+N(+D.grow)}`:''}. ${MN[Y.m]} so far: ${N(mi)} of ${N(mtg)} installations${mg!=null?`, net growth ${(mg>0?'+':'')+N(mg)}`:''}.`;
+  const g=k=>has(D[k])?+D[k]:null,cm=Y.m,ms=[cm],pace=Y.m===TODAY.m?Y.d/DY[cm]:1;
+  const kv=k=>{const K=KP.find(x=>x.k===k);return{t:kT(K,cm),a:kA(K,cm)[0],K}};
+  const rows=[
+   {l:'Installations',y:'inst',ma:dsum('inst',ms,Y),mt:mT(AKP('New Addition'),cm)},
+   {l:'Paid sales',kp:'paid'},
+   {l:'Net growth',y:'grow',kp:'growth'},
+   {l:'Churn',y:'churn',kp:'churn',d:'down'},
+   {l:'BIZ 24 installations',y:'biz',kp:'bizi'},
+   {l:'6G upgrades',y:'g6',kp:'g6'},
+   {l:'ART visits',y:'art',ma:dsum('art',ms,Y),mt:dtsum('art',ms,Y),dt:1},
+   {l:'CRM entries',y:'crm',ma:dsum('crm',ms,Y),mt:dtsum('crm',ms,Y),dt:1},
+   {l:'Accrual revenue',y:'accr',kp:'accr',u:'npr'},
+   {l:'OTR revenue',y:'otr',kp:'otr',u:'npr'}];
+  let h=`<table><thead><tr><th>Metric</th><th class="c"><span class="lg">Yesterday · ${MN[Y.m]} ${Y.d}</span><span class="sm">Yesterday</span></th><th class="c"><span class="lg">Month to date · ${MN[cm]} 1–${Y.d}</span><span class="sm">Month to date</span></th></tr></thead><tbody>`;
+  for(const r of rows){
+    let ma=r.ma,mt=r.mt,K={d:r.d};if(r.kp){const o=kv(r.kp);ma=o.a;mt=o.t;K=o.K}
+    const ya=r.y?g(r.y):null,yt=r.y?D.t?.[r.y]??null:null,ys=yt!=null?kstat({d:r.d},ya,yt):'na';
+    const tc=r.dt||mt==null||mt<=0?mt:mt*pace,ms2=kstat(K,ma,tc),w=tc>0&&ma!=null?Math.min(100,ma/tc*100):0;
+    h+=`<tr><td>${esc(r.l)}</td><td class="c"><div class="gv"><strong>${r.y?F(ya,r.u):'–'}</strong>${yt!=null?`<small>/ ${F(yt,r.u)}</small><span class="dot ${ys}"></span>`:''}</div></td>
+      <td class="c"><div class="gm"><div class="meter ${ms2}"><i style="width:${w}%"></i></div><div class="gv"><strong>${F(ma,r.u)}</strong>${mt!=null?`<small>/ ${F(mt,r.u)}</small>`:''}<span class="dot ${ms2}"></span></div></div></td></tr>`}
+  $('#ovGlance').innerHTML=h+`</tbody></table><div class="src" style="padding:8px 14px 10px">Dots compare yesterday with the day's target, and month to date with the share of the monthly target due by day ${Y.d} (${Math.round(pace*100)}%). Paid sales, revenue, 6G and BIZ 24 come from the KPI scorecard.</div>`;
   const items=[];let p={...YEST};for(let i=0;i<14;i++){items.unshift(p);const q=shift(p,-1);if(same(q,p))break;p=q}
   bars($('#ovFig'),items.map(x=>{const E=day(x.m,x.d),a=has(E.inst)?+E.inst:null,t=E.t?.inst??null;return{l:`${MN[x.m].slice(0,3)} ${x.d}`,a,t,st:status(ratio(t,a),'up')}}));
   $('#ovSites').innerHTML=SITES.map(c=>{const S=site(c);return `<div class="srow"><b>${c}</b><div><div class="meter"><i style="width:${+S.pct||0}%"></i></div><span class="src">${esc(S.stage)}${S.name?' · '+esc(S.name):''}</span></div><span style="text-align:right;font-weight:700">${+S.pct||0}%</span></div>`}).join('');
   $('#ovKTitle').textContent=`KPI health · ${MN[TODAY.m]}`;
-  const cur=TODAY.m,pace=TODAY.d/DY[cur];
-  $('#ovKCap').textContent=`Totals compared with ${Math.round(pace*100)}% of the monthly target (day ${TODAY.d} of ${DY[cur]})`;
-  $('#ovHealth').innerHTML=KP.map(K=>{const t=kT(K,cur),[a]=kA(K,cur),tc=K.rate||t<=0?t:t*pace,s=kstat(K,a,tc);return `<div class="hk ${s}"><div class="l"><span>${esc(K.l)}</span><span class="dot"></span></div><div class="v">${F(a,K.u,K.dec)}</div><div class="t">Target ${F(t,K.u,K.dec)}</div></div>`}).join('');
+  const cur=TODAY.m,kpace=TODAY.d/DY[cur];
+  $('#ovKCap').textContent=`Totals compared with ${Math.round(kpace*100)}% of the monthly target (day ${TODAY.d} of ${DY[cur]})`;
+  $('#ovHealth').innerHTML=KP.map(K=>{const t=kT(K,cur),[a]=kA(K,cur),tc=K.rate||t<=0?t:t*kpace,s=kstat(K,a,tc);return `<div class="hk ${s}"><div class="l"><span>${esc(K.l)}</span><span class="dot"></span></div><div class="v">${F(a,K.u,K.dec)}</div><div class="t">Target ${F(t,K.u,K.dec)}</div></div>`}).join('');
   const L=logsList(),open=L.filter(x=>x.status==='open').length;
   $('#ovOpen').textContent=`${open} open item${open===1?'':'s'} · ${L.length} entries in total`;
   $('#ovFeed').innerHTML=L.length?L.slice(0,6).map(x=>`<div class="fi"><span class="badge">${esc(x.cat)}</span><div><div class="meta"><b style="color:var(--ink)">${MN[x.m-1]} ${x.d}</b>${x.loc?`<span>${esc(x.loc)}</span>`:''}${x.status==='open'?'<span class="chip bad">Open</span>':''}</div><p>${esc(String(x.text).slice(0,140))}</p></div></div>`).join(''):'<p class="empty-s">No notes or details yet. Add them from Daily update or Activity log.</p>';
