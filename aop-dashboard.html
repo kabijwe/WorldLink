@@ -471,7 +471,19 @@ async function sbLoadAll(){
 }
 async function sbVerify(user){const {data,error}=await sb.from('worldlink_admins').select('is_active').eq('user_id',user.id).maybeSingle();
   if(error||!data||!data.is_active){await sb.auth.signOut();throw new Error('This account is not an active WorldLink administrator.')}}
-async function sbStart(user){await sbVerify(user);await sbLoadAll();$('#login').hidden=true;$('#who').textContent=user.email||'';$('#signout').hidden=false;sync('All changes saved');setReady();
+/* One-time corrections for the Supabase copy, applied once per database (recorded in sites/_patches) */
+const PATCHES=[{id:'2026-12-11-mangsir-fix',ops:[
+  ['kpis','m05','a',{paid:6,accr:1222938,ent:294095.85}],
+  ['months','m05','a',{'Enterprise Revenue':294095.85,'Total Revenue':1518011.85}]]}];
+async function sbPatches(){
+  const done=[...((ST.sites._patches&&ST.sites._patches.applied)||[])];let changed=false;
+  for(const p of PATCHES){if(done.includes(p.id))continue;
+    for(const[col,id,f,vals]of p.ops){const o=clone(ST[col][id]);o.t=o.t||{};o.a=o.a||{};o[f]={...o[f],...vals};
+      const r=await sb.from(SBT).upsert({col,id,data:o});if(r.error)throw r.error;ST[col][id]=o}
+    done.push(p.id);changed=true}
+  if(changed){const r=await sb.from(SBT).upsert({col:'sites',id:'_patches',data:{applied:done}});if(r.error)throw r.error;ST.sites._patches={applied:done}}
+}
+async function sbStart(user){await sbVerify(user);await sbLoadAll();try{await sbPatches()}catch(e){sync('Could not apply update: '+(e&&e.message||''),'err')}$('#login').hidden=true;$('#who').textContent=user.email||'';$('#signout').hidden=false;sync('All changes saved');setReady();
   window.addEventListener('focus',async()=>{try{await sbLoadAll();render()}catch(e){}});setInterval(async()=>{if(document.hidden)return;try{await sbLoadAll();render()}catch(e){}},60000)}
 async function initSupabase(){
   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');sb=window.supabase.createClient(SB_URL,SB_KEY)}
