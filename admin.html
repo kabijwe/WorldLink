@@ -27,8 +27,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--red)}textarea{min-hei
 .kpi-row label{font-size:9px;color:var(--muted);display:block;margin-bottom:3px}
 .kpi-row input{padding:8px;font-size:11px}
 .score-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);gap:12px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:11px}
-.score-good{color:#55c58a}.score-watch{color:#f0b44c}.score-bad{color:#ff777d}
-.detail-scroll{overflow:auto}.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.chart-panel{min-width:0;margin:0!important}.chart-wrap{position:relative;width:100%;height:290px;min-height:220px}.chart-wrap canvas{display:block;width:100%!important;height:100%!important}@media(max-width:760px){.chart-grid{grid-template-columns:1fr}.chart-wrap{height:250px}}.detail-table{width:100%;border-collapse:collapse;font-size:11px;min-width:560px}.detail-table th,.detail-table td{padding:9px;border-bottom:1px solid var(--line);text-align:right}.detail-table th:first-child,.detail-table td:first-child{text-align:left}.detail-table th{color:var(--muted);font-weight:700}.detail-table td:first-child{color:#ddd}
+.score-good{color:#047857;background:#d1fae5;padding:4px 8px;border-radius:999px;font-weight:800}.score-watch{color:#92400e;background:#fef3c7;padding:4px 8px;border-radius:999px;font-weight:800}.score-bad{color:#b91c1c;background:#fee2e2;padding:4px 8px;border-radius:999px;font-weight:800}.score-neutral{color:#64748b;background:#f1f5f9;padding:4px 8px;border-radius:999px;font-weight:700}.period-report{margin:18px 0;padding:16px;border:1px solid #e2e8f0;border-radius:14px;background:#fff}.period-report h3{font-size:18px;margin:0 0 12px;color:#0f172a}
+.detail-scroll{overflow:auto}.detail-table{width:100%;border-collapse:collapse;font-size:11px;min-width:560px}.detail-table th,.detail-table td{padding:9px;border-bottom:1px solid var(--line);text-align:right}.detail-table th:first-child,.detail-table td:first-child{text-align:left}.detail-table th{color:var(--muted);font-weight:700}.detail-table td:first-child{color:#ddd}
 @media(max-width:700px){.kpi-grid{grid-template-columns:1fr}}
 @media(max-width:440px){.kpi-row{grid-template-columns:minmax(0,1fr) 76px 76px}.score-row{gap:6px;font-size:10px}}
 
@@ -102,20 +102,13 @@ input:focus,textarea:focus,select:focus{border-color:#3b82f6;box-shadow:0 0 0 3p
 <div class="actions"><button class="btn primary" id="loginBtn">Sign in</button></div><p class="status" id="loginStatus"></p>
 </section>
 <section id="dashboard" class="hidden">
-<div class="stats"><div class="stat"><b id="dailyCount">—</b><span>Daily reports loaded</span></div><div class="stat"><b id="monthlyCount">—</b><span>Monthly & quarterly reports loaded</span></div><div class="stat"><b id="adminEmail">—</b><span>Signed-in administrator</span></div></div>
+<div class="stats"><div class="stat"><b id="dailyCount">—</b><span>Daily reports loaded</span></div><div class="stat"><b id="monthlyCount">—</b><span>Monthly / quarterly / yearly reports loaded</span></div><div class="stat"><b id="adminEmail">—</b><span>Signed-in administrator</span></div></div>
 <nav class="tabs"><button class="btn tab" data-tab="overview" aria-selected="true">Overview</button><a class="btn" href="./data-entry.html">＋ Data entry (Daily / Monthly / Quarterly)</a><button class="btn tab" data-tab="history" aria-selected="false">Report history</button><button class="btn tab" data-tab="calculator" aria-selected="false">Discount calculator</button><button class="btn" id="refreshBtn">↻ Refresh</button><button class="btn" id="logoutBtn">Sign out</button></nav>
 <section id="overviewView" class="panel">
-<h2>Region 7 · NBU-6 performance overview</h2><p class="desc">Latest saved branch performance figures and recent reports. Visible only to signed-in administrators.</p>
-<p class="desc" style="margin:14px 0 6px">DAILY · Latest saved report</p><div class="stats" id="dailyNumericKpis"></div>
-<p class="desc" style="margin:14px 0 6px">MONTHLY · Latest saved month</p><div class="stats" id="monthlyNumericKpis"></div>
-<p class="desc" style="margin:14px 0 6px">YEARLY · Financial-year totals calculated from saved monthly reports</p><div class="stats" id="yearlyNumericKpis"></div>
-<div class="panel"><h2>Latest monthly KPI detail</h2><p class="desc">Target vs actual for customer movement, revenue, expenses, profitability and productivity.</p><div id="performanceDetails" class="detail-scroll"><p class="desc">Historical report data will appear here after import or entry.</p></div></div>
-<div class="chart-grid"><div class="panel chart-panel"><h2>Revenue trend</h2><p class="desc">Monthly target vs actual · NPR</p><div class="chart-wrap"><canvas id="revenueChart"></canvas></div></div>
-<div class="panel chart-panel"><h2>Customer movement</h2><p class="desc">New additions, churn and closing customer base</p><div class="chart-wrap"><canvas id="customerChart"></canvas></div></div>
-<div class="panel chart-panel"><h2>Profitability trend</h2><p class="desc">EBITDA and PBBT · NPR</p><div class="chart-wrap"><canvas id="profitChart"></canvas></div></div>
-<div class="panel chart-panel"><h2>Quarterly performance</h2><p class="desc">Quarterly total revenue and EBITDA · NPR</p><div class="chart-wrap"><canvas id="quarterChart"></canvas></div></div>
-<div class="panel chart-panel"><h2>Daily activity</h2><p class="desc">Latest daily installations, paid sales and churn</p><div class="chart-wrap"><canvas id="dailyChart"></canvas></div></div></div>
-<h2 style="margin-top:20px">Latest daily & monthly reports</h2><div class="records" id="overviewReports"><p class="desc">Reports will appear here after loading.</p></div>
+<h2 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">Region 7 · NBU-6 Performance Overview</h2>
+<p class="desc">Choose a reporting period to view saved figures. Target achievement is colour-marked; no charts are displayed.</p>
+<nav class="tabs overview-tabs"><button class="btn tab" data-overview="daily" aria-selected="true">Daily overview</button><button class="btn tab" data-overview="monthly" aria-selected="false">Monthly overview</button><button class="btn tab" data-overview="quarterly" aria-selected="false">Quarterly overview</button></nav>
+<div class="stats" id="overviewSummary"></div><div class="detail-scroll" id="overviewDataTable"><p class="desc">Loading saved performance data…</p></div>
 </section>
 <section id="dailyView" class="panel hidden">
 <h2>Daily branch report</h2><p class="desc">Enter the day's branch activity and operational indicators.</p>
@@ -160,7 +153,7 @@ input:focus,textarea:focus,select:focus{border-color:#3b82f6;box-shadow:0 0 0 3p
 </section>
 </main>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
 let client=null,activeTab='overview';
@@ -225,8 +218,35 @@ async function login(){
  $('adminEmail').textContent=data.user.email;show('loginPanel',false);show('dashboard',true);setTab('overview');await refresh();
 }
 function setTab(tab){activeTab=tab;['overview','history','calculator'].forEach(t=>{ $(t+'View').classList.toggle('hidden',t!==tab);document.querySelector('[data-tab="'+t+'"]').setAttribute('aria-selected',String(t===tab));});$('dailyView').classList.add('hidden');$('monthlyView').classList.add('hidden');}
-let wlCharts={};
-function drawChart(id,type,labels,sets){const el=$(id);if(!el||typeof Chart==='undefined')return;if(wlCharts[id])wlCharts[id].destroy();const palette=['#e3262e','#5da9e9','#55c58a','#f4b860'];const datasets=sets.map((x,i)=>({label:x.label,data:x.data.map(v=>v==null||v===''?null:Number(v)),borderColor:palette[i%palette.length],backgroundColor:type==='bar'?palette[i%palette.length]+'bb':palette[i%palette.length],borderWidth:2,borderRadius:type==='bar'?5:0,tension:.3,fill:false,spanGaps:false,pointRadius:type==='line'?3:0,pointHoverRadius:5}));const hasValues=datasets.some(ds=>ds.data.some(v=>v!==null&&!Number.isNaN(v)));const emptyMessage={id:'emptyMessage',afterDraw(chart){if(hasValues)return;const ctx=chart.ctx;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#888';ctx.font='12px system-ui';ctx.fillText('No saved data for this period yet',chart.chartArea?(chart.chartArea.left+chart.chartArea.right)/2:chart.width/2,chart.chartArea?(chart.chartArea.top+chart.chartArea.bottom)/2:chart.height/2);ctx.restore();}};wlCharts[id]=new Chart(el,{type,data:{labels,datasets},plugins:[emptyMessage],options:{responsive:true,maintainAspectRatio:false,animation:{duration:350},interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{color:'#334155',usePointStyle:true,boxWidth:8,padding:16}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+(c.parsed.y==null?'—':Number(c.parsed.y).toLocaleString('en-IN'))}}},scales:{x:{ticks:{color:'#64748b',maxRotation:0,autoSkip:true},grid:{color:'#e2e8f0'}},y:{beginAtZero:type==='bar',ticks:{color:'#64748b',callback:v=>Number(v).toLocaleString('en-IN')},grid:{color:'#292929'}}}}});}
+
+let activeOverview='daily';
+function fmtMetric(v){return v===null||v===undefined||v===''?'—':Number(v).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function isLowerBetter(k){return /(churn|mttr|asd|fvr|opex|cost|expense|bandwidth|royalty|commission|depreciation|interest|cash_discount)/i.test(k)}
+function achievementState(target,actual,key){
+ if(target==null||actual==null||target===''||actual==='')return {label:'Not reported',cls:'score-neutral'};
+ const t=Number(target),v=Number(actual);if(!Number.isFinite(t)||!Number.isFinite(v))return {label:'Not reported',cls:'score-neutral'};
+ let pct=t!==0?Math.abs(v/t)*100:null;
+ const good=isLowerBetter(key)?v<=t:v>=t;
+ const close=isLowerBetter(key)?v<=t*1.1:v>=t*.9;
+ return {label:pct===null?(good?'Achieved':'Below target'):pct.toFixed(1)+'% · '+(good?'Achieved':close?'Near target':'Off track'),cls:good?'score-good':close?'score-watch':'score-bad'};
+}
+function renderOverview(kind){
+ activeOverview=kind;document.querySelectorAll('[data-overview]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.overview===kind)));
+ const data=window.wlOverviewData||{daily:[],monthly:[],quarterly:[]};let rows=[],summary=[],periodLabel='';
+ if(kind==='daily'){
+  rows=data.daily;const latest=rows[0];const met=latest?.metrics||{};
+  periodLabel=latest?latest.report_date:'No daily reports';
+  summary=[['Report date',periodLabel],['Installation',met.installation],['Paid sales',met.paid_sales],['Churn',met.churn],['ART',met.art],['CRM',met.crm],['BIZ',met.biz],['Opportunity',met.opportunity]];
+  $('overviewDataTable').innerHTML=rows.length?'<table class="detail-table"><thead><tr><th>Date</th><th>Branch</th><th>Installation</th><th>New Addition</th><th>Churn</th><th>Paid Sales</th><th>ART</th><th>CRM</th><th>BIZ</th><th>Opportunity</th><th>OLT Uptime</th><th>MTTR</th><th>Revenue</th></tr></thead><tbody>'+rows.map(r=>{const m=r.metrics||{};const rev=(Number(m.retail_revenue||0)+Number(m.enterprise_revenue||0));return '<tr><td>'+escapeHtml(r.report_date)+'</td><td>'+escapeHtml(r.branch_name||'NBU-6')+'</td>'+['installation','new_addition','churn','paid_sales','art','crm','biz','opportunity','olt_uptime','mttr'].map(k=>'<td>'+escapeHtml(fmtMetric(m[k]))+'</td>').join('')+'<td>'+escapeHtml(fmtMetric((m.retail_revenue==null&&m.enterprise_revenue==null)?null:rev))+'</td></tr>'}).join('')+'</tbody></table>':'<p class="desc">No daily reports saved yet.</p>';
+ }else{
+  rows=data[kind]||[];rows=[...rows].sort((x,y)=>y.month_start.localeCompare(x.month_start));
+  const latest=rows[0],m=latest?.metrics||{};periodLabel=latest?(m.period_label||latest.month_start):'No reports';
+  summary=[['Period',periodLabel],['Branch',latest?.branch_name||'—'],['Indicators',Object.keys(m).filter(k=>k.endsWith('_target')&&m[k]!=null).length],['Notes',latest?.notes?'Available':'—']];
+  const metricKeys=[...new Set(rows.flatMap(r=>Object.keys(r.metrics||{}).filter(k=>k.endsWith('_target')).map(k=>k.slice(0,-7))))];
+  $('overviewDataTable').innerHTML=rows.length?rows.map(r=>{const m=r.metrics||{};const body=metricKeys.map(k=>{const t=m[k+'_target'],v=m[k+'_actual']??m[k+'_achieved']??null;if(t==null&&v==null)return '';const state=achievementState(t,v,k);return '<tr><td>'+escapeHtml(k.replaceAll('_',' '))+'</td><td>'+escapeHtml(fmtMetric(t))+'</td><td>'+escapeHtml(fmtMetric(v))+'</td><td><span class="'+state.cls+'">'+escapeHtml(state.label)+'</span></td></tr>'}).join('');return '<section class="period-report"><h3 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">'+escapeHtml(m.period_label||r.month_start)+' · '+escapeHtml(r.branch_name||'NBU-6')+'</h3><div class="detail-scroll"><table class="detail-table"><thead><tr><th>Indicator</th><th>Target</th><th>Achieved</th><th>Status</th></tr></thead><tbody>'+body+'</tbody></table></div>'+(r.notes?'<p class="desc">'+escapeHtml(r.notes)+'</p>':'')+'</section>'}).join(''):'<p class="desc">No '+kind+' reports saved yet.</p>';
+ }
+ $('overviewSummary').innerHTML=summary.map(([label,value])=>'<div class="stat"><span>'+escapeHtml(label)+'</span><b>'+escapeHtml(fmtMetric(value))+'</b></div>').join('');
+}
 async function refresh(){
  status('dailyStatus','');status('monthlyStatus','');
  const [d,m]=await Promise.all([
@@ -247,57 +267,7 @@ async function refresh(){
  const actual=(metrics,key,...aliases)=>pick(metrics,key+'_actual',key+'_achieved',key,...aliases);
  const addKnown=(a,b)=>a==null&&b==null?null:(Number(a)||0)+(Number(b)||0);
  const renderNumbers=(id,items)=>{$(id).innerHTML=items.map(([label,value])=>'<div class="stat"><span>'+escapeHtml(label)+'</span><b>'+escapeHtml(fmt(value))+'</b></div>').join('')};
- const dailyRetail=pick(latest,'retail_revenue','retail_revenue_npr'),dailyEnterprise=pick(latest,'enterprise_revenue','enterprise_revenue_npr');
- renderNumbers('dailyNumericKpis',[
-  ['Installations',pick(latest,'installation')],
-  ['Paid sales',pick(latest,'paid_sales')],
-  ['Churn',pick(latest,'churn')],
-  ['Revenue · NPR',addKnown(dailyRetail,dailyEnterprise)]
- ]);
- const churnPct=actual(lm,'churn_pct','churn_percent_actual','churn_percentage');
- renderNumbers('monthlyNumericKpis',[
-  ['Paid sales',actual(lm,'paid_sales','paid_sales_achieved')],
-  ['Customer closing',actual(lm,'closing')],
-  ['Churn %',churnPct],
-  ['Total revenue · NPR',actual(lm,'total_revenue','total_revenue_npr')]
- ]);
- let fyLabel='No yearly data';
- let yearlyRows=[];
- if(latestMonth){
-  const latestDate=new Date(latestMonth.month_start+'T00:00:00Z');
-  const fyStartYear=latestDate.getUTCMonth()>=6?latestDate.getUTCFullYear():latestDate.getUTCFullYear()-1;
-  const fyStart=fyStartYear+'-07-01',fyEnd=(fyStartYear+1)+'-06-30';
-  yearlyRows=numericMonthRows.filter(x=>x.month_start>=fyStart&&x.month_start<=fyEnd);
-  fyLabel='FY '+(fyStartYear+57)+'-'+String(fyStartYear+58).slice(-2)+' · '+yearlyRows.length+' month(s) reported';
- }
- const sumYear=(...keys)=>{let total=0,count=0;for(const row of yearlyRows){const value=pick(row.metrics||{},...keys);if(value!=null&&Number.isFinite(Number(value))){total+=Number(value);count++}}return count?total:null};
- const yearlyLabel=$('yearlyNumericKpis').previousElementSibling;
- if(yearlyLabel)yearlyLabel.textContent='YEARLY · '+fyLabel;
- renderNumbers('yearlyNumericKpis',[
-  ['New additions · total',sumYear('new_addition_actual','new_addition')],
-  ['Churn · total',sumYear('churn_actual','churn')],
-  ['Total revenue · NPR',sumYear('total_revenue_actual','total_revenue_npr')],
-  ['EBITDA · NPR',sumYear('ebitda_actual','ebitda_npr')]
- ]);
- const detailRows=[
- ['Customer Movement','opening','Opening'],['Customer Movement','new_addition','New Addition'],['Customer Movement','churn','Churn'],['Customer Movement','closing','Closing'],['Customer Movement','growth','Growth'],['Customer Movement','paid_sales','Paid Sales'],['Customer Movement','churn_pct','Churn %'],['ARPU','arpu','ARPU for Month'],
- ['Revenue','retail_operating_income','Retail Operating Income'],['Revenue','retail_revenue','Retail Revenue'],['Revenue','otc_revenue','OTC Revenue'],['Revenue','equipment_sales','Equipment Sales'],['Revenue','enterprise_operating_income','Enterprise Operating Income'],['Revenue','enterprise_revenue','Enterprise Revenue'],['Revenue','vas','VAS'],['Revenue','total_revenue','Total Revenue'],
- ['Operating Expenses','opex','Operating Expenses (Opex)'],['Operating Expenses','staff_cost','Staff Cost'],['Operating Expenses','lease_rent_power','Lease, Rent and Power'],['Operating Expenses','onm_repair_maintenance','ONM & Customer End Repair'],['Operating Expenses','installation_expense','Installation Expense'],['Operating Expenses','marketing','Marketing'],['Operating Expenses','other_operating_expense','Other Operating Expenses'],['Operating Expenses','bandwidth_international','B/W International'],['Operating Expenses','bandwidth_others','B/W Others'],['Operating Expenses','royalty_expense','Royalty Expense'],['Operating Expenses','wallet_commission','Wallet / Reseller Commission'],['Operating Expenses','nitv_commission','NITV Commission'],
- ['Profitability','ub_gain_loss','UB Gain/Loss'],['Profitability','ebitda','EBITDA'],['Profitability','ebitda_pct','EBITDA %'],['Profitability','depreciation_interest','Depreciation & Interest'],['Profitability','depreciation_ou_assets','Depreciation (OU Assets)'],['Profitability','interest_expense','Interest Expense'],['Profitability','pbbt','PBBT'],['Profitability','pbbt_pct','PBBT %'],['Discount & Days Add','cash_discount','Cash Discount'],['Discount & Days Add','days_add','Days Add'],
- ['Ratios','hr_efficiency','HR Efficiency / Productivity'],['Ratios','hr_cost_revenue_pct','HR Cost on Revenue %'],['Ratios','closing_headcount','Closing Head Count'],['Ratios','installation_exp_mat_customer','Installation Exp. Material / Customer'],['Ratios','total_frp_mtr','Total FRP (m)'],['Ratios','avg_frp_installation','Avg. FRP / Installation'],['Ratios','fatr_annualize','FATR (annualized)']
- ];
- let currentGroup='';
- const detailHtml=detailRows.map(([group,key,label])=>{const target=pick(lm,key+'_target'),actual=pick(lm,key+'_actual');if(target==null&&actual==null)return '';const groupTitle=group!==currentGroup?(currentGroup=group,'<tr><th colspan="4" style="text-align:left;color:#e3262e;padding-top:14px">'+group+'</th></tr>'):'';const achievement=target!=null&&actual!=null&&Number(target)>0?(Number(actual)/Number(target)*100).toFixed(1)+'%':'—';return groupTitle+'<tr><td>'+escapeHtml(label)+'</td><td>'+escapeHtml(fmt(target))+'</td><td>'+escapeHtml(fmt(actual))+'</td><td>'+achievement+'</td></tr>'}).join('');
- $('performanceDetails').innerHTML=detailHtml?'<table class="detail-table"><thead><tr><th>Indicator</th><th>Target</th><th>Actual</th><th>Achievement</th></tr></thead><tbody>'+detailHtml+'</tbody></table>':'<p class="desc">No detailed monthly figures saved yet. Run the historical import or enter the period in Data Entry.</p>';
- const labels=monthRows.map(x=>x.metrics?.period_label||x.month_start.slice(0,7));
- drawChart('revenueChart','line',labels,[{label:'Revenue target',data:monthRows.map(x=>pick(x.metrics||{},'total_revenue_target'))},{label:'Revenue actual',data:monthRows.map(x=>pick(x.metrics||{},'total_revenue_actual','total_revenue_npr'))}]);
- drawChart('customerChart','bar',labels,[{label:'New additions',data:monthRows.map(x=>pick(x.metrics||{},'new_addition_actual','new_addition'))},{label:'Churn',data:monthRows.map(x=>pick(x.metrics||{},'churn_actual','churn'))},{label:'Closing',data:monthRows.map(x=>pick(x.metrics||{},'closing_actual','closing'))}]);
- drawChart('profitChart','line',labels,[{label:'EBITDA',data:monthRows.map(x=>pick(x.metrics||{},'ebitda_actual','ebitda_npr'))},{label:'PBBT',data:monthRows.map(x=>pick(x.metrics||{},'pbbt_actual','pbbt_npr'))}]);
- const quarterRows=m.data.filter(x=>(x.metrics||{}).period_type==='quarterly').sort((a,b)=>a.month_start.localeCompare(b.month_start));
- drawChart('quarterChart','bar',quarterRows.map(x=>x.metrics?.period_label||x.month_start),[{label:'Total revenue',data:quarterRows.map(x=>pick(x.metrics||{},'total_revenue_actual','total_revenue_npr'))},{label:'EBITDA',data:quarterRows.map(x=>pick(x.metrics||{},'ebitda_actual','ebitda_npr'))}]);
- const dailyRows=d.data.slice(0,14).reverse();
- drawChart('dailyChart','line',dailyRows.map(x=>x.report_date),[{label:'Installations',data:dailyRows.map(x=>pick(x.metrics||{},'installation'))},{label:'Paid sales',data:dailyRows.map(x=>pick(x.metrics||{},'paid_sales'))},{label:'Churn',data:dailyRows.map(x=>pick(x.metrics||{},'churn'))}]);
- const latestItems=[...d.data.map(x=>({kind:'Daily',date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),...m.data.map(x=>({kind:(x.metrics||{}).period_type==='quarterly'?'Quarterly':'Monthly',date:x.month_start,branch:x.branch_name,metrics:x.metrics,notes:x.notes}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+ const latestItems=[...d.data.map(x=>({kind:'Daily',date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),...m.data.map(x=>({kind:(x.metrics||{}).period_type==='quarterly'?'Quarterly':(x.metrics||{}).period_type==='yearly'?'Yearly':'Monthly',date:x.month_start,branch:x.branch_name,metrics:x.metrics,notes:x.notes}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
  $('overviewReports').innerHTML=latestItems.length?latestItems.map(x=>'<article class="record"><strong>'+escapeHtml(x.kind)+' · '+escapeHtml(x.date)+' · '+escapeHtml(x.branch||'NBU-6')+'</strong><small>'+Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>escapeHtml(k.replaceAll('_',' '))+': '+escapeHtml(String(v))).join(' · ')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''):'<p class="desc">No reports saved yet. Add a report using Data entry.</p>';
  const items=[...d.data.map(x=>({kind:'Daily',date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),...m.data.map(x=>({kind:(x.metrics||{}).period_type==='quarterly'?'Quarterly':'Monthly',date:x.month_start,branch:x.branch_name,metrics:x.metrics,notes:x.notes}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,60);
  $('records').innerHTML=items.length?items.map(x=>'<article class="record"><strong>'+escapeHtml(x.kind)+' · '+escapeHtml(x.date)+' · '+escapeHtml(x.branch||'NBU-6')+'</strong><small>'+Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>escapeHtml(k.replaceAll('_',' '))+': '+escapeHtml(String(v))).join(' · ')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''):'<p class="desc">No reports saved yet.</p>';
@@ -316,7 +286,7 @@ async function saveMonthly(){
  status('monthlyStatus',error?error.message:'Monthly report saved successfully.',''+(error?'error':'ok'));if(!error)await refresh();
 }
 $('connectBtn').addEventListener('click',connect);$('loginBtn').addEventListener('click',login);$('saveDaily').addEventListener('click',saveDaily);$('saveMonthly').addEventListener('click',saveMonthly);$('refreshBtn').addEventListener('click',refresh);$('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();show('dashboard',false);show('loginPanel',true)});
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));document.querySelectorAll('[data-overview]').forEach(b=>b.addEventListener('click',()=>renderOverview(b.dataset.overview)));
 renderMonthlyKpis();
 (function init(){const url='https://fzdjlqbepokbnubfjyni.supabase.co';const key='sb_publishable_E5pCX3rQfuDW8zjEfZnsfA_NL-HyPp-';$('projectUrl').value=url;$('publicKey').value=key;client=window.supabase.createClient(url,key);show('setupPanel',false);show('loginPanel',true);client.auth.getSession().then(async({data})=>{if(data.session){$('email').value=data.session.user.email||'';const {data:profile,error}=await client.from('worldlink_admins').select('role,is_active').eq('user_id',data.session.user.id).maybeSingle();if(error||!profile||!profile.is_active){await client.auth.signOut();status('loginStatus','Your saved session is not authorized as an active administrator. Please sign in again.','error');return}$('adminEmail').textContent=data.session.user.email||'Administrator';show('loginPanel',false);show('dashboard',true);setTab('overview');await refresh()}})})();
 </script>
