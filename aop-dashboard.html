@@ -565,7 +565,9 @@ function renderOverview(){
    {l:'ART visits',y:'art',ma:dsum('art',ms,Y),mt:dtsum('art',ms,Y),dt:1},
    {l:'CRM entries',y:'crm',ma:dsum('crm',ms,Y),mt:dtsum('crm',ms,Y),dt:1},
    {l:'Accrual revenue',y:'accr',kp:'accr',u:'npr'},
-   {l:'OTR revenue',y:'otr',kp:'otr',u:'npr'}];
+   {l:'OTR revenue',y:'otr',kp:'otr',u:'npr'},
+   {l:'Enterprise revenue',kp:'ent',u:'npr'},
+   {l:'Total revenue (AOP)',ma:agg(AKP('Total Revenue'),ms).a,mt:mT(AKP('Total Revenue'),cm),u:'npr'}];
   let h=`<table><thead><tr><th>Metric</th><th class="c"><span class="lg">Yesterday · ${MN[Y.m]} ${Y.d}</span><span class="sm">Yesterday</span></th><th class="c"><span class="lg">Month to date · ${MN[cm]} 1–${Y.d}</span><span class="sm">Month to date</span></th></tr></thead><tbody>`;
   for(const r of rows){
     let ma=r.ma,mt=r.mt,K={d:r.d};if(r.kp){const o=kv(r.kp);ma=o.a;mt=o.t;K=o.K}
@@ -573,7 +575,7 @@ function renderOverview(){
     const tc=r.dt||mt==null||mt<=0?mt:mt*pace,ms2=kstat(K,ma,tc),w=tc>0&&ma!=null?Math.min(100,ma/tc*100):0;
     h+=`<tr><td>${esc(r.l)}</td><td class="c"><div class="gv"><strong>${r.y?F(ya,r.u):'–'}</strong>${yt!=null?`<small>/ ${F(yt,r.u)}</small><span class="dot ${ys}"></span>`:''}</div></td>
       <td class="c"><div class="gm"><div class="meter ${ms2}"><i style="width:${w}%"></i></div><div class="gv"><strong>${F(ma,r.u)}</strong>${mt!=null?`<small>/ ${F(mt,r.u)}</small>`:''}<span class="dot ${ms2}"></span></div></div></td></tr>`}
-  $('#ovGlance').innerHTML=h+`</tbody></table><div class="src" style="padding:8px 14px 10px">Dots compare yesterday with the day's target, and month to date with the share of the monthly target due by day ${Y.d} (${Math.round(pace*100)}%). Paid sales, revenue, 6G and BIZ 24 come from the KPI scorecard.</div>`;
+  $('#ovGlance').innerHTML=h+`</tbody></table><div class="src" style="padding:8px 14px 10px">Dots compare yesterday with the day's target, and month to date with the share of the monthly target due by day ${Y.d} (${Math.round(pace*100)}%). Paid sales, revenue, 6G and BIZ 24 come from the KPI scorecard; total revenue from AOP tracking.</div>`;
   const items=[];let p={...YEST};for(let i=0;i<14;i++){items.unshift(p);const q=shift(p,-1);if(same(q,p))break;p=q}
   bars($('#ovFig'),items.map(x=>{const E=day(x.m,x.d),a=has(E.inst)?+E.inst:null,t=E.t?.inst??null;return{l:`${MN[x.m].slice(0,3)} ${x.d}`,a,t,st:status(ratio(t,a),'up')}}));
   $('#ovSites').innerHTML=SITES.map(c=>{const S=site(c);return `<div class="srow"><b>${c}</b><div><div class="meter"><i style="width:${+S.pct||0}%"></i></div><span class="src">${esc(S.stage)}${S.name?' · '+esc(S.name):''}</span></div><span style="text-align:right;font-weight:700">${+S.pct||0}%</span></div>`}).join('');
