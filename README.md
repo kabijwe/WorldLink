@@ -21,3 +21,10 @@ Edit `index.html` and commit the change. The same Pages URL will update after th
 
 ## Rate integrity
 Package rates and calculator rules are retained from the uploaded source file. Verify against the latest authorized WorldLink rate circular before staff distribution.
+
+## NBU-6 performance console (`aop-dashboard.html`)
+Daily update, KPI scorecard, AOP tracking (month / quarter / year), new-location expansion (DOTI, BTDI, LWNG, ACHM, BJRA, BHNJ, DRCL), activity log and the FY 83-84 AOP file.
+
+- **Setup:** run `aop-dashboard-setup.sql` once in the Supabase SQL Editor (after `supabase-setup.sql`).
+- **Sign-in:** the same WorldLink admin account as `admin.html`. Entries are stored in `aop_dashboard_docs` and only active admins can read or change them.
+- **Note:** the AOP targets and actuals from the source file are built into the HTML, so they are public like the rest of this repository.
