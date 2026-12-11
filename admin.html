@@ -220,7 +220,7 @@ async function login(){
 function setTab(tab){activeTab=tab;['overview','history','calculator'].forEach(t=>{ $(t+'View').classList.toggle('hidden',t!==tab);document.querySelector('[data-tab="'+t+'"]').setAttribute('aria-selected',String(t===tab));});$('dailyView').classList.add('hidden');$('monthlyView').classList.add('hidden');}
 
 let activeOverview='daily';
-function fmtMetric(v){return v===null||v===undefined||v===''?'—':Number(v).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function fmtMetric(v){if(v===null||v===undefined||v==='')return '—';if(typeof v==='string'&&!/^-?\\d+(\\.\\d+)?$/.test(v))return v;return Number(v).toLocaleString('en-IN',{maximumFractionDigits:2})}
 function isLowerBetter(k){return /(churn|mttr|asd|fvr|opex|cost|expense|bandwidth|royalty|commission|depreciation|interest|cash_discount)/i.test(k)}
 function achievementState(target,actual,key){
  if(target==null||actual==null||target===''||actual==='')return {label:'Not reported',cls:'score-neutral'};
@@ -248,31 +248,24 @@ function renderOverview(kind){
  $('overviewSummary').innerHTML=summary.map(([label,value])=>'<div class="stat"><span>'+escapeHtml(label)+'</span><b>'+escapeHtml(fmtMetric(value))+'</b></div>').join('');
 }
 async function refresh(){
- status('dailyStatus','');status('monthlyStatus','');
  const [d,m]=await Promise.all([
-  client.from('daily_branch_reports').select('id,report_date,branch_name,metrics,notes,created_at').order('report_date',{ascending:false}).limit(100),
-  client.from('monthly_performance').select('id,month_start,branch_name,metrics,notes,created_at').order('month_start',{ascending:false}).limit(100)
+  client.from('daily_branch_reports').select('id,report_date,branch_name,metrics,notes,created_at').order('report_date',{ascending:false}).limit(200),
+  client.from('monthly_performance').select('id,month_start,branch_name,metrics,notes,created_at').order('month_start',{ascending:false}).limit(300)
  ]);
  if(d.error||m.error){status('dailyStatus',(d.error||m.error).message,'error');return}
- $('dailyCount').textContent=d.data.length;$('monthlyCount').textContent=m.data.length;
- const monthRows=m.data.filter(x=>(x.metrics||{}).period_type!=='quarterly').sort((a,b)=>a.month_start.localeCompare(b.month_start));
- // Keep chart inputs (monthRows and the chart code below) unchanged. Build a separate,
- // de-duplicated set for numeric summaries so the newest saved version of each month wins.
- const numericMonthRows=[...monthRows].sort((a,b)=>a.month_start.localeCompare(b.month_start)||String(a.created_at||'').localeCompare(String(b.created_at||''))).filter((row,i,arr)=>i===arr.length-1||row.month_start!==arr[i+1].month_start);
- const latestMonth=numericMonthRows[numericMonthRows.length-1],lm=latestMonth?.metrics||{};
- const latestDaily=[...d.data].sort((a,b)=>b.report_date.localeCompare(a.report_date)||String(b.created_at||'').localeCompare(String(a.created_at||'')))[0];
- const latest=latestDaily?.metrics||{};
- const pick=(o,...keys)=>{for(const k of keys)if(o[k]!==undefined&&o[k]!==null&&o[k]!=='')return o[k];return null};
- const fmt=v=>v==null?'—':Number(v).toLocaleString('en-IN',{maximumFractionDigits:2});
- const actual=(metrics,key,...aliases)=>pick(metrics,key+'_actual',key+'_achieved',key,...aliases);
- const addKnown=(a,b)=>a==null&&b==null?null:(Number(a)||0)+(Number(b)||0);
- const renderNumbers=(id,items)=>{$(id).innerHTML=items.map(([label,value])=>'<div class="stat"><span>'+escapeHtml(label)+'</span><b>'+escapeHtml(fmt(value))+'</b></div>').join('')};
- const latestItems=[...d.data.map(x=>({kind:'Daily',date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),...m.data.map(x=>({kind:(x.metrics||{}).period_type==='quarterly'?'Quarterly':(x.metrics||{}).period_type==='yearly'?'Yearly':'Monthly',date:x.month_start,branch:x.branch_name,metrics:x.metrics,notes:x.notes}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
- $('overviewReports').innerHTML=latestItems.length?latestItems.map(x=>'<article class="record"><strong>'+escapeHtml(x.kind)+' · '+escapeHtml(x.date)+' · '+escapeHtml(x.branch||'NBU-6')+'</strong><small>'+Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>escapeHtml(k.replaceAll('_',' '))+': '+escapeHtml(String(v))).join(' · ')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''):'<p class="desc">No reports saved yet. Add a report using Data entry.</p>';
- const items=[...d.data.map(x=>({kind:'Daily',date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),...m.data.map(x=>({kind:(x.metrics||{}).period_type==='quarterly'?'Quarterly':'Monthly',date:x.month_start,branch:x.branch_name,metrics:x.metrics,notes:x.notes}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,60);
- $('records').innerHTML=items.length?items.map(x=>'<article class="record"><strong>'+escapeHtml(x.kind)+' · '+escapeHtml(x.date)+' · '+escapeHtml(x.branch||'NBU-6')+'</strong><small>'+Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>escapeHtml(k.replaceAll('_',' '))+': '+escapeHtml(String(v))).join(' · ')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''):'<p class="desc">No reports saved yet.</p>';
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ $('dailyCount').textContent=d.data.length;
+ $('monthlyCount').textContent=m.data.length;
+ const records=m.data.map(x=>({kind:(x.metrics||{}).period_type==='quarterly'?'Quarterly':(x.metrics||{}).period_type==='yearly'?'Yearly':'Monthly',date:x.month_start,branch:x.branch_name,metrics:x.metrics,notes:x.notes}));
+ window.wlOverviewData={
+  daily:d.data,
+  monthly:m.data.filter(x=>(x.metrics||{}).period_type!=='quarterly'&&(x.metrics||{}).period_type!=='yearly'),
+  quarterly:m.data.filter(x=>(x.metrics||{}).period_type==='quarterly'),
+  yearly:m.data.filter(x=>(x.metrics||{}).period_type==='yearly')
+ };
+ renderOverview(activeOverview||'daily');
+ const all=[...d.data.map(x=>({kind:'Daily',date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),...records].sort((x,y)=>y.date.localeCompare(x.date)).slice(0,100);
+ $('records').innerHTML=all.length?all.map(x=>'<article class="record"><strong>'+escapeHtml(x.kind)+' · '+escapeHtml(x.date)+' · '+escapeHtml(x.branch||'NBU-6')+'</strong><small>'+Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>escapeHtml(k.replaceAll('_',' '))+': '+escapeHtml(String(v))).join(' · ')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''):'<p class="desc">No reports saved yet.</p>';
+}function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function saveDaily(){
  const metrics={installation:number('dInstallation'),growth:number('dGrowth'),art:number('dArt'),crm:number('dCrm'),biz:number('dBiz'),opportunity:number('dOpportunity'),paid_sales:number('dPaidSales'),churn:number('dChurn'),olt_uptime:number('dOlt'),mttr:number('dMttr'),retail_revenue_npr:number('dRetail'),enterprise_revenue_npr:number('dEnterprise')};
  const {error}=await client.from('daily_branch_reports').insert({report_date:$('dDate').value,branch_name:$('dBranch').value.trim()||null,metrics,notes:$('dNotes').value.trim()||null});
