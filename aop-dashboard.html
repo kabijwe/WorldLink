@@ -247,8 +247,8 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
     <div class="tools"><select class="ctl" id="kSel" aria-label="Month"></select><button class="btn" id="kEdit">Edit targets & achievements</button></div></div>
   <div id="kCards"></div>
   <div class="card mt" id="kEditBox" hidden>
-    <div class="ch"><div><h2>Edit KPI targets and achievements</h2><p class="cap">Leave achievement empty to use the daily entries (sum or average). Grey numbers show what will be used.</p></div>
-      <div class="tools"><button class="btn sm" id="kAll">Use these targets for every month</button></div></div>
+    <div class="ch"><div><h2>Edit KPI targets and achievements</h2><p class="cap">Each month has its own targets. Churn, accrual, OTR and enterprise revenue follow that month's AOP target unless you type your own. Leave achievement empty to use the daily entries. Grey numbers show what will be used.</p></div>
+      <div class="tools"><button class="btn sm" id="kCopy">Copy targets from previous month</button></div></div>
     <div class="scroll"><table id="kTable"></table></div>
   </div>
 </section>
@@ -378,24 +378,24 @@ const AKP=k=>AK.find(x=>x.k===k);
 
 /* Branch KPIs (outside AOP) with default monthly targets */
 const KP=[
- {g:'Sales & customers',k:'paid',l:'Paid sales',t:20,sum:'inst'},
- {g:'Sales & customers',k:'churn',l:'Churn',t:25,d:'down',sum:'churn'},
- {g:'Sales & customers',k:'growth',l:'Growth',t:-5,sum:'grow'},
- {g:'Sales & customers',k:'g6',l:'6G upgrade',t:10,sum:'g6'},
- {g:'Sales & customers',k:'bizi',l:'BIZ 24 installation',t:1,sum:'biz'},
- {g:'Sales & customers',k:'bizu',l:'BIZ 24 upgrade',t:1,sum:'bizu'},
- {g:'Revenue',k:'accr',l:'Accrual revenue',t:1253869,u:'npr',sum:'accr'},
- {g:'Revenue',k:'otr',l:'OTR revenue',t:52780,u:'npr',sum:'otr'},
- {g:'Revenue',k:'ent',l:'Enterprise revenue',t:702761,u:'npr'},
- {g:'Network & service',k:'olt',l:'OLT uptime',t:99.95,u:'%',dec:3,rate:1},
- {g:'Network & service',k:'mttr',l:'MTTR',t:8.5,u:'h',d:'down',rate:1},
- {g:'Network & service',k:'slow',l:'Slow treatment',t:100,u:'%',rate:1},
- {g:'Network & service',k:'pl',l:'PL',t:79,u:'%',rate:1,avg:'pl'},
- {g:'Network & service',k:'asd',l:'ASD',t:9,u:'h',d:'down',rate:1,avg:'asd'},
- {g:'Network & service',k:'fvr',l:'FVR',t:5,u:'%',d:'down',rate:1,avg:'fvr'},
- {g:'Customer satisfaction',k:'csi',l:'CSAT install',t:67,u:'%',rate:1},
- {g:'Customer satisfaction',k:'cst',l:'CSAT troubleshoot',t:67,u:'%',rate:1},
- {g:'Customer satisfaction',k:'cse',l:'CSAT experience',t:57,u:'%',rate:1}];
+ {g:'Sales & customers',k:'paid',l:'Paid sales'},
+ {g:'Sales & customers',k:'churn',l:'Churn',aop:'Churn',d:'down',sum:'churn'},
+ {g:'Sales & customers',k:'growth',l:'Growth',sum:'grow'},
+ {g:'Sales & customers',k:'g6',l:'6G upgrade',sum:'g6'},
+ {g:'Sales & customers',k:'bizi',l:'BIZ 24 installation',sum:'biz'},
+ {g:'Sales & customers',k:'bizu',l:'BIZ 24 upgrade',sum:'bizu'},
+ {g:'Revenue',k:'accr',l:'Accrual revenue',aop:'Retail Revenue',u:'npr',sum:'accr'},
+ {g:'Revenue',k:'otr',l:'OTR revenue',aop:'OTC Revenue',u:'npr',sum:'otr'},
+ {g:'Revenue',k:'ent',l:'Enterprise revenue',aop:'Enterprise Revenue',u:'npr'},
+ {g:'Network & service',k:'olt',l:'OLT uptime',u:'%',dec:3,rate:1},
+ {g:'Network & service',k:'mttr',l:'MTTR',u:'h',d:'down',rate:1},
+ {g:'Network & service',k:'slow',l:'Slow treatment',u:'%',rate:1},
+ {g:'Network & service',k:'pl',l:'PL',u:'%',rate:1,avg:'pl'},
+ {g:'Network & service',k:'asd',l:'ASD',u:'h',d:'down',rate:1,avg:'asd'},
+ {g:'Network & service',k:'fvr',l:'FVR',u:'%',d:'down',rate:1,avg:'fvr'},
+ {g:'Customer satisfaction',k:'csi',l:'CSAT install',u:'%',rate:1},
+ {g:'Customer satisfaction',k:'cst',l:'CSAT troubleshoot',u:'%',rate:1},
+ {g:'Customer satisfaction',k:'cse',l:'CSAT experience',u:'%',rate:1}];
 
 /* daily fields */
 const OPS=[
@@ -474,7 +474,8 @@ async function sbVerify(user){const {data,error}=await sb.from('worldlink_admins
 /* One-time corrections for the Supabase copy, applied once per database (recorded in sites/_patches) */
 const PATCHES=[{id:'2026-12-11-mangsir-fix',ops:[
   ['kpis','m05','a',{paid:6,accr:1222938,ent:294095.85}],
-  ['months','m05','a',{'Enterprise Revenue':294095.85,'Total Revenue':1518011.85}]]}];
+  ['months','m05','a',{'Enterprise Revenue':294095.85,'Total Revenue':1518011.85}]]},
+ {id:'2026-12-11-mangsir-targets',ops:[['kpis','m05','t',{paid:20,churn:25,growth:-5,g6:10,bizi:1,bizu:1,accr:1253869,otr:52780,ent:702761,olt:99.95,mttr:8.5,slow:100,pl:79,asd:9,fvr:5,csi:67,cst:67,cse:57}]]}];
 async function sbPatches(){
   const done=[...((ST.sites._patches&&ST.sites._patches.applied)||[])];let changed=false;
   for(const p of PATCHES){if(done.includes(p.id))continue;
@@ -528,7 +529,8 @@ function agg(K,ms){
   for(const m of ms){const tv=mT(K,m),[av,s]=mA(K,m);if(tv!=null)t=(t||0)+tv;if(av!=null){a=(a||0)+av;src.add(s);if(tv!=null)te=(te||0)+tv}}
   return{t,te,a,src:[...src].join(' + ')};
 }
-function kT(K,m){const o=ST.kpis[mid(m)]?.t?.[K.k];if(o!=null)return o;const d=ST.kpis.default?.t?.[K.k];return d!=null?d:K.t}
+function kT(K,m){const o=ST.kpis[mid(m)]?.t?.[K.k];if(o!=null)return o;return K.aop?mT({k:K.aop},m):null}
+function kTsrc(K,m){return ST.kpis[mid(m)]?.t?.[K.k]!=null?'set for this month':K.aop?'AOP target':'not set'}
 function kA(K,m){const o=ST.kpis[mid(m)]?.a?.[K.k];if(o!=null)return[o,'manual'];if(K.sum){const v=dsum(K.sum,[m]);if(v!=null)return[v,'daily total']}if(K.avg){const v=davg(K.avg,[m]);if(v!=null)return[v,'daily average']}return[null,'']}
 const logsList=()=>Object.entries(ST.logs).map(([id,v])=>({id,...v})).filter(x=>x&&x.cat).sort((a,b)=>(b.m-a.m)||(b.d-a.d)||(b.ts-a.ts));
 const site=c=>({name:'',stage:'Planning',pct:0,hp:null,subs:null,go:'',owner:'',...(ST.sites[c]||{})});
@@ -595,7 +597,7 @@ function renderOverview(){
   $('#ovKTitle').textContent=`KPI health · ${MN[TODAY.m]}`;
   const cur=TODAY.m,kpace=TODAY.d/DY[cur];
   $('#ovKCap').textContent=`Totals compared with ${Math.round(kpace*100)}% of the monthly target (day ${TODAY.d} of ${DY[cur]})`;
-  $('#ovHealth').innerHTML=KP.map(K=>{const t=kT(K,cur),[a]=kA(K,cur),tc=K.rate||t<=0?t:t*kpace,s=kstat(K,a,tc);return `<div class="hk ${s}"><div class="l"><span>${esc(K.l)}</span><span class="dot"></span></div><div class="v">${F(a,K.u,K.dec)}</div><div class="t">Target ${F(t,K.u,K.dec)}</div></div>`}).join('');
+  $('#ovHealth').innerHTML=KP.map(K=>{const t=kT(K,cur),[a]=kA(K,cur),tc=K.rate||t<=0?t:t*kpace,s=kstat(K,a,tc);return `<div class="hk ${s}"><div class="l"><span>${esc(K.l)}</span><span class="dot"></span></div><div class="v">${F(a,K.u,K.dec)}</div><div class="t">${t==null?'No target set':'Target '+F(t,K.u,K.dec)}</div></div>`}).join('');
   const L=logsList(),open=L.filter(x=>x.status==='open').length;
   $('#ovOpen').textContent=`${open} open item${open===1?'':'s'} · ${L.length} entries in total`;
   $('#ovFeed').innerHTML=L.length?L.slice(0,6).map(x=>`<div class="fi"><span class="badge">${esc(x.cat)}</span><div><div class="meta"><b style="color:var(--ink)">${MN[x.m-1]} ${x.d}</b>${x.loc?`<span>${esc(x.loc)}</span>`:''}${x.status==='open'?'<span class="chip bad">Open</span>':''}</div><p>${esc(String(x.text).slice(0,140))}</p></div></div>`).join(''):'<p class="empty-s">No notes or details yet. Add them from Daily update or Activity log.</p>';
@@ -649,13 +651,13 @@ function renderKpi(){
   let h='',g='';
   for(const K of KP){if(K.g!==g){if(g)h+='</div>';g=K.g;h+=`<div class="ghead">${esc(g)}</div><div class="kgrid">`}
     const t=kT(K,m),[a,src]=kA(K,m),tc=K.rate||t<=0?t:t*pace,s=kstat(K,a,tc),p=t>0&&a!=null?Math.min(100,a/(K.rate?t:tc)*100):0;
-    h+=`<div class="kc ${s}"><div class="l"><span>${esc(K.l)}</span>${chip(s,a)}</div><div class="v">${F(a,K.u,K.dec)}</div><div class="t">Target ${F(t,K.u,K.dec)}${cur&&!K.rate&&t>0?` · pace ${F(tc,K.u)}`:''}${src?` · <span class="src">${esc(src)}</span>`:''}</div><div class="meter"><i style="width:${p}%"></i></div></div>`}
+    h+=`<div class="kc ${s}"><div class="l"><span>${esc(K.l)}</span>${chip(s,a)}</div><div class="v">${F(a,K.u,K.dec)}</div><div class="t">${t==null?'No target set':'Target '+F(t,K.u,K.dec)}${cur&&!K.rate&&t>0?` · pace ${F(tc,K.u)}`:''}${src?` · <span class="src">${esc(src)}</span>`:''}</div><div class="meter"><i style="width:${p}%"></i></div></div>`}
   $('#kCards').innerHTML=h+'</div>';
   if(editK&&!$('#kTable').contains(document.activeElement)){
-    let t='<thead><tr><th>KPI</th><th>Target</th><th>Achievement</th><th>Using</th></tr></thead><tbody>';g='';
-    for(const K of KP){if(K.g!==g){g=K.g;t+=`<tr class="grp"><td colspan="4">${esc(g)}</td></tr>`}
+    let t='<thead><tr><th>KPI</th><th>Target</th><th>Target from</th><th>Achievement</th><th>Achievement from</th></tr></thead><tbody>';g='';
+    for(const K of KP){if(K.g!==g){g=K.g;t+=`<tr class="grp"><td colspan="5">${esc(g)}</td></tr>`}
       const ot=ST.kpis[mid(m)]?.t?.[K.k],oa=ST.kpis[mid(m)]?.a?.[K.k],[a,src]=kA(K,m);
-      t+=`<tr><td>${esc(K.l)}${K.u&&K.u!=='npr'?` <span class="src">(${K.u==='h'?'hours':'%'})</span>`:''}</td><td><input class="kv" data-k="${K.k}" data-f="t" inputmode="decimal" value="${ot??''}" placeholder="${esc(kT(K,m))}" aria-label="${esc(K.l)} target"></td><td><input class="kv" data-k="${K.k}" data-f="a" inputmode="decimal" value="${oa??''}" placeholder="${a==null?'':esc(Math.round(a*1000)/1000)}" aria-label="${esc(K.l)} achievement"></td><td class="src">${esc(src||'–')}</td></tr>`}
+      t+=`<tr><td>${esc(K.l)}${K.u&&K.u!=='npr'?` <span class="src">(${K.u==='h'?'hours':'%'})</span>`:''}</td><td><input class="kv" data-k="${K.k}" data-f="t" inputmode="decimal" value="${ot??''}" placeholder="${esc(kT(K,m)??'')}" aria-label="${esc(K.l)} target"></td><td class="src">${esc(kTsrc(K,m))}</td><td><input class="kv" data-k="${K.k}" data-f="a" inputmode="decimal" value="${oa??''}" placeholder="${a==null?'':esc(Math.round(a*1000)/1000)}" aria-label="${esc(K.l)} achievement"></td><td class="src">${esc(src||'–')}</td></tr>`}
     $('#kTable').innerHTML=t+'</tbody>';
   }
 }
@@ -784,7 +786,8 @@ $('#kSel').onchange=e=>{kM=+e.target.value;renderKpi()};
 $('#kEdit').onclick=()=>{editK=!editK;$('#kTable').innerHTML='';renderKpi()};
 $('#kTable').addEventListener('change',e=>{const i=e.target;if(!i.classList.contains('kv'))return;const v=i.value.trim()===''?null:+i.value.replace(/,|%/g,'');if(v!=null&&isNaN(v))return;
   const id=mid(kM),o=clone(ST.kpis[id]);o.t=o.t||{};o.a=o.a||{};if(v==null)delete o[i.dataset.f][i.dataset.k];else o[i.dataset.f][i.dataset.k]=v;put('kpis',id,o);i.blur();renderKpi()});
-$('#kAll').onclick=()=>{const t={};for(const K of KP)t[K.k]=kT(K,kM);put('kpis','default',{t});sync('Targets set as default for every month')};
+$('#kCopy').onclick=()=>{if(kM===0){sync('Shrawan is the first month','err');return}const prev=ST.kpis[mid(kM-1)]?.t||{};if(!Object.keys(prev).length){sync('No targets set for '+MN[kM-1]+' to copy','err');return}
+  const id=mid(kM),o=clone(ST.kpis[id]);o.a=o.a||{};o.t={...prev,...(o.t||{})};put('kpis',id,o);$('#kTable').innerHTML='';renderKpi();sync('Copied '+MN[kM-1]+' targets into '+MN[kM]+' (existing ones kept)')};
 $('#aSeg').onclick=e=>{const b=e.target.closest('button[data-p]');if(b){aPer=b.dataset.p;renderAop()}};
 $('#aSel').onchange=e=>{if(aPer==='m')aM=+e.target.value;else aQ=+e.target.value;renderAop()};
 $('#aEdit').onclick=()=>{editA=!editA;$('#aTable').innerHTML='';renderAop()};
