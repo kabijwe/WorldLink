@@ -27,4 +27,5 @@ Daily update, KPI scorecard, AOP tracking (month / quarter / year), new-location
 
 - **Setup:** run `aop-dashboard-setup.sql` once in the Supabase SQL Editor (after `supabase-setup.sql`).
 - **Sign-in:** the same WorldLink admin account as `admin.html`. Entries are stored in `aop_dashboard_docs` and only active admins can read or change them.
+- **Access levels:** run `aop-dashboard-roles.sql` once (after the setup file). Admins then add people by email in the dashboard's Admin panel as Editor, Technical (technical KPIs and notes only) or Viewer.
 - **Note:** the AOP targets and actuals from the source file are built into the HTML, so they are public like the rest of this repository.

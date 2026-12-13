@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Region-7 NBU-6 performance dashboard</title>
-<meta name="claude:search" content="A branch operations dashboard for an FTTH internet provider in a blue and white corporate theme. People see active customers, a Nepali and English calendar, AOP achievement by month with missing-data reminders, keep uploaded CSV records, and log yesterday's or today's numbers, monthly KPIs, daily targets, drop cable work, notes and detailed service records, and copy or download each KPI chart as an image, track monthly KPIs and AOP targets with green, amber and red status, follow new-location expansion sites, and browse an activity log. Light and dark modes, sidebar navigation, KPI tiles, bar charts and scorecard tables, plus a tab holding the full annual operating plan file.">
+<meta name="claude:search" content="A branch operations dashboard for an FTTH internet provider in a blue and white corporate theme. People see active customers, a Nepali and English calendar, AOP achievement by month with missing-data reminders, keep uploaded CSV records, manage who has which access level, and log yesterday's or today's numbers, monthly KPIs, daily targets, drop cable work, notes and detailed service records, and copy or download each KPI chart as an image, track monthly KPIs and AOP targets with green, amber and red status, follow new-location expansion sites, and browse an activity log. Light and dark modes, sidebar navigation, KPI tiles, bar charts and scorecard tables, plus a tab holding the full annual operating plan file.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -20,6 +20,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 "Plus Jakart
 h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
 button,select,input,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
+body[data-role=viewer] .ed-only,body[data-role=technical] .ed-only,body[data-role=viewer] .log-only,body[data-role=viewer] .lrow .acts{display:none!important}
+.rolebar{background:light-dark(#e7f1fc,#154680);color:var(--brand);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:14px}
 .fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -64,6 +66,7 @@ button,select,input,textarea{font:inherit;color:inherit}
     <a href="#activity"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span>Activity log</span></a>
     <a href="#file"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg><span>AOP file</span></a>
     <a href="#records"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/></svg><span>Records</span></a>
+    <a href="#admin" id="navAdmin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 11l2 2 4-4"/></svg><span>Admin panel</span></a>
     <button class="nav-thm" id="thm" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg><span id="thmL">Dark mode</span></button>
   </nav>
   <div class="foot"><span id="sync" class="busy">Loading saved data…</span><div id="who" style="margin-top:6px;overflow-wrap:anywhere"></div><button id="signout" class="btn sm" hidden style="margin-top:8px;background:transparent;color:#cfe2f7;border-color:rgba(255,255,255,.25)">Sign out</button></div>
@@ -169,6 +172,7 @@ table.cal td.sat{color:var(--bad)}table.cal td.today{background:#0b63b6;color:#f
 .cmp .miss{background:light-dark(#fff1cc,#4a3608);color:light-dark(#8a5300,#f3c56a);border-radius:5px;padding:0 5px;font-size:11.5px;font-weight:700}
 .cmp .pc{font-size:11.5px;font-weight:700;color:var(--c)}
 .ctab tr.sel td{background:var(--soft)}
+#v-admin td,#v-admin th{text-align:left;white-space:normal}
 #recTable td{text-align:left}#recTable th{text-align:left}
 .chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px}@media(max-width:600px){.chgrid{grid-template-columns:minmax(0,1fr)}}
 .chc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
@@ -214,7 +218,7 @@ svg .empty{fill:var(--mute);font-size:14px;font-family:"Plus Jakarta Sans",sans-
   <div class="card mt"><div class="ch"><div><h2>Customer base by month</h2><p class="cap">Opening = previous month's closing. Type the total in Daily and monthly update (Active customers) whenever you have it; growth entered after that adds or subtracts automatically.</p></div></div>
     <div class="scroll"><table class="ctab" id="ovBase"></table></div></div>
   <div class="card mt"><div class="ch"><div><h2>KPI charts</h2><p class="cap" id="chCap"></p></div><button class="btn sm" id="chToggle" aria-controls="chBody">Hide charts</button></div>
-    <div id="chBody"><div class="seg" id="chSeg" style="margin-bottom:12px"><button data-v="sales">Sales</button><button data-v="revenue">Revenue</button><button data-v="tech">Technical</button><button data-v="ops">Operational</button></div><div id="ovCharts"></div></div></div>
+    <div id="chBody"><div class="tools" style="margin-bottom:12px;gap:10px"><div class="seg" id="chPer"><button data-p="month">This month</button><button data-p="months">Months till date</button><button data-p="quarters">Quarters</button><button data-p="year">Year</button></div><div class="seg" id="chSeg"><button data-v="sales">Sales</button><button data-v="revenue">Revenue</button><button data-v="tech">Technical</button><button data-v="ops">Operational</button></div></div><div id="ovCharts"></div></div></div>
   <div class="g g2e mt">
     <div class="card"><div class="ch"><div><h2>Expansion sites</h2><p class="cap">Rollout progress by location</p></div><a class="btn sm" href="#expansion">Open</a></div><div class="sites" id="ovSites"></div></div>
     <div class="card"><div class="ch"><div><h2>Latest activity</h2><p class="cap" id="ovOpen"></p></div><a class="btn sm" href="#activity">All activity</a></div><div class="feed" id="ovFeed"></div></div>
@@ -256,6 +260,7 @@ textarea{resize:vertical;min-height:84px;line-height:1.45}
 </style>
 <section class="view" id="v-daily">
   <div class="ph"><div><h1>Daily and monthly update</h1><p>Enter yesterday's numbers today, or pick any date. Numbers save as you type; targets save when you press Save.</p></div></div>
+  <p class="rolebar" id="roleBar" hidden></p>
   <div class="datebar">
     <button class="btn" id="dPrev" aria-label="Previous day">‹</button>
     <select class="ctl" id="dMonth" aria-label="Month"></select>
@@ -268,9 +273,9 @@ textarea{resize:vertical;min-height:84px;line-height:1.45}
     <div class="g">
       <div class="card"><h2 id="aTitle">Daily numbers</h2><p class="cap">Fields with a blue dot have a target for this day</p><div id="aFields"></div></div>
       <div class="card"><div class="ch"><div><h2 id="mkTitle">Monthly KPIs</h2><p class="cap">KPIs you update once or a few times a month. Grey numbers show what's used when a box is empty.</p></div>
-        <button class="btn sm" id="mkCopy">Copy targets from previous month</button></div>
+        <button class="btn sm ed-only" id="mkCopy">Copy targets from previous month</button></div>
         <div class="scroll"><table id="mkTable"></table></div></div>
-      <div class="card"><div class="ch"><div><h2>Your own KPIs</h2><p class="cap">Add a KPI and choose the heading it belongs under. Daily KPIs get a box in Daily numbers; monthly ones appear in Monthly KPIs.</p></div><button class="btn sm pri" id="cuNew">+ Add KPI</button></div>
+      <div class="card"><div class="ch"><div><h2>Your own KPIs</h2><p class="cap">Add a KPI and choose the heading it belongs under. Daily KPIs get a box in Daily numbers; monthly ones appear in Monthly KPIs.</p></div><button class="btn sm pri ed-only" id="cuNew">+ Add KPI</button></div>
         <div class="form" id="cuForm" hidden>
           <label>KPI name<input id="cuName" autocomplete="off" placeholder="Router collection"></label>
           <label>Heading<select id="cuCat"><option value="sales">Sales</option><option value="revenue">Revenue</option><option value="sqi">Technical · SQI</option><option value="cei">Technical · CEI</option><option value="ops">Operational</option></select></label>
@@ -283,7 +288,7 @@ textarea{resize:vertical;min-height:84px;line-height:1.45}
         </div>
         <div class="scroll" id="cuList"></div></div>
       <div class="card"><h2>Notes and details</h2><p class="cap">Write what's going on, or log details for ART, CRM, 6G, drop cable, ASD, FVR, PL or anything else</p>
-        <div class="quick" id="quick"></div>
+        <div class="quick log-only" id="quick"></div>
         <div class="form" id="dForm" hidden>
           <label>Category<select id="fCat"></select></label>
           <label>Location<select id="fLoc"></select></label>
@@ -324,7 +329,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
 </style>
 <section class="view" id="v-kpi">
   <div class="ph"><div><h1>KPI scorecard</h1><p id="kSub">Branch KPIs outside the AOP, scored against monthly targets</p></div>
-    <div class="tools"><select class="ctl" id="kSel" aria-label="Month"></select><button class="btn" id="kEdit">Edit targets & achievements</button></div></div>
+    <div class="tools"><select class="ctl" id="kSel" aria-label="Month"></select><button class="btn ed-only" id="kEdit">Edit targets & achievements</button></div></div>
   <div id="kCards"></div>
   <div class="card mt" id="kEditBox" hidden>
     <div class="ch"><div><h2>Edit KPI targets and achievements</h2><p class="cap">Each month has its own targets. Churn, accrual, OTR and enterprise revenue follow that month's AOP target unless you type your own. Leave achievement empty to use the daily entries. Grey numbers show what will be used.</p></div>
@@ -338,7 +343,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
     <div class="tools"><div class="seg" id="aSeg"><button data-p="m">Month</button><button data-p="q">Quarter</button><button data-p="y">Year</button></div><select class="ctl" id="aSel" aria-label="Period"></select></div></div>
   <div class="kgrid" id="aCards"></div>
   <div class="card mt"><h2 id="aFigT"></h2><p class="cap" id="aFigC"></p><div class="fig" id="aFig"><svg role="img" aria-label="AOP chart"></svg></div></div>
-  <div class="card mt"><div class="ch"><div><h2>AOP scorecard</h2><p class="cap" id="aNote"></p></div><button class="btn sm" id="aEdit" hidden>Edit targets & achievements</button></div>
+  <div class="card mt"><div class="ch"><div><h2>AOP scorecard</h2><p class="cap" id="aNote"></p></div><button class="btn sm ed-only" id="aEdit" hidden>Edit targets & achievements</button></div>
     <div class="tools" id="aEditBar" hidden style="margin-bottom:10px"><button class="btn sm" id="aFill">Fill customer figures from daily totals</button><button class="btn sm" id="aClear">Clear this month's manual entries</button></div>
     <div class="scroll"><table id="aTable"></table></div></div>
   <div class="card mt" id="aQBox"><h2>Quarter summary</h2><p class="cap">Tap a quarter to open it</p><div class="scroll"><table id="aQ"></table></div></div>
@@ -375,7 +380,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
 </section>
 
 <section class="view" id="v-activity">
-  <div class="ph"><div><h1>Activity log</h1><p>Every note, detail entry and expansion update in one place</p></div><button class="btn pri" id="acNew">New entry</button></div>
+  <div class="ph"><div><h1>Activity log</h1><p>Every note, detail entry and expansion update in one place</p></div><button class="btn pri log-only" id="acNew">New entry</button></div>
   <div class="card">
     <div class="form" id="acForm" hidden>
       <label>Date<select id="acM"></select></label><label>Day<select id="acD"></select></label>
@@ -407,12 +412,35 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
       <label>Month<select id="recMonth"></select></label>
       <label>Name<input id="recName" autocomplete="off" placeholder="Active customers Mangsir"></label>
       <p class="full src" id="recErr" style="color:var(--bad);margin:0"></p>
-      <div class="tools full"><button class="btn pri" id="recSave">Save sheet</button></div>
+      <div class="tools full"><button class="btn pri ed-only" id="recSave">Save sheet</button></div>
     </div></div>
   <div class="card mt"><h2>Saved sheets</h2><div class="scroll" id="recList"></div></div>
   <div class="card mt" id="recView" hidden><div class="ch"><div><h2 id="recTitle"></h2><p class="cap" id="recInfo"></p></div>
     <div class="tools"><input class="ctl" id="recQ" placeholder="Search this sheet" aria-label="Search this sheet"><button class="btn sm" id="recPrev">‹ Prev</button><button class="btn sm" id="recNext">Next ›</button><button class="btn sm" id="recDl">Download CSV</button><button class="btn sm" id="recClose">Close</button></div></div>
     <div class="scroll" style="max-height:70vh;overflow:auto"><table class="ctab" id="recTable"></table></div></div>
+</section>
+
+<section class="view" id="v-admin">
+  <div class="ph"><div><h1>Admin panel</h1><p>Give people access to the dashboard and choose what they can change</p></div></div>
+  <div class="card"><h2>Access levels</h2><p class="cap">The database enforces these levels, not just the screen</p>
+    <div class="scroll"><table class="ctab"><thead><tr><th>Level</th><th>Can see</th><th>Can change</th></tr></thead><tbody>
+    <tr><td>Admin</td><td>Everything</td><td>Everything, plus this Admin panel</td></tr>
+    <tr><td>Editor</td><td>Everything</td><td>All data: daily, monthly, AOP, targets, expansion, records, notes</td></tr>
+    <tr><td>Technical</td><td>Everything</td><td>Only Technical: SQI and CEI KPIs (targets and achievements), daily ASD, Power level and FVR, and notes</td></tr>
+    <tr><td>Viewer</td><td>Everything</td><td>Nothing</td></tr></tbody></table></div></div>
+  <div class="card mt" id="admLive"><div class="ch"><div><h2>People with access</h2><p class="cap">Admins from the WorldLink admin table always have full access. Add other people here by their login email.</p></div><button class="btn sm pri" id="admNew">+ Add person</button></div>
+    <div class="form" id="admForm" hidden>
+      <label>Login email<input id="admEmail" type="email" autocomplete="off" placeholder="name@worldlink.com.np"></label>
+      <label>Name<input id="admName" autocomplete="off" placeholder="Technical lead"></label>
+      <label>Access level<select id="admRole"><option value="technical">Technical</option><option value="editor">Editor</option><option value="viewer">Viewer</option></select></label>
+      <p class="full src" id="admErr" style="color:var(--bad);margin:0"></p>
+      <div class="tools full"><button class="btn pri" id="admSave">Give access</button><button class="btn" id="admCancel">Cancel</button></div>
+    </div>
+    <div class="scroll" id="admList"></div>
+    <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center">How the new person gets a login</summary>
+      <ol class="src" style="font-size:13.5px;line-height:1.6"><li>In Supabase, open Authentication › Users › Add user › Create new user.</li><li>Enter their email and a password, and tick Auto confirm user. Send them the password privately.</li><li>Add the same email here with their access level.</li><li>They open the dashboard link and sign in. They can change only what their level allows.</li></ol></details>
+  </div>
+  <div class="card mt" id="admClaude" hidden><h2>This Claude version</h2><p class="cap">Here, access follows Claude's own sharing. Use Share on the artifact and pick Viewer or Contributor; Contributors can change everything. For section-only access such as Technical, use the GitHub version.</p></div>
 </section>
 
 <section class="view" id="v-file">
@@ -421,7 +449,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
   <div class="card mt"><h2>Things in the file worth checking</h2><ul id="fNotes"></ul></div>
   <div class="card mt"><details><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Back up or restore all entries</summary>
     <p class="cap">Copy everything you have entered as JSON, or paste a backup to restore it.</p>
-    <div class="tools"><button class="btn" id="bkCopy">Copy backup</button><button class="btn" id="bkLoad">Restore from pasted text</button><span class="src" id="bkMsg"></span></div>
+    <div class="tools"><button class="btn" id="bkCopy">Copy backup</button><button class="btn ed-only" id="bkLoad">Restore from pasted text</button><span class="src" id="bkMsg"></span></div>
     <textarea class="note" id="bkText" style="width:100%;margin-top:10px;font-family:ui-monospace,monospace;font-size:13px" aria-label="Backup JSON"></textarea></details></div>
 </section>
 
@@ -562,19 +590,26 @@ const ST={};COLS.forEach(c=>ST[c]={});
 applyCustom();
 const did=(m,d)=>'d'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 const mid=m=>'m'+String(m+1).padStart(2,'0');
-const day=(m,d)=>ST.days[did(m,d)]||{};
+const day=(m,d)=>{const id=did(m,d),a=ST.days[id],b=ST.kpis['tech-'+id];if(!b)return a||{};const r={...(a||{}),...b},tt={...((a&&a.t)||{}),...(b.t||{})};if(Object.keys(tt).length)r.t=tt;else delete r.t;return r};
+let ROLE='admin';
+const isTechKey=k=>{const o=OPS.find(x=>x.k===k);return!!o&&o.s==='Technical'};
+const isTechK=K=>K&&(K.c==='sqi'||K.c==='cei');
+const kdoc=(K,m)=>isTechK(K)?'tech-'+mid(m):mid(m);
+function allowed(col,id){if(ROLE==='admin'||ROLE==='editor')return true;if(ROLE==='technical')return(col==='kpis'&&String(id).startsWith('tech-'))||col==='logs';return false}
+const canEdit=()=>ROLE==='admin'||ROLE==='editor';
 let db=null,ready=false,local=false;
 const timers={},chains={},dirty=new Set();
 const sync=(t,cls)=>{const s=$('#sync');s.textContent=t;s.className=cls||''};
 const lsSave=()=>{try{localStorage.setItem('r7nbu6',JSON.stringify(ST))}catch(e){}};
 const clone=o=>JSON.parse(JSON.stringify(o||{}));
 function put(col,id,obj){
+  if(!allowed(col,id)){sync('Your access level can\'t change this','err');return}
   ST[col][id]=obj;const key=col+'/'+id;dirty.add(key);sync('Saving…','busy');clearTimeout(timers[key]);
   timers[key]=setTimeout(()=>{chains[key]=(chains[key]||Promise.resolve()).then(async()=>{const v=ST[col][id];if(db){if(v==null)await db.doc(key).delete();else await db.doc(key).set(v)}else if(sb){const r=v==null?await sb.from(SBT).delete().eq('col',col).eq('id',id):await sb.from(SBT).upsert({col,id,data:v});if(r.error)throw r.error}else lsSave()})
     .then(()=>{dirty.delete(key);if(!ST[col][id])delete ST[col][id];sync(local?'Saved in this browser':'All changes saved')},e=>sync('Not saved: '+(e&&e.message||'error'),'err'))},400);
 }
 const del=(col,id)=>put(col,id,null);
-function setReady(){if(ready)return;ready=true;document.querySelectorAll('.fields input').forEach(i=>i.disabled=false);render()}
+function setReady(){if(ready)return;ready=true;document.body.dataset.role=ROLE;$('#navAdmin').hidden=ROLE!=='admin';cuSig=null;render()}
 /* Supabase backend (used when the page runs outside Claude, e.g. GitHub Pages) */
 const SB_URL='https://fzdjlqbepokbnubfjyni.supabase.co',SB_KEY='sb_publishable_E5pCX3rQfuDW8zjEfZnsfA_NL-HyPp-',SBT='aop_dashboard_docs';
 let sb=null;
@@ -585,8 +620,10 @@ async function sbLoadAll(){
     for(const r of data)if(nx[r.col])nx[r.col][r.id]=r.data;if(data.length<1000)break;from+=1000}
   for(const c of COLS){for(const id of Object.keys(ST[c]))if(dirty.has(c+'/'+id))nx[c][id]=ST[c][id];ST[c]=nx[c]}
 }
-async function sbVerify(user){const {data,error}=await sb.from('worldlink_admins').select('is_active').eq('user_id',user.id).maybeSingle();
-  if(error||!data||!data.is_active){await sb.auth.signOut();throw new Error('This account is not an active WorldLink administrator.')}}
+async function sbVerify(user){const r=await sb.rpc('aop_dashboard_role');
+  if(!r.error){if(!r.data){await sb.auth.signOut();throw new Error('This account has no access to the dashboard. Ask an admin to add your email in the Admin panel.')}ROLE=r.data;return}
+  const {data,error}=await sb.from('worldlink_admins').select('is_active').eq('user_id',user.id).maybeSingle();
+  if(error||!data||!data.is_active){await sb.auth.signOut();throw new Error('This account is not an active WorldLink administrator.')}ROLE='admin'}
 /* One-time corrections for the Supabase copy, applied once per database (recorded in sites/_patches) */
 const PATCHES=[{id:'2026-12-11-mangsir-fix',ops:[
   ['kpis','m05','a',{paid:6,accr:1222938,ent:294095.85}],
@@ -602,7 +639,7 @@ async function sbPatches(){
     done.push(p.id);changed=true}
   if(changed){const r=await sb.from(SBT).upsert({col:'sites',id:'_patches',data:{applied:done}});if(r.error)throw r.error;ST.sites._patches={applied:done}}
 }
-async function sbStart(user){await sbVerify(user);await sbLoadAll();try{await sbPatches()}catch(e){sync('Could not apply update: '+(e&&e.message||''),'err')}$('#login').hidden=true;$('#who').textContent=user.email||'';$('#signout').hidden=false;sync('All changes saved');setReady();
+async function sbStart(user){await sbVerify(user);if(ROLE==='admin')loadMembers();await sbLoadAll();try{if(canEdit())await sbPatches()}catch(e){sync('Could not apply update: '+(e&&e.message||''),'err')}$('#login').hidden=true;$('#who').textContent=user.email||'';$('#signout').hidden=false;sync('All changes saved');setReady();
   window.addEventListener('focus',async()=>{try{await sbLoadAll();render()}catch(e){}});setInterval(async()=>{if(document.hidden)return;try{await sbLoadAll();render()}catch(e){}},60000)}
 async function initSupabase(){
   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');sb=window.supabase.createClient(SB_URL,SB_KEY)}
@@ -647,9 +684,9 @@ function agg(K,ms){
   for(const m of ms){const tv=mT(K,m),[av,s]=mA(K,m);if(tv!=null)t=(t||0)+tv;if(av!=null){a=(a||0)+av;src.add(s);if(tv!=null)te=(te||0)+tv}}
   return{t,te,a,src:[...src].join(' + ')};
 }
-function kT(K,m){const o=ST.kpis[mid(m)]?.t?.[K.k];if(o!=null)return o;return K.aop?mT({k:K.aop},m):null}
-function kTsrc(K,m){return ST.kpis[mid(m)]?.t?.[K.k]!=null?'set for this month':K.aop?'AOP target':'not set'}
-function kA(K,m){const o=ST.kpis[mid(m)]?.a?.[K.k];if(o!=null)return[o,'manual'];if(K.aopA&&!(K.skip||[]).includes(m)){const[v,s]=mA({k:K.aopA},m);if(v!=null)return[v,s==='file'?'AOP file':'AOP entry']}if(K.sum){const v=dsum(K.sum,[m]);if(v!=null)return[v,'daily total']}if(K.avg){const v=davg(K.avg,[m]);if(v!=null)return[v,'daily average']}return[null,'']}
+function kT(K,m){const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.t?.[K.k]:null)??ST.kpis[mid(m)]?.t?.[K.k];if(o!=null)return o;return K.aop?mT({k:K.aop},m):null}
+function kTsrc(K,m){return((isTechK(K)?ST.kpis['tech-'+mid(m)]?.t?.[K.k]:null)??ST.kpis[mid(m)]?.t?.[K.k])!=null?'set for this month':K.aop?'AOP target':'not set'}
+function kA(K,m){const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.a?.[K.k]:null)??ST.kpis[mid(m)]?.a?.[K.k];if(o!=null)return[o,'manual'];if(K.aopA&&!(K.skip||[]).includes(m)){const[v,s]=mA({k:K.aopA},m);if(v!=null)return[v,s==='file'?'AOP file':'AOP entry']}if(K.sum){const v=dsum(K.sum,[m]);if(v!=null)return[v,'daily total']}if(K.avg){const v=davg(K.avg,[m]);if(v!=null)return[v,'daily average']}return[null,'']}
 const logsList=()=>Object.entries(ST.logs).map(([id,v])=>({id,...v})).filter(x=>x&&x.cat).sort((a,b)=>(b.m-a.m)||(b.d-a.d)||(b.ts-a.ts));
 const site=c=>({name:'',stage:'Planning',pct:0,hp:null,subs:null,go:'',owner:'',...(ST.sites[c]||{})});
 
@@ -747,6 +784,11 @@ function renderAopCmp(){
     h+=`<tr><td>${esc(K.l)}</td>${cells}<td>${na?nf(ta):'–'}${tt?` <small>/ ${nf(tt)}</small>`:''}${p!=null?` <span class="pc ${status(p,K.d)}">${status(p,K.d)==='chk'?'check':P(p)}</span>`:''}</td></tr>`}
   $('#ovCmp').innerHTML=h+'</tbody>';
 }
+/* admin panel */
+let MEM=[];
+async function loadMembers(){if(!sb)return;const r=await sb.from('aop_dashboard_members').select('email,name,role,added_at').order('email');if(r.error){$('#admList').innerHTML=`<p class="empty-s">Couldn't load the list: ${esc(r.error.message)}. Run aop-dashboard-roles.sql in Supabase first.</p>`;return}MEM=r.data||[];renderAdmin()}
+function renderAdmin(){const live=!!sb;$('#admLive').hidden=!live;$('#admClaude').hidden=live;if(!live)return;
+  $('#admList').innerHTML=MEM.length?`<table class="ctab"><thead><tr><th>Email</th><th>Name</th><th>Access level</th><th>Added</th><th></th></tr></thead><tbody>${MEM.map(m=>`<tr><td>${esc(m.email)}</td><td>${esc(m.name||'')}</td><td><select class="ctl" data-me="${esc(m.email)}" aria-label="Access level for ${esc(m.email)}">${['editor','technical','viewer'].map(r=>`<option value="${r}"${r===m.role?' selected':''}>${r[0].toUpperCase()+r.slice(1)}</option>`).join('')}</select></td><td>${m.added_at?esc(new Date(m.added_at).toLocaleDateString('en-GB')):''}</td><td><button class="btn sm" data-mx="${esc(m.email)}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty-s">No one added yet.</p>'}
 /* overview */
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function scr(K,a,t){if(a==null||t==null||isNaN(a)||isNaN(t))return null;if(K.d==='down')return a<=0?1:Math.min(1,t/a);if(t<=0)return a>=t?1:0;return Math.max(0,Math.min(1,a/t))}
@@ -785,29 +827,47 @@ async function chartAct(b){const c=CH[b.dataset.ch];if(!c)return;
     else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
     sync('Chart saved as '+name)}catch(e){if(e&&e.code==='declined')return;sync('Could not save: '+(e&&e.message||'error'),'err')}}
 function chDefs(){const L=[];
-  L.push({c:'sales',l:'Active customers',dk:'act',r:1,m:mm=>({t:null,a:mm<=TODAY.m?(mm===TODAY.m?actOn(mm,TODAY.d):closeOf(mm)):null})});
-  L.push({c:'sales',l:'New installations',dk:'inst',m:mm=>({t:mT(AKP('New Addition'),mm),a:mA(AKP('New Addition'),mm)[0]??dsum('inst',[mm])})});
-  for(const K of KP)L.push({c:K.c==='sqi'||K.c==='cei'?'tech':K.c,l:K.l,u:K.u,dk:K.sum||K.avg||null,r:!!K.avg,m:mm=>({t:kT(K,mm),a:kA(K,mm)[0]})});
-  L.push({c:'revenue',l:'Total revenue',u:'npr',m:mm=>({t:mT(AKP('Total Revenue'),mm),a:mA(AKP('Total Revenue'),mm)[0]})});
-  for(const [c,l] of [['sqi','SQI score'],['cei','CEI score']])L.push({c:'tech',l,u:'%',m:mm=>{const x=idx(c,mm);return{t:x.any?100:null,a:x.pct}}});
-  for(const k of ['art','crm','bill','dis','dcu','dcs','dcr']){const o=OP(k);L.push({c:'ops',l:o.l,dk:k,m:mm=>({t:dtsum(k,[mm]),a:dsum(k,[mm])})})}
+  L.push({c:'sales',l:'Active customers',dk:'act',r:1,ag:'last',m:mm=>({t:null,a:mm<=TODAY.m?(mm===TODAY.m?actOn(mm,TODAY.d):closeOf(mm)):null})});
+  L.push({c:'sales',l:'New installations',dk:'inst',ag:'sum',m:mm=>({t:mT(AKP('New Addition'),mm),a:mA(AKP('New Addition'),mm)[0]??dsum('inst',[mm])})});
+  for(const K of KP)L.push({c:K.c==='sqi'||K.c==='cei'?'tech':K.c,l:K.l,u:K.u,dk:K.sum||K.avg||null,r:!!K.avg,ag:K.rate?'avg':'sum',m:mm=>({t:kT(K,mm),a:kA(K,mm)[0]})});
+  L.push({c:'revenue',l:'Total revenue',u:'npr',ag:'sum',m:mm=>({t:mT(AKP('Total Revenue'),mm),a:mA(AKP('Total Revenue'),mm)[0]})});
+  for(const [c,l] of [['sqi','SQI score'],['cei','CEI score']])L.push({c:'tech',l,u:'%',ag:'avg',m:mm=>{const x=idx(c,mm);return{t:x.any?100:null,a:x.pct}}});
+  for(const k of ['art','crm','bill','dis','dcu','dcs','dcr']){const o=OP(k);L.push({c:'ops',l:o.l,dk:k,ag:'sum',m:mm=>({t:dtsum(k,[mm]),a:dsum(k,[mm])})})}
   return L}
+let chPer=lsGet('r7chper')||'month';
+function monthSeries(d){const mi=MN.map((nm,mm)=>{const v=d.m(mm);return{l:nm.slice(0,3),t:v.t,a:mm<=TODAY.m?v.a:null}});
+  if(mi.some(x=>x.t!=null))mi.forEach((x,i)=>{if(x.t!=null)return;for(let k=1;k<12;k++){const p=mi[i-k],q=mi[i+k];if(p&&p.t!=null&&!p.cf){x.t=p.t;x.cf=1;break}if(q&&q.t!=null&&!q.cf){x.t=q.t;x.cf=1;break}}});
+  return mi}
+function aggOf(list,ag,key){const v=list.map(x=>x[key]).filter(x=>x!=null&&!isNaN(x)).map(Number);if(!v.length)return null;
+  return ag==='avg'?v.reduce((a,b)=>a+b,0)/v.length:ag==='last'?v[v.length-1]:v.reduce((a,b)=>a+b,0)}
 function renderCharts(){
   $('#chToggle').textContent=chHide?'Show charts':'Hide charts';$('#chToggle').setAttribute('aria-expanded',!chHide);$('#chBody').hidden=chHide;
   document.querySelectorAll('#chSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===chCat));
+  document.querySelectorAll('#chPer button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===chPer));
   if(chHide)return;
-  const m=YEST.m,html=[];for(const k in CH)delete CH[k];let n=0;
+  const m=TODAY.m,html=[];for(const k in CH)delete CH[k];let n=0,pace=TODAY.d/DY[m];
   const one=(title,sub,items,u,file)=>{const id='c'+(n++);CH[id]={svg:chartSvg(title,sub,items,u),file:file.replace(/[^\w]+/g,'-')};
     return `<div class="chc">${CH[id].svg}<div class="acts"><button class="btn sm" data-ch="${id}" data-a="copy">Copy image</button><button class="btn sm" data-ch="${id}" data-a="dl">Download</button></div></div>`};
+  const cards=[];
   for(const d of chDefs().filter(x=>x.c===chCat)){
-    const pair=[];const fmt=v=>d.u==='npr'?R(v):d.u==='%'?(+v).toFixed(1)+'%':d.u==='h'?(+v).toFixed(1)+' h':N(v);
-    if(d.dk){let any=false;const items=Array.from({length:DY[m]},(_,i)=>{const D=day(m,i+1),a=has(D[d.dk])?+D[d.dk]:null,tt=D.t?.[d.dk];if(a!=null)any=true;return{l:String(i+1),a,t:tt==null||tt===''?null:+tt}});
-      if(any){const tot=d.r?davg(d.dk,[m]):dsum(d.dk,[m]);pair.push(one(`${d.l} · day by day`,`${MN[m]} 2083 · ${d.r?'average':'total'} ${fmt(tot)}`,items.map(x=>({...x,t:null})),d.u,`${d.l} daily ${MN[m]}`))}}
-    let anyM=false,last=null;const mi=MN.map((nm,mm)=>{const v=d.m(mm);if(v.a!=null){anyM=true;last={...v,mm}}return{l:nm.slice(0,3),t:v.t,a:v.a}});
-    if(mi.some(x=>x.t!=null))mi.forEach((x,i)=>{if(x.t!=null)return;for(let k=1;k<12;k++){const p=mi[i-k],q=mi[i+k];if(p&&p.t!=null&&!p.cf){x.t=p.t;x.cf=1;break}if(q&&q.t!=null&&!q.cf){x.t=q.t;x.cf=1;break}}});
-    if(anyM)pair.push(one(`${d.l} · month by month`,`FY 2083/84 · ${MN[last.mm]} ${fmt(last.a)}${last.t!=null?' of '+fmt(last.t):''}`,mi,d.u,`${d.l} monthly FY83-84`));
-    if(pair.length)html.push(`<div class="chpair">${pair.join('')}</div>`)}
-  $('#chCap').textContent=`Achieved vs target, day by day for ${MN[m]} and month by month for the year. Copy or download any chart as an image.`;
+    const fmt=v=>v==null?'–':d.u==='npr'?R(v):d.u==='%'?(+v).toFixed(1)+'%':d.u==='h'?(+v).toFixed(1)+' h':N(v);
+    const mi=monthSeries(d),cur=mi[m];
+    if(chPer==='month'){
+      if(d.dk){let any=false;const items=Array.from({length:DY[m]},(_,i)=>{const D=day(m,i+1),a=has(D[d.dk])?+D[d.dk]:null;if(a!=null)any=true;return{l:String(i+1),a,t:null}});
+        if(any)cards.push(one(`${d.l} · day by day`,`${MN[m]} 2083 · ${d.r?'average':d.ag==='last'?'latest':'total'} ${fmt(d.r?davg(d.dk,[m]):d.ag==='last'?cur.a:dsum(d.dk,[m]))}`,items,d.u,`${d.l} daily ${MN[m]}`))}
+      if(cur.a!=null||cur.t!=null){const flow=d.ag==='sum'&&cur.t!=null;
+        const items=flow?[{l:'Target to date',t:cur.t*pace,a:cur.a,cf:cur.cf},{l:'Full month',t:cur.t,a:cur.a,cf:cur.cf}]:[{l:MN[m],t:cur.t,a:cur.a,cf:cur.cf}];
+        cards.push(one(`${d.l} · ${MN[m]} target vs achieved`,`Achieved ${fmt(cur.a)}${cur.t!=null?` · target ${fmt(cur.t)}${flow?` (${fmt(cur.t*pace)} due by day ${TODAY.d})`:''}`:''}`,items,d.u,`${d.l} ${MN[m]} target vs achieved`))}
+    }else if(chPer==='months'){const items=mi.slice(0,m+1);if(items.some(x=>x.a!=null))
+        cards.push(one(`${d.l} · Shrawan to ${MN[m]}`,`Month by month, till date · ${MN[m]} ${fmt(cur.a)}${cur.t!=null?' of '+fmt(cur.t):''}`,items,d.u,`${d.l} months till ${MN[m]}`))}
+    else if(chPer==='quarters'){const items=[0,1,2,3].map(q=>{const s=mi.slice(q*3,q*3+3),cf=s.some(x=>x.cf&&x.t!=null);return{l:`Q${q+1}`,t:aggOf(s,d.ag,'t'),a:aggOf(s.filter((x,i)=>q*3+i<=m),d.ag,'a'),cf}});
+      if(items.some(x=>x.a!=null))cards.push(one(`${d.l} · quarter by quarter`,`FY 2083/84 · Q${Math.floor(m/3)+1} in progress`,items,d.u,`${d.l} quarters FY83-84`))}
+    else{const till=mi.slice(0,m+1),ya=aggOf(till,d.ag,'a'),yt=aggOf(till,d.ag,'t'),ft=aggOf(mi,d.ag,'t'),cf=mi.some(x=>x.cf);
+      if(ya!=null)cards.push(one(`${d.l} · FY 2083/84`,`Year to date ${fmt(ya)}${yt!=null?' of '+fmt(yt):''}${ft!=null&&d.ag==='sum'?' · full-year target '+fmt(ft):''}`,
+        d.ag==='sum'?[{l:'Year to date',t:yt,a:ya,cf},{l:'Full year',t:ft,a:ya,cf}]:[{l:'Year to date',t:yt,a:ya,cf}],d.u,`${d.l} FY83-84`))}
+  }
+  for(let i=0;i<cards.length;i+=2)html.push(`<div class="chpair">${cards[i]}${cards[i+1]||''}</div>`);
+  $('#chCap').textContent={month:`${MN[m]}: day by day achieved, and target vs achieved so far.`,months:`Every month from Shrawan to ${MN[m]}: target vs achieved.`,quarters:'Quarter by quarter: target vs achieved (current quarter so far).',year:'FY 2083/84: year to date and full year.'}[chPer]+' Copy or download any chart as an image.';
   $('#ovCharts').innerHTML=html.join('')||'<p class="empty-s">No data in this group yet.</p>';
 }
 /* calendar */
@@ -882,13 +942,13 @@ function buildDaily(){
   const opts=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
   $('#fCat').innerHTML=opts(CATS);$('#fLoc').innerHTML=opts(LOCS);$('#acCat').innerHTML=opts(CATS);$('#acLoc').innerHTML=opts(LOCS);
   $('#quick').innerHTML=['Note','ART','CRM','6G','Drop cable','ASD','FVR','PL','Other'].map(c=>`<button data-c="${c}">+ ${c==='Note'?'Note':c+' details'}</button>`).join('');
-  $('#aFields').addEventListener('input',e=>{const i=e.target;if(!i.dataset.k)return;const id=did(sel.m,sel.d),o=clone(ST.days[id]);
+  $('#aFields').addEventListener('input',e=>{const i=e.target;if(!i.dataset.k)return;const k=i.dataset.k,tk=isTechKey(k),col=tk?'kpis':'days',id=(tk?'tech-':'')+did(sel.m,sel.d),o=clone(ST[col][id]);
     const v=i.value.trim()===''?null:+i.value.replace(/,/g,'');if(v!=null&&isNaN(v))return;
-    if(v==null)delete o[i.dataset.k];else o[i.dataset.k]=v;o.m=sel.m+1;o.d=sel.d;put('days',id,o);renderDaily(true)});
+    if(v==null)delete o[k];else o[k]=v;if(!tk){o.m=sel.m+1;o.d=sel.d}put(col,id,o);renderDaily(true)});
   const tgClick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.t;
     if(a==='edit'){const cur=day(sel.m,sel.d).t||{};tgEdit=Object.keys(cur).length?{...cur}:Object.fromEntries(TG.map(o=>[o.k,null]))}
     else if(a==='cancel')tgEdit=null;
-    else if(a==='save'){readTg();const o=clone(ST.days[did(sel.m,sel.d)]),t={};for(const[k,v]of Object.entries(tgEdit))if(v!=null&&!isNaN(v))t[k]=+v;
+    else if(a==='save'){readTg();const tdoc=clone(ST.kpis['tech-'+did(sel.m,sel.d)]),tt={};for(const[k,v]of Object.entries(tgEdit))if(isTechKey(k)){if(v!=null&&!isNaN(v))tt[k]=+v;delete tgEdit[k]}if(Object.keys(tt).length||tdoc.t){if(Object.keys(tt).length)tdoc.t=tt;else delete tdoc.t;put('kpis','tech-'+did(sel.m,sel.d),tdoc)}const o=clone(ST.days[did(sel.m,sel.d)]),t={};for(const[k,v]of Object.entries(tgEdit))if(v!=null&&!isNaN(v))t[k]=+v;
       if(Object.keys(t).length)o.t=t;else delete o.t;o.m=sel.m+1;o.d=sel.d;put('days',did(sel.m,sel.d),o);tgEdit=null;sync('Targets saved')}
     else if(a==='pace'){readTg();const na=mT(AKP('New Addition'),sel.m),gr=mT(AKP('Growth'),sel.m);if(na!=null)tgEdit.inst=Math.ceil(na/DY[sel.m]);if(gr!=null)tgEdit.grow=Math.max(0,Math.ceil(gr/DY[sel.m]))}
     else if(a==='prev'){readTg();let p={...sel},f=null;for(let i=0;i<40;i++){const q=shift(p,-1);if(same(q,p))break;p=q;const tt=day(p.m,p.d).t;if(tt&&Object.keys(tt).length){f=tt;break}}if(f)tgEdit={...tgEdit,...f};else sync('No earlier targets to copy','err')}
@@ -898,12 +958,12 @@ function buildDaily(){
     renderTargets();renderDaily(true)};
   $('#tgTools').addEventListener('click',tgClick);$('#tgBody').addEventListener('click',tgClick);
   $('#mkTable').addEventListener('change',e=>{const i=e.target;if(!i.dataset.k)return;const v=i.value.trim()===''?null:+i.value.replace(/,|%/g,'');if(v!=null&&isNaN(v))return;
-    const id=mid(sel.m),o=clone(ST.kpis[id]);o.t=o.t||{};o.a=o.a||{};if(v==null)delete o[i.dataset.f][i.dataset.k];else o[i.dataset.f][i.dataset.k]=v;put('kpis',id,o);i.blur();renderMonthly()});
+    const K=KP.find(x=>x.k===i.dataset.k),id=kdoc(K,sel.m),o=clone(ST.kpis[id]);o.t=o.t||{};o.a=o.a||{};if(v==null)delete o[i.dataset.f][i.dataset.k];else o[i.dataset.f][i.dataset.k]=v;put('kpis',id,o);i.blur();renderMonthly()});
   $('#mkCopy').onclick=()=>{const m=sel.m;if(m===0){sync('Shrawan is the first month','err');return}const prev=ST.kpis[mid(m-1)]?.t||{};if(!Object.keys(prev).length){sync('No targets set for '+MN[m-1],'err');return}
     const id=mid(m),o=clone(ST.kpis[id]);o.a=o.a||{};o.t={...prev,...(o.t||{})};put('kpis',id,o);renderMonthly();sync('Copied '+MN[m-1]+' targets into '+MN[m])};
 }
 function renderFields(){const el=$('#aFields');if(!el)return;
-  el.innerHTML=['Sales','Revenue','Technical','Operational'].map(s=>{const L=OPS.filter(o=>o.s===s);return L.length?`<div class="fset"><h3>${esc(s)}</h3><div class="fields">`+L.map(o=>`<label id="lab-${o.k}"><span>${esc(o.l)}</span><input id="a-${o.k}" data-k="${o.k}" inputmode="decimal"${ready?'':' disabled'}></label>`).join('')+'</div></div>':''}).join('');
+  el.innerHTML=['Sales','Revenue','Technical','Operational'].map(s=>{const L=OPS.filter(o=>o.s===s);return L.length?`<div class="fset"><h3>${esc(s)}</h3><div class="fields">`+L.map(o=>`<label id="lab-${o.k}"><span>${esc(o.l)}</span><input id="a-${o.k}" data-k="${o.k}" inputmode="decimal"${ready&&(canEdit()||(ROLE==='technical'&&o.s==='Technical'))?'':' disabled'}></label>`).join('')+'</div></div>':''}).join('');
   if(view()==='daily')renderDaily()}
 function readTg(){if(!tgEdit)return;document.querySelectorAll('#tgBody input[data-k]').forEach(i=>{const v=i.value.trim().replace(/,/g,'');tgEdit[i.dataset.k]=v===''||isNaN(+v)?null:+v})}
 function renderTargets(){
@@ -912,7 +972,7 @@ function renderTargets(){
   OPS.forEach(o=>{const l=$('#lab-'+o.k);if(l)l.classList.toggle('tg',T[o.k]!=null)});
   if(!tgEdit){
     $('#tgCap').textContent=Object.keys(T).length?'Achieved vs the day\'s target':'No targets set for this day yet';
-    $('#tgTools').innerHTML='<button class="btn sm pri" data-t="edit">Edit targets</button>';
+    $('#tgTools').innerHTML='<button class="btn sm pri ed-only" data-t="edit">Edit targets</button>';
     $('#tgBody').innerHTML=`<div class="sb">${Object.keys(T).map(k=>{const o=OP(k)||{l:k},a=has(D[k])?+D[k]:null,tt=T[k],p=ratio(tt,a);return scRow(o.sl||o.l,a,tt,kstat({d:k==='churn'?'down':'up'},a,tt),o.u,`· ${P(p)}`)}).join('')}</div>`;
     return}
   $('#tgCap').textContent='Change numbers, add or remove KPIs, then press Save targets';
@@ -929,16 +989,17 @@ function renderMonthly(){
   let h='<thead><tr><th>KPI</th><th>Target</th><th>Achieved</th><th>Status</th></tr></thead><tbody>',g='';
   for(const c of ['sales','revenue','sqi','cei','ops'])for(const K of Ks.filter(K=>K.c===c)){const k=K.k;
     if(CATN[c]!==g){g=CATN[c];h+=`<tr class="grp"><td colspan="4">${esc(g)}</td></tr>`}
-    const ot=ST.kpis[mid(m)]?.t?.[k],oa=ST.kpis[mid(m)]?.a?.[k],t=kT(K,m),[a]=kA(K,m),s=kstat(K,a,t);
+    const dk=kdoc(K,m),ot=ST.kpis[dk]?.t?.[k]??ST.kpis[mid(m)]?.t?.[k],oa=ST.kpis[dk]?.a?.[k]??ST.kpis[mid(m)]?.a?.[k],t=kT(K,m),[a]=kA(K,m),s=kstat(K,a,t),dis=canEdit()||(ROLE==='technical'&&isTechK(K))?'':' disabled';
     h+=`<tr><td>${esc(K.l)} <span class="src">${K.u==='npr'?'(Rs)':K.u==='h'?'(hours)':K.u==='%'?'(%)':''}${K.d==='down'?' · lower is better':''}</span></td>
-    <td><input data-k="${esc(k)}" data-f="t" inputmode="decimal" value="${ot??''}" placeholder="${t==null?'':esc(t)}" aria-label="${esc(K.l)} target"></td>
-    <td><input data-k="${esc(k)}" data-f="a" inputmode="decimal" value="${oa??''}" placeholder="${a==null?'':esc(Math.round(a*1000)/1000)}" aria-label="${esc(K.l)} achieved"></td><td>${chip(s,a)}</td></tr>`}
+    <td><input data-k="${esc(k)}" data-f="t" inputmode="decimal" value="${ot??''}" placeholder="${t==null?'':esc(t)}" aria-label="${esc(K.l)} target"${dis}></td>
+    <td><input data-k="${esc(k)}" data-f="a" inputmode="decimal" value="${oa??''}" placeholder="${a==null?'':esc(Math.round(a*1000)/1000)}" aria-label="${esc(K.l)} achieved"${dis}></td><td>${chip(s,a)}</td></tr>`}
   $('#mkTable').innerHTML=h+'</tbody>';
   renderCustom();
 }
 function renderCustom(){const L=cuList();
   $('#cuList').innerHTML=L.length?`<table class="ctab"><thead><tr><th>KPI</th><th>Heading</th><th>Entered</th><th>Unit</th><th>Weight</th><th></th></tr></thead><tbody>${L.map(c=>`<tr><td>${esc(c.l)}${c.d==='down'?' <span class="src">lower is better</span>':''}</td><td>${esc(CATN[c.c]||c.c)}</td><td>${c.f==='d'?'Daily':'Monthly'}</td><td>${esc({npr:'Rs','%':'%',h:'hours'}[c.u]||'number')}</td><td>${c.c==='sqi'||c.c==='cei'?esc(c.w||0)+'%':'–'}</td><td><button class="btn sm" data-cu="${esc(c.k)}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty-s">No KPIs of your own yet.</p>'}
 function renderDaily(keep){
+  const rb=$('#roleBar');rb.hidden=canEdit();rb.textContent=ROLE==='technical'?'You have Technical access: you can change the Technical numbers (ASD, Power level, FVR, SQI and CEI KPIs) and add notes. Everything else is view only.':'You have view-only access.';
   $('#dMonth').value=sel.m;
   $('#dDay').innerHTML=Array.from({length:DY[sel.m]},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');$('#dDay').value=sel.d;
   $('#dYest').setAttribute('aria-pressed',same(sel,YEST));$('#dToday').setAttribute('aria-pressed',same(sel,TODAY));
@@ -1038,7 +1099,7 @@ function renderExpansion(){
     return `<article class="site" data-site="${c}"><div class="top"><div><div class="code">${c}</div><div class="nm">${esc(S.name||'Add the location name')} · ${esc(S.stage)}</div></div>${ring(+S.pct||0)}</div>
     <div class="body"><div class="stage" title="${esc(S.stage)}">${STAGES.map((x,i)=>`<i class="${i<=si?'on':''}"></i>`).join('')}</div>
       <div class="stats"><div><small>Homes passed</small><b>${N(S.hp)}</b></div><div><small>Customers</small><b>${N(S.subs)}</b></div><div><small>Go-live</small><b style="font-size:14px">${esc(S.go||'–')}</b></div></div>
-      <details><summary class="btn sm" style="list-style:none;width:fit-content">Edit site details</summary><div class="ed" style="margin-top:10px">
+      <details class="ed-only"><summary class="btn sm" style="list-style:none;width:fit-content">Edit site details</summary><div class="ed" style="margin-top:10px">
         <label>Location name<input data-f="name" value="${esc(S.name)}"></label>
         <label>Stage<select data-f="stage">${STAGES.map(x=>`<option${x===S.stage?' selected':''}>${x}</option>`).join('')}</select></label>
         <label>Progress %<input data-f="pct" inputmode="numeric" value="${esc(S.pct)}"></label>
@@ -1047,7 +1108,7 @@ function renderExpansion(){
         <label>Target go-live<input data-f="go" value="${esc(S.go)}" placeholder="e.g. Poush 15"></label>
         <label style="grid-column:1/-1">Owner / contractor<input data-f="owner" value="${esc(S.owner)}"></label></div></details>
       <div class="upd"><b>Updates</b>${U.length?U.slice(0,3).map(x=>`<p><small>${MN[x.m-1]} ${x.d}</small> ${esc(x.text)}</p>`).join(''):'<p><small>No updates yet</small></p>'}${U.length>3?`<p><a href="#activity" data-site-all="${c}">See all ${U.length}</a></p>`:''}</div>
-      <textarea placeholder="Write today's update for ${c}" aria-label="Update for ${c}"></textarea><button class="btn pri sm" data-add>Add update</button></div></article>`}).join('');
+      <textarea placeholder="Write today's update for ${c}" aria-label="Update for ${c}"></textarea><button class="btn pri sm ed-only" data-add>Add update</button></div></article>`}).join('');
 }
 
 /* activity */
@@ -1077,12 +1138,12 @@ function renderFile(){
 }
 
 /* routing */
-const VIEWS=['overview','daily','kpi','aop','expansion','activity','records','file'];
+const VIEWS=['overview','daily','kpi','aop','expansion','activity','records','admin','file'];
 const view=()=>{const v=location.hash.slice(1);return VIEWS.includes(v)?v:'overview'};
-function render(){if(applyCustom())renderFields();const v=view();
+function render(){if(applyCustom())renderFields();let v=view();if(v==='admin'&&ROLE!=='admin'){v='overview'}
   for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
-  ({overview:renderOverview,daily:renderDaily,kpi:renderKpi,aop:renderAop,expansion:renderExpansion,activity:renderActivity,records:renderRecords,file:()=>{}})[v]()}
+  ({overview:renderOverview,daily:renderDaily,kpi:renderKpi,aop:renderAop,expansion:renderExpansion,activity:renderActivity,records:renderRecords,admin:renderAdmin,file:()=>{}})[v]()}
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 
 /* events */
@@ -1091,6 +1152,7 @@ $('#kSel').innerHTML=MN.map((n,i)=>`<option value="${i}">${n}</option>`).join(''
 $('#acM').innerHTML=MN.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
 $('#acFLoc').innerHTML='<option value="">All locations</option>'+LOCS.map(l=>`<option>${l}</option>`).join('');
 $('#chSeg').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){chCat=b.dataset.v;lsSet('r7chcat',chCat);renderCharts()}};
+$('#chPer').onclick=e=>{const b=e.target.closest('button[data-p]');if(b){chPer=b.dataset.p;lsSet('r7chper',chPer);renderCharts()}};
 $('#chToggle').onclick=()=>{chHide=!chHide;lsSet('r7chhide',chHide?'1':'0');renderCharts()};
 $('#calChip').onclick=e=>{e.stopPropagation();$('#ntPop').hidden=true;const p=$('#calPop');p.hidden=!p.hidden;$('#calChip').setAttribute('aria-expanded',!p.hidden);if(!p.hidden){calM=TODAY.m;renderCal()}};
 $('#calPop').onclick=e=>{e.stopPropagation();const b=e.target.closest('button[data-cal]');if(b){calM=Math.max(0,Math.min(11,calM+ +b.dataset.cal));renderCal()}};
@@ -1106,6 +1168,15 @@ $('#fCancel').onclick=closeForm;
 $('#fSave').onclick=()=>{const text=$('#fText').value.trim();if(!text){$('#fText').focus();return}
   addLog({m:sel.m+1,d:sel.d,cat:$('#fCat').value,loc:$('#fLoc').value,ref:$('#fRef').value.trim(),status:$('#fStat').value||null,text});closeForm();renderDaily()};
 $('#dLogs').onclick=logActs;
+$('#admNew').onclick=()=>{$('#admForm').hidden=false;$('#admErr').textContent='';$('#admEmail').focus()};
+$('#admCancel').onclick=()=>$('#admForm').hidden=true;
+$('#admEmail').oninput=()=>$('#admErr').textContent='';
+$('#admSave').onclick=async()=>{const email=$('#admEmail').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('#admErr').textContent='Enter a valid email';return}
+  const r=await sb.from('aop_dashboard_members').upsert({email,name:$('#admName').value.trim()||null,role:$('#admRole').value});if(r.error){$('#admErr').textContent=r.error.message;return}
+  $('#admForm').hidden=true;$('#admEmail').value='';$('#admName').value='';sync('Access given to '+email);loadMembers()};
+$('#admList').onchange=async e=>{const s=e.target.closest('select[data-me]');if(!s)return;const r=await sb.from('aop_dashboard_members').update({role:s.value}).eq('email',s.dataset.me);sync(r.error?'Not saved: '+r.error.message:'Access level updated',r.error?'err':'');loadMembers()};
+$('#admList').onclick=async e=>{const b=e.target.closest('button[data-mx]');if(!b)return;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap to confirm';return}
+  const r=await sb.from('aop_dashboard_members').delete().eq('email',b.dataset.mx);sync(r.error?'Not removed: '+r.error.message:'Access removed',r.error?'err':'');loadMembers()};
 const applyTheme=th=>{if(th)document.documentElement.setAttribute('data-theme',th);const dark=th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches;$('#thmL').textContent=dark?'Light mode':'Dark mode'};
 applyTheme(lsGet('r7theme'));
 $('#thm').onclick=()=>{const dark=$('#thmL').textContent==='Dark mode',th=dark?'dark':'light';lsSet('r7theme',th);applyTheme(th)};
@@ -1136,7 +1207,7 @@ $('#cuList').onclick=e=>{const b=e.target.closest('button[data-cu]');if(!b)retur
 $('#kSel').onchange=e=>{kM=+e.target.value;renderKpi()};
 $('#kEdit').onclick=()=>{editK=!editK;$('#kTable').innerHTML='';renderKpi()};
 $('#kTable').addEventListener('change',e=>{const i=e.target;if(!i.classList.contains('kv'))return;const v=i.value.trim()===''?null:+i.value.replace(/,|%/g,'');if(v!=null&&isNaN(v))return;
-  const id=mid(kM),o=clone(ST.kpis[id]);o.t=o.t||{};o.a=o.a||{};if(v==null)delete o[i.dataset.f][i.dataset.k];else o[i.dataset.f][i.dataset.k]=v;put('kpis',id,o);i.blur();renderKpi()});
+  const K=KP.find(x=>x.k===i.dataset.k),id=kdoc(K,kM),o=clone(ST.kpis[id]);o.t=o.t||{};o.a=o.a||{};if(v==null)delete o[i.dataset.f][i.dataset.k];else o[i.dataset.f][i.dataset.k]=v;put('kpis',id,o);i.blur();renderKpi()});
 $('#kCopy').onclick=()=>{if(kM===0){sync('Shrawan is the first month','err');return}const prev=ST.kpis[mid(kM-1)]?.t||{};if(!Object.keys(prev).length){sync('No targets set for '+MN[kM-1]+' to copy','err');return}
   const id=mid(kM),o=clone(ST.kpis[id]);o.a=o.a||{};o.t={...prev,...(o.t||{})};put('kpis',id,o);$('#kTable').innerHTML='';renderKpi();sync('Copied '+MN[kM-1]+' targets into '+MN[kM]+' (existing ones kept)')};
 $('#aSeg').onclick=e=>{const b=e.target.closest('button[data-p]');if(b){aPer=b.dataset.p;renderAop()}};
