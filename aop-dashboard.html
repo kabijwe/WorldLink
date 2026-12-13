@@ -683,8 +683,8 @@ function renderRecords(){
 }
 async function recUpload(){const f=$('#recFile').files[0],err=$('#recErr');err.textContent='';
   if(!f){err.textContent='Choose a CSV file first';return}
-  const buf=await f.arrayBuffer();let txt=new TextDecoder('utf-8').decode(buf);if(txt.includes('�'))txt=new TextDecoder('windows-1252').decode(buf);
-  const all=parseCSV(txt.replace(/^﻿/,''));if(all.length<2){err.textContent='That file has no rows to save';return}
+  const buf=await f.arrayBuffer();let txt=new TextDecoder('utf-8').decode(buf);if(txt.includes('\ufffd'))txt=new TextDecoder('windows-1252').decode(buf);
+  const all=parseCSV(txt.replace(/^\ufeff/,''));if(all.length<2){err.textContent='That file has no rows to save';return}
   const cols=all[0].map((c,i)=>c.trim()||'Column '+(i+1)),rows=all.slice(1).map(r=>r.slice(0,cols.length));
   const key=Date.now().toString(36),id="rec-"+key,size=200,parts=Math.ceil(rows.length/size);
   for(let i=0;i<parts;i++)put('sites','rp-'+key+'-'+i,{rows:rows.slice(i*size,i*size+size)});
