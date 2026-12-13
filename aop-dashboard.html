@@ -198,6 +198,7 @@ table.cal td.sat{color:var(--bad)}table.cal td.today{background:#0b63b6;color:#f
 .pvtitle{background:#0b63b6;color:#fff;justify-content:center;border-top:0}.pvtitle b{font-size:30px}.pvtitle span{color:#d6e8fb;font-size:15px}
 .pvch{position:relative;height:100%}.pvbox{position:absolute;border:1px solid #eef2f7;border-radius:4px;overflow:hidden;background:#fff}.pvbox svg{width:100%;height:100%;display:block}
 .pvlogo{position:absolute;max-height:9%;max-width:18%;object-fit:contain}.pvlogo.tr{right:3%;top:4%}.pvlogo.tl{left:4%;top:4%}.pvlogo.br{right:3%;bottom:6%}.pvlogo.tt{left:5%;top:8%;max-height:16%;max-width:26%;background:#fff;padding:1.2% 1.6%;border-radius:8px}
+.chklab{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:40px}.chklab input{width:18px;height:18px}
 .pptbrand{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin-bottom:14px}@media(max-width:900px){.pptbrand{grid-template-columns:minmax(0,1fr)}}.pbx{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
 .pbrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.plogo{width:110px;height:46px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}.plogo img{max-width:100%;max-height:100%}
 .psw{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)}.psw input{width:34px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
@@ -485,7 +486,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
 <section class="view" id="v-charts">
   <div class="ph"><div><h1>Charts</h1><p>Target vs achieved for any KPI, by day, month, quarter or year. Copy or download a chart as an image.</p></div></div>
   <div class="card"><div class="ch"><div><h2>KPI chart</h2><p class="cap" id="chCap"></p></div></div>
-    <div id="chBody"><div class="tools" style="margin-bottom:10px;gap:10px"><label class="src" style="display:flex;align-items:center;gap:6px">KPI <select class="ctl" id="chKpi"></select></label><label class="src" style="display:flex;align-items:center;gap:6px">View <select class="ctl" id="chView"></select></label></div><div id="ovCharts"></div></div></div>
+    <div id="chBody"><div class="tools" style="margin-bottom:10px;gap:10px"><label class="src" style="display:flex;align-items:center;gap:6px">KPI <select class="ctl" id="chKpi"></select></label><label class="src" style="display:flex;align-items:center;gap:6px">View <select class="ctl" id="chView"></select></label><label class="src" style="display:flex;align-items:center;gap:6px">Style <select class="ctl" id="chSty"><option value="bar">Bar graph</option><option value="line">Line graph</option><option value="smooth">Smooth curve</option></select></label><label class="src chklab"><input type="checkbox" id="chLab"> Show values</label></div><div id="ovCharts"></div></div></div>
 </section>
 
 <section class="view" id="v-ppt">
@@ -505,7 +506,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
 
 <section class="view" id="v-company">
   <div class="ph"><div><h1>Company</h1><p id="coSub">Company-wide KPIs from the monthly exports, compared with your branch</p></div>
-    <div class="tools"><label class="src">Month <select class="ctl" id="coM"></select></label></div></div>
+    <div class="tools"><label class="src">Month <select class="ctl" id="coM"></select></label><label class="src">Style <select class="ctl" id="coSty"><option value="bar">Bar graph</option><option value="line">Line graph</option><option value="smooth">Smooth curve</option></select></label><label class="src chklab"><input type="checkbox" id="coLab"> Show values</label></div></div>
   <div class="seg" id="coTabs" style="margin-bottom:12px"></div>
   <div id="coBody"></div>
   <div class="card mt ed-only"><h2>Update company data</h2><p class="cap">Upload the same exports each month (Operations, Finance, Support, Active Customers, Logistics) as CSV. New months are added; figures already there are replaced by the file's.</p>
@@ -917,7 +918,10 @@ function barLab(cx,w,yv,y0,v,u,inC,outC){const s=u==='npr'?Math.round(v).toLocal
     return `<text x="${cx}" y="${neg?yv+fs+3:yv-4}" text-anchor="middle" ${F2} fill="${outC}">${esc(s)}</text>`}
   if(h>=tw){const ty=neg?yv-4:yv+4;return `<text transform="translate(${cx+fs*.36},${ty}) rotate(-90)" text-anchor="${neg?'start':'end'}" ${F2} fill="${inC}">${esc(s)}</text>`}
   const ty=neg?yv+4:yv-4;return `<text transform="translate(${cx+fs*.36},${ty}) rotate(-90)" text-anchor="${neg?'end':'start'}" ${F2} fill="${outC}">${esc(s)}</text>`}
-function chartSvg(title,sub,items,u){
+let chSty=lsGet('r7chsty')||'bar',chLab=lsGet('r7chlab')!=='0';
+function smoothD(P){if(P.length<2)return P.length?`M${P[0][0]},${P[0][1]}`:'';let d=`M${P[0][0]},${P[0][1]}`;for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]},${p2[1]}`}return d}
+function lineRuns(arr){const runs=[];let cur=[];arr.forEach(p=>{if(p)cur.push(p);else if(cur.length){runs.push(cur);cur=[]}});if(cur.length)runs.push(cur);return runs}
+function chartSvg(title,sub,items,u,opt){const sty=(opt&&opt.style)||chSty,lab=opt&&opt.labels!=null?opt.labels:chLab,lineM=sty==='line'||sty==='smooth';
   const W=640,H=330,pl=u==='npr'?104:52,pr=16,pt=96,pb=40;
   const vals=items.flatMap(i=>[i.t,i.a]).filter(v=>v!=null&&!isNaN(v)).map(Number),hiV=Math.max(0,...vals),loV=Math.min(0,...vals);
   const raw=Math.max(1e-9,(hiV-loV)/4),mag=10**Math.floor(Math.log10(raw)),stp=[1,1.5,2,2.5,3,4,5,6,8,10].map(x=>x*mag).find(x=>x>=raw)||raw;
@@ -931,10 +935,18 @@ function chartSvg(title,sub,items,u){
   ${title.length>38?'':`<text x="${W-16}" y="36" text-anchor="end" ${T} font-size="12" fill="#8a99ab">WorldLink · NBU-6</text>`}`;
   for(let v=lo;v<=hi+stp/2;v+=stp){const yy=y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="${Math.abs(v)<stp/1e6?'#9aa9ba':'#e3eaf3'}"/><text x="${pl-6}" y="${yy+4}" text-anchor="end" font-family="Arial,sans-serif" font-size="13" fill="#5b6b80">${esc(tick(v))}</text>`}
   const every=Math.max(1,Math.ceil(n/12)),y0=y(0);
+  const LT=[],LA=[];
   items.forEach((it,i)=>{const cx=pl+i*bw+bw/2;
-    if(it.t!=null&&it.t!==0){const yt=y(it.t);g+=`<rect x="${cx-w-1}" y="${Math.min(yt,y0)}" width="${w}" height="${Math.max(1,Math.abs(y0-yt))}" rx="2" ${it.cf?'fill="#eef4fb" stroke="#8fb8e3" stroke-dasharray="3 2"':'fill="#b9d6f2"'}><title>${it.cf?'Target carried over':'Target'} ${esc(F(it.t,u))}</title></rect>`;g+=barLab(cx-w-1+w/2,w,yt,y0,it.t,u,'#0d1b2e','#0d1b2e')}
-    if(it.a!=null&&it.a!==0){const ya=y(it.a),bx=hasT?cx+1:cx-w/2;g+=`<rect x="${bx}" y="${Math.min(ya,y0)}" width="${w}" height="${Math.max(1,Math.abs(y0-ya))}" rx="2" fill="#0b63b6"><title>Achieved ${esc(F(it.a,u))}</title></rect>`;g+=barLab(bx+w/2,w,ya,y0,it.a,u,'#ffffff','#0b63b6')}
+    if(lineM){LT.push(it.t!=null?[+cx.toFixed(1),+y(it.t).toFixed(1),it]:null);LA.push(it.a!=null?[+cx.toFixed(1),+y(it.a).toFixed(1),it]:null)}
+    else if(it.t!=null&&it.t!==0){const yt=y(it.t);g+=`<rect x="${cx-w-1}" y="${Math.min(yt,y0)}" width="${w}" height="${Math.max(1,Math.abs(y0-yt))}" rx="2" ${it.cf?'fill="#eef4fb" stroke="#8fb8e3" stroke-dasharray="3 2"':'fill="#b9d6f2"'}><title>${it.cf?'Target carried over':'Target'} ${esc(F(it.t,u))}</title></rect>`;if(lab)g+=barLab(cx-w-1+w/2,w,yt,y0,it.t,u,'#0d1b2e','#0d1b2e')}
+    if(!lineM&&it.a!=null&&it.a!==0){const ya=y(it.a),bx=hasT?cx+1:cx-w/2;g+=`<rect x="${bx}" y="${Math.min(ya,y0)}" width="${w}" height="${Math.max(1,Math.abs(y0-ya))}" rx="2" fill="#0b63b6"><title>Achieved ${esc(F(it.a,u))}</title></rect>`;if(lab)g+=barLab(bx+w/2,w,ya,y0,it.a,u,'#ffffff','#0b63b6')}
     if(i%every===0)g+=`<text x="${cx}" y="${H-14}" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#5b6b80">${esc(it.l)}</text>`});
+  if(lineM){const path=R2=>sty==='smooth'?smoothD(R2):'M'+R2.map(p=>p[0]+','+p[1]).join(' L'),fmtL=v=>u==='npr'?Math.round(v).toLocaleString('en-IN'):u==='%'?(+v).toFixed(1)+'%':u==='h'?(+v).toFixed(1):Number.isInteger(+v)?N(v):(+v).toFixed(1),FL='font-family="Arial,sans-serif" font-size="11" font-weight="700"';
+    for(const R2 of lineRuns(LT))g+=R2.length>1?`<path d="${path(R2)}" fill="none" stroke="#8fb8e3" stroke-width="2.5" stroke-dasharray="7 5"/>`:'';
+    LT.forEach(p=>{if(p)g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#ffffff" stroke="#8fb8e3" stroke-width="2"><title>${p[2].cf?'Target carried over':'Target'} ${esc(F(p[2].t,u))}</title></circle>`});
+    for(const R2 of lineRuns(LA))g+=R2.length>1?`<path d="${path(R2)}" fill="none" stroke="#0b63b6" stroke-width="3"/>`:'';
+    LA.forEach((p,i)=>{if(!p)return;g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#0b63b6"><title>Achieved ${esc(F(p[2].a,u))}</title></circle>`;if(lab){const tp=LT[i],above=!tp||p[1]<=tp[1];g+=`<text x="${p[0]}" y="${above?p[1]-9:p[1]+17}" text-anchor="middle" ${FL} fill="#0b63b6">${esc(fmtL(p[2].a))}</text>`}});
+    if(lab)LT.forEach((p,i)=>{if(!p)return;const ap=LA[i];if(ap&&Math.abs(ap[1]-p[1])<14)return;const above=!ap||p[1]<ap[1];g+=`<text x="${p[0]}" y="${above?p[1]-9:p[1]+17}" text-anchor="middle" ${FL} fill="#5b6b80">${esc(fmtL(p[2].t))}</text>`})}
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">${g}</svg>`;
 }
 const CH={};let dlNs,chCat=lsGet('r7chcat')||'sales',chHide=lsGet('r7chhide')==='1';
@@ -961,7 +973,7 @@ function aggOf(list,ag,key){const v=list.map(x=>x[key]).filter(x=>x!=null&&!isNa
 let chKpi=lsGet('r7chkpi')||'New installations',chPer=lsGet('r7chper')||'month';
 const CHPN={day:'Day by day',month:'This month',months:'Months till date',quarters:'Quarter by quarter',year:'Year'};
 function renderCharts(){
-  const defs=chDefs(),m=TODAY.m,pace=TODAY.d/DY[m];for(const k in CH)delete CH[k];
+  const defs=chDefs(),m=TODAY.m,pace=TODAY.d/DY[m];for(const k in CH)delete CH[k];$('#chSty').value=chSty;$('#chLab').checked=chLab;
   let d=defs.find(x=>x.l===chKpi);if(!d){d=defs[1];chKpi=d.l}
   const grp={sales:'Sales',revenue:'Revenue',tech:'Technical',ops:'Operational'};
   if(!$('#chKpi').contains(document.activeElement))$('#chKpi').innerHTML=Object.entries(grp).map(([c,n])=>`<optgroup label="${n}">${defs.filter(x=>x.c===c).map(x=>`<option${x.l===chKpi?' selected':''}>${esc(x.l)}</option>`).join('')}</optgroup>`).join('');
@@ -1144,7 +1156,7 @@ function coCmpRows(m){const C=coData(),cv=n=>C.k[n]?.v[m]??null,K=k=>KP.find(x=>
     ['Field visit ratio',ka('fvr'),cv('Field Visit Ratio (%)'),'%','down'],['CSAT installation',ka('csi'),cv('CSAT Installation (%)'),'%','up'],['CSAT support',ka('cst'),cv('CSAT Troubleshoot (%)'),'%','up'],['CSAT experience',ka('cse'),cv('CSAT Experience (%)'),'%','up']]
    .map(([l,b,c,u,d])=>{let s='na',tag='No company figure';if(c!=null){if(b==null){tag='Enter data';s='warn'}else{const r=c===0?0:(b-c)/Math.abs(c);const better=d==='down'?b<c:b>c;if(u==='%'?Math.abs(b-c)<.5:Math.abs(r)<.02){tag='Close';s='warn'}else{tag=better?'Better':'Worse';s=better?'ok':'bad'}}}return{l,b,c,u,d,s,tag}})}
 function coCmpHtml(m){return `<table class="ctab"><thead><tr><th>KPI</th><th>NBU-6</th><th>Company</th><th></th></tr></thead><tbody>${coCmpRows(m).map(r=>`<tr><td>${esc(r.l)}</td><td>${r.b==null?'<span class="src">not entered</span>':esc(coF(r.b,r.u))}</td><td>${esc(coF(r.c,r.u))}</td><td><span class="gtag ${r.s}">${r.tag}</span></td></tr>`).join('')}</tbody></table>`}
-function renderCompany(){const C=coData(),last=coLast(C);if(coMsel==null||coMsel>last)coMsel=last;const m=coMsel;
+function renderCompany(){const C=coData(),last=coLast(C);$('#coSty').value=chSty;$('#coLab').checked=chLab;if(coMsel==null||coMsel>last)coMsel=last;const m=coMsel;
   $('#coM').innerHTML=MN.slice(0,last+1).map((n,i)=>`<option value="${i}"${i===m?' selected':''}>${n}</option>`).join('');
   $('#coTabs').innerHTML=CO_TABS.map(x=>`<button data-t="${esc(x)}" aria-pressed="${x===coTab}">${esc(x)}</button>`).join('');
   const v=n=>C.k[n]?.v[m]??null,pv=n=>m>0?C.k[n]?.v[m-1]??null:null;
@@ -1282,7 +1294,7 @@ async function pptBuild(){const btn=$('#pptDl');btn.disabled=true;const old=btn.
     sync('PowerPoint saved as '+name)}catch(e){if(!(e&&e.code==='declined'))sync('Could not build the PowerPoint: '+(e&&e.message||'error'),'err')}
   finally{btn.disabled=false;btn.textContent=old}}
 /* PPT brand, styles, layout */
-const PSTY={col:'Columns',bar:'Bars',line:'Line',combo:'Columns + target line',ring:'Progress ring'};
+const PSTY={col:'Columns',bar:'Bars',line:'Line',smooth:'Smooth curve',combo:'Columns + target line',ring:'Progress ring'};
 const POPT={labels:'Value labels',legend:'Legend',grid:'Gridlines'};
 const brand=()=>ST.sites['ppt-brand']||{};
 const hex2rgb=h=>{h=String(h).replace('#','');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||0)};
@@ -1316,7 +1328,7 @@ function pvChart(c,sty,th,o,asp){const W=400,H=Math.max(120,Math.min(330,Math.ro
   if(o.grid)for(let k=0;k<=4;k++){const yy=pt+(H-pt-pb)*k/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#e3eaf3"/>`}
   g+=`<line x1="${pl}" x2="${W-pr}" y1="${y0}" y2="${y0}" stroke="#9aa9ba"/>`;
   const pts=arr=>arr.map((v,i)=>v==null?null:`${cx(i)},${y(v)}`).filter(Boolean).join(' ');
-  if(sty==='line'){if(hasT)g+=`<polyline points="${pts(c.t)}" fill="none" stroke="${col(th.tint)}" stroke-width="2.5" stroke-dasharray="6 4"/>`;g+=`<polyline points="${pts(c.a)}" fill="none" stroke="${col(th.c1)}" stroke-width="3"/>`;
+  if(sty==='line'||sty==='smooth'){const P=arr=>arr.map((v,i)=>v==null?null:[cx(i),y(v)]),dd=arr=>lineRuns(P(arr)).map(R2=>sty==='smooth'?smoothD(R2):'M'+R2.map(p=>p.join(',')).join(' L')).join(' ');if(hasT)g+=`<path d="${dd(c.t)}" fill="none" stroke="${col(th.tint)}" stroke-width="2.5" stroke-dasharray="6 4"/>`;g+=`<path d="${dd(c.a)}" fill="none" stroke="${col(th.c1)}" stroke-width="3"/>`;
     c.a.forEach((v,i)=>{if(v==null)return;g+=`<circle cx="${cx(i)}" cy="${y(v)}" r="4" fill="${col(th.c1)}"/>`;if(o.labels)g+=`<text x="${cx(i)}" y="${y(v)-8}" text-anchor="middle" font-size="10" fill="#0d1b2e">${esc(fmt(v))}</text>`})}
   else{const two=sty==='col'&&hasT,bw=Math.min(36,sl*(two?.32:.55));
     c.a.forEach((v,i)=>{if(two&&c.t[i]!=null)g+=`<rect x="${cx(i)-bw-1}" y="${Math.min(y(c.t[i]),y0)}" width="${bw}" height="${Math.abs(y0-y(c.t[i]))}" fill="${col(th.tint)}"/>`;
@@ -1333,7 +1345,7 @@ function pAddChart(px,sl,c,[x,y,w,h],sty,th,o,FT){const INK='0D1B2E',MU='5B6B80'
     sl.addChart(px.ChartType.doughnut,[{name:c.name,labels:['Achieved','To go'],values:[+(p*100).toFixed(1),+(100-p*100).toFixed(1)]}],{...base,showValue:false,showLegend:false,showPercent:false,holeSize:68,chartColors:[th.c1,th.light],dataBorder:{pt:0,color:'FFFFFF'}});
     sl.addText([{text:a!=null&&t>0?Math.round(a/t*100)+'%':'–',options:{fontSize:Math.max(16,Math.min(30,h*7)),bold:true,color:INK,breakLine:true}},{text:`${c.u==='npr'?R(a):F(a,c.u)}${t!=null?' / '+(c.u==='npr'?R(t):F(t,c.u)):''}`,options:{fontSize:10,color:MU}}],{x,y:y+h*.3,w,h:h*.5,align:'center',valign:'middle',fontFace:FT});return}
   const tS={name:'Target',labels:c.cats,values:nz(c.t)},aS={name:'Achieved',labels:c.cats,values:nz(c.a)};
-  if(sty==='line'){sl.addChart(px.ChartType.line,hasT?[tS,aS]:[aS],{...base,chartColors:hasT?[th.tint,th.c1]:[th.c1],lineSize:2.5,lineDataSymbol:'circle',lineDataSymbolSize:7,dataLabelPosition:'t'});return}
+  if(sty==='line'||sty==='smooth'){sl.addChart(px.ChartType.line,hasT?[tS,aS]:[aS],{...base,lineSmooth:sty==='smooth',chartColors:hasT?[th.tint,th.c1]:[th.c1],lineSize:2.5,lineDataSymbol:'circle',lineDataSymbolSize:7,dataLabelPosition:'t'});return}
   if(sty==='combo'&&hasT){sl.addChart([{type:px.ChartType.bar,data:[aS],options:{chartColors:[th.c1],barGapWidthPct:70,barDir:'col'}},{type:px.ChartType.line,data:[tS],options:{chartColors:[th.c2],lineSize:2.5,lineDataSymbol:'circle',lineDataSymbolSize:7}}],{...base,showLegend:!!o.legend});return}
   sl.addChart(px.ChartType.bar,hasT?[tS,aS]:[aS],{...base,barDir:sty==='bar'?'bar':'col',barGapWidthPct:60,chartColors:hasT?[th.tint,th.c1]:[th.c1],dataLabelPosition:'outEnd'})}
 function renderBrand(){const B=brand(),th=pTheme(),st=PT.style||'col',op=PT.opts||{labels:1,legend:1,grid:0},can=allowed('sites','ppt-brand');
@@ -1629,6 +1641,8 @@ $('#acM').innerHTML=MN.map((n,i)=>`<option value="${i}">${n}</option>`).join('')
 $('#acFLoc').innerHTML='<option value="">All locations</option>'+LOCS.map(l=>`<option>${l}</option>`).join('');
 $('#chKpi').onchange=e=>{chKpi=e.target.value;lsSet('r7chkpi',chKpi);renderCharts()};
 $('#chView').onchange=e=>{chPer=e.target.value;lsSet('r7chper',chPer);renderCharts()};
+$('#chSty').onchange=e=>{chSty=e.target.value;lsSet('r7chsty',chSty);renderCharts()};
+$('#chLab').onchange=e=>{chLab=e.target.checked;lsSet('r7chlab',chLab?'1':'0');renderCharts()};
 $('#calChip').onclick=e=>{e.stopPropagation();$('#ntPop').hidden=true;const p=$('#calPop');p.hidden=!p.hidden;$('#calChip').setAttribute('aria-expanded',!p.hidden);if(!p.hidden){calM=TODAY.m;renderCal()}};
 $('#calPop').onclick=e=>{e.stopPropagation();const b=e.target.closest('button[data-cal]');if(b){calM=Math.max(0,Math.min(11,calM+ +b.dataset.cal));renderCal()}};
 document.addEventListener('click',()=>{if(!$('#calPop').hidden){$('#calPop').hidden=true;$('#calChip').setAttribute('aria-expanded',false)}if(!$('#ntPop').hidden){$('#ntPop').hidden=true;$('#ntBtn').setAttribute('aria-expanded',false)}});
@@ -1642,6 +1656,8 @@ $('#ovCmp').onclick=e=>{const b=e.target.closest('[data-sec]');if(!b)return;cons
 $('#cmpSum').onchange=e=>{if(e.target.id!=='cmpEmpty')return;cmpEmpty=e.target.checked;lsSet('r7cmpempty',cmpEmpty?'1':'0');renderAopCmp()};
 $('#coTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;coTab=b.dataset.t;lsSet('r7cotab',coTab);renderCompany()};
 $('#coM').onchange=e=>{coMsel=+e.target.value;renderCompany()};
+$('#coSty').onchange=e=>{chSty=e.target.value;lsSet('r7chsty',chSty);renderCompany()};
+$('#coLab').onchange=e=>{chLab=e.target.checked;lsSet('r7chlab',chLab?'1':'0');renderCompany()};
 $('#coBody').onclick=e=>{const b=e.target.closest('button[data-ch]');if(b){chartAct(b);return}const r=e.target.closest('tr[data-co]');if(r){coSel[coTab]=r.dataset.co;renderCompany()}};
 $('#coBody').onkeydown=e=>{const r=e.target.closest('tr[data-co]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();coSel[coTab]=r.dataset.co;renderCompany()}};
 $('#coFile').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const doc=clone(ST.sites['company-data']);doc.k=doc.k||{};let n=0;
