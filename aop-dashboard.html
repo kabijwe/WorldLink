@@ -761,17 +761,17 @@ function chartSvg(title,sub,items,u){
   const vals=items.flatMap(i=>[i.t,i.a]).filter(v=>v!=null&&!isNaN(v)).map(Number),hiV=Math.max(0,...vals),loV=Math.min(0,...vals);
   const raw=Math.max(1e-9,(hiV-loV)/4),mag=10**Math.floor(Math.log10(raw)),stp=[1,1.5,2,2.5,3,4,5,6,8,10].map(x=>x*mag).find(x=>x>=raw)||raw;
   const lo=Math.floor(loV/stp)*stp,hi=Math.max(lo+stp,Math.ceil(hiV/stp)*stp),y=v=>pt+(H-pt-pb)*(hi-v)/(hi-lo);
-  const n=items.length,bw=(W-pl-pr)/n,hasT=items.some(i=>i.t!=null),w=hasT?Math.max(2,Math.min(18,bw*.36)):Math.max(3,Math.min(30,bw*.6));
+  const n=items.length,bw=(W-pl-pr)/n,hasT=items.some(i=>i.t!=null),hasC=items.some(i=>i.cf),w=hasT?Math.max(2,Math.min(18,bw*.36)):Math.max(3,Math.min(30,bw*.6));
   const T='font-family="Plus Jakarta Sans,Arial,sans-serif"';
   let g=`<rect width="${W}" height="${H}" fill="#ffffff"/><rect width="${W}" height="5" fill="#0b63b6"/>
   <text x="20" y="38" ${T} font-size="22" font-weight="800" fill="#0d1b2e">${esc(title)}</text>
   <text x="20" y="62" ${T} font-size="15" fill="#5b6b80">${esc(sub)}</text>
-  ${items.some(i=>i.t!=null)?`<rect x="${W-196}" y="74" width="12" height="12" rx="2" fill="#0b63b6"/><text x="${W-180}" y="85" ${T} font-size="13" fill="#0d1b2e">Achieved</text><rect x="${W-104}" y="74" width="12" height="12" rx="2" fill="#b9d6f2"/><text x="${W-88}" y="85" ${T} font-size="13" fill="#0d1b2e">Target</text>`:`<rect x="${W-104}" y="74" width="12" height="12" rx="2" fill="#0b63b6"/><text x="${W-88}" y="85" ${T} font-size="13" fill="#0d1b2e">Achieved</text>`}
+  ${items.some(i=>i.t!=null)?`<rect x="${W-196}" y="74" width="12" height="12" rx="2" fill="#0b63b6"/><text x="${W-180}" y="85" ${T} font-size="13" fill="#0d1b2e">Achieved</text><rect x="${W-104}" y="74" width="12" height="12" rx="2" fill="#b9d6f2"/><text x="${W-88}" y="85" ${T} font-size="13" fill="#0d1b2e">Target</text>${hasC?`<rect x="${W-376}" y="74" width="12" height="12" rx="2" fill="#eef4fb" stroke="#8fb8e3" stroke-dasharray="3 2"/><text x="${W-360}" y="85" ${T} font-size="13" fill="#0d1b2e">Target carried over</text>`:''}`:`<rect x="${W-104}" y="74" width="12" height="12" rx="2" fill="#0b63b6"/><text x="${W-88}" y="85" ${T} font-size="13" fill="#0d1b2e">Achieved</text>`}
   <text x="${W-16}" y="36" text-anchor="end" ${T} font-size="12" fill="#8a99ab">WorldLink · NBU-6</text>`;
   for(let v=lo;v<=hi+stp/2;v+=stp){const yy=y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="${Math.abs(v)<stp/1e6?'#9aa9ba':'#e3eaf3'}"/><text x="${pl-6}" y="${yy+4}" text-anchor="end" font-family="Arial,sans-serif" font-size="13" fill="#5b6b80">${esc(tick(v))}</text>`}
   const every=Math.max(1,Math.ceil(n/12)),y0=y(0);
   items.forEach((it,i)=>{const cx=pl+i*bw+bw/2;
-    if(it.t!=null&&it.t!==0){const yt=y(it.t);g+=`<rect x="${cx-w-1}" y="${Math.min(yt,y0)}" width="${w}" height="${Math.max(1,Math.abs(y0-yt))}" rx="2" fill="#b9d6f2"><title>Target ${esc(F(it.t,u))}</title></rect>`}
+    if(it.t!=null&&it.t!==0){const yt=y(it.t);g+=`<rect x="${cx-w-1}" y="${Math.min(yt,y0)}" width="${w}" height="${Math.max(1,Math.abs(y0-yt))}" rx="2" ${it.cf?'fill="#eef4fb" stroke="#8fb8e3" stroke-dasharray="3 2"':'fill="#b9d6f2"'}><title>${it.cf?'Target carried over':'Target'} ${esc(F(it.t,u))}</title></rect>`}
     if(it.a!=null&&it.a!==0){const ya=y(it.a);g+=`<rect x="${hasT?cx+1:cx-w/2}" y="${Math.min(ya,y0)}" width="${w}" height="${Math.max(1,Math.abs(y0-ya))}" rx="2" fill="#0b63b6"><title>Achieved ${esc(F(it.a,u))}</title></rect>`}
     if(i%every===0)g+=`<text x="${cx}" y="${H-14}" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#5b6b80">${esc(it.l)}</text>`});
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">${g}</svg>`;
@@ -804,6 +804,7 @@ function renderCharts(){
     if(d.dk){let any=false;const items=Array.from({length:DY[m]},(_,i)=>{const D=day(m,i+1),a=has(D[d.dk])?+D[d.dk]:null,tt=D.t?.[d.dk];if(a!=null)any=true;return{l:String(i+1),a,t:tt==null||tt===''?null:+tt}});
       if(any){const tot=d.r?davg(d.dk,[m]):dsum(d.dk,[m]);pair.push(one(`${d.l} · day by day`,`${MN[m]} 2083 · ${d.r?'average':'total'} ${fmt(tot)}`,items.map(x=>({...x,t:null})),d.u,`${d.l} daily ${MN[m]}`))}}
     let anyM=false,last=null;const mi=MN.map((nm,mm)=>{const v=d.m(mm);if(v.a!=null){anyM=true;last={...v,mm}}return{l:nm.slice(0,3),t:v.t,a:v.a}});
+    if(mi.some(x=>x.t!=null))mi.forEach((x,i)=>{if(x.t!=null)return;for(let k=1;k<12;k++){const p=mi[i-k],q=mi[i+k];if(p&&p.t!=null&&!p.cf){x.t=p.t;x.cf=1;break}if(q&&q.t!=null&&!q.cf){x.t=q.t;x.cf=1;break}}});
     if(anyM)pair.push(one(`${d.l} · month by month`,`FY 2083/84 · ${MN[last.mm]} ${fmt(last.a)}${last.t!=null?' of '+fmt(last.t):''}`,mi,d.u,`${d.l} monthly FY83-84`));
     if(pair.length)html.push(`<div class="chpair">${pair.join('')}</div>`)}
   $('#chCap').textContent=`Achieved vs target, day by day for ${MN[m]} and month by month for the year. Copy or download any chart as an image.`;
