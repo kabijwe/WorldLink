@@ -283,7 +283,6 @@ svg .empty{fill:var(--mute);font-size:14px;font-family:"Plus Jakarta Sans",sans-
   <div class="calpop" id="calPop" hidden role="dialog" aria-label="Calendar"></div>
   <div class="calpop ntpop" id="ntPop" hidden role="dialog" aria-label="Notifications"></div>
   <div class="tstrip" id="ovToday" aria-label="Today's targets"></div>
-  <div class="card mt"><div class="ch"><div><h2>Daily checklist and data checks</h2><p class="cap">What to enter each day, missed days, and figures that should agree</p></div><a class="btn sm" href="#daily">Update data</a></div><div id="ovChecks"></div></div>
   <div class="card mt"><div class="ch"><div><h2>Month progress</h2><p class="cap">How each KPI is moving toward this month's target</p></div></div><div id="ovGoals"></div></div>
   <div class="card mt"><div class="ch"><div><h2>KPI summary</h2><p class="cap" id="ovTCap"></p></div><a class="btn sm" href="#daily">Update data</a></div>
     <div class="kpiwrap" id="ovTable"></div></div>
@@ -525,7 +524,8 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
 
 <section class="view" id="v-admin">
   <div class="ph"><div><h1>Admin panel</h1><p>Give people access to the dashboard and choose what they can change</p></div></div>
-  <div class="card" id="dnCard"><div class="ch"><div><h2>Data needed</h2><p class="cap">Missing = no achievement entered for a month that has started. No target = achievement is there but the target isn't. Updates itself as data comes in.</p></div>
+  <div class="card"><div class="ch"><div><h2>Daily checklist and data checks</h2><p class="cap">What to enter each day, missed days, and figures that should agree</p></div><a class="btn sm" href="#daily">Update data</a></div><div id="ovChecks"></div></div>
+  <div class="card mt" id="dnCard"><div class="ch"><div><h2>Data needed</h2><p class="cap">Missing = no achievement entered for a month that has started. No target = achievement is there but the target isn't. Updates itself as data comes in.</p></div>
     <div class="tools"><div class="seg" id="dnSeg"><button data-f="all">All</button><button data-f="tech">Technical</button><button data-f="sales">Sales and revenue</button></div><button class="btn sm" id="dnCopy">Copy list to send</button></div></div>
     <div class="scroll"><table class="ctab dn" id="dnTable"></table></div></div>
   <div class="card mt"><h2>Access levels</h2><p class="cap">The database enforces these levels, not just the screen</p>
@@ -875,7 +875,7 @@ function notes(){const out=[],miss=aopMissing(),byL={};for(const x of miss)(byL[
   const Y=day(YEST.m,YEST.d);if(!BASE_OPS.some(o=>has(Y[o.k])))out.push({tag:'Daily',cls:'na',txt:`Yesterday (${MN[YEST.m]} ${YEST.d}) isn't entered yet`,href:'#daily',go:'y',link:'Enter it now'});
   const T=day(TODAY.m,TODAY.d);if(!T.t||!Object.keys(T.t).length)out.push({tag:'Targets',cls:'na',txt:`No targets set for today (${MN[TODAY.m]} ${TODAY.d})`,href:'#daily',go:'t',link:"Set today's targets"});
   {const md=missedDays().filter(d=>d!==YEST.d);if(md.length)out.push({tag:'Daily',cls:'warn',txt:`${md.length} missed day${md.length>1?'s':''} in ${MN[YEST.m]}: ${md.slice(0,8).join(', ')}${md.length>8?'…':''}`,href:'#daily',gd:{m:YEST.m,d:md[0]},link:'Enter the first one'})}
-  for(const x of dataChecks().filter(x=>x.s==='bad'))out.push({tag:'Check',cls:'bad',txt:`${x.l}: ${x.det}`,href:'#overview',link:'See data checks'});
+  for(const x of dataChecks().filter(x=>x.s==='bad'))out.push({tag:'Check',cls:'bad',txt:`${x.l}: ${x.det}`,href:ROLE==='admin'?'#admin':'#daily',link:ROLE==='admin'?'See data checks':'Update data'});
   {const meta=ST.sites['tk-meta'],tb=meta&&adToBs(meta.last);if(meta&&tb&&(tb.m<YEST.m||(tb.m===YEST.m&&tb.d<YEST.d-1)))out.push({tag:'Tickets',cls:'na',txt:`Ticket file only goes up to ${MN[tb.m]} ${tb.d}`,href:'#support',link:'Upload the latest export'})}
   if(ROLE==='admin'){const g=dataGaps().length;if(g)out.push({tag:'Data',cls:'warn',txt:`${g} data gaps to fill (missing figures or targets)`,href:'#admin',link:'Open the admin panel'})}
   return out}
@@ -1461,7 +1461,7 @@ function renderOverview(){
   $('#ovTCap').textContent=`Month to date up to yesterday (${MN[Y.m]} ${Y.d}). % = achieved ÷ full monthly target. Black mark = where you should be today (${Math.round(pace*100)}%).`;
   const allD=[...S,...Rv,...O].filter(r=>!r.dc&&r.l!=='Total revenue').map(r=>rowData(r,cm,ms,Y,D,pace));
   $('#ovTable').innerHTML=renderPlan(allD,cm,Y,D,pace)+`<div class="krow">${sumRows('Sales',S,cm,ms,Y,D,pace)}${sumRows('Revenue (Rs)',Rv,cm,ms,Y,D,pace)}${sumRows('Operational',O,cm,ms,Y,D,pace)}</div><div class="krow2">${idxRows('sqi','Technical · SQI',cm)}${idxRows('cei','Technical · CEI',cm)}</div>`;
-  renderGoals();renderChecks();
+  renderGoals();
   $('#ovSites').innerHTML=SITES.map(c=>{const S=site(c);return `<div class="srow"><b>${c}</b><div><div class="meter"><i style="width:${+S.pct||0}%"></i></div><span class="src">${esc(S.stage)}${S.name?' · '+esc(S.name):''}</span></div><span style="text-align:right;font-weight:700">${+S.pct||0}%</span></div>`}).join('');
   const L=logsList(),open=L.filter(x=>x.status==='open').length;
   $('#ovOpen').textContent=`${open} open item${open===1?'':'s'} · ${L.length} entries in total`;
@@ -1677,7 +1677,7 @@ const view=()=>{const v=location.hash.slice(1);return VIEWS.includes(v)?v:'overv
 function render(){if(applyCustom())renderFields();let v=view();if(v==='admin'&&ROLE!=='admin'){v='overview'}
   for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
-  ({overview:renderOverview,daily:renderDaily,charts:renderCharts,ppt:renderPpt,support:renderSupport,kpi:renderKpi,aop:renderAop,expansion:renderExpansion,activity:renderActivity,records:renderRecords,admin:()=>{renderAdmin();renderNeeded()},file:()=>{}})[v]()}
+  ({overview:renderOverview,daily:renderDaily,charts:renderCharts,ppt:renderPpt,support:renderSupport,kpi:renderKpi,aop:renderAop,expansion:renderExpansion,activity:renderActivity,records:renderRecords,admin:()=>{renderAdmin();renderChecks();renderNeeded()},file:()=>{}})[v]()}
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 
 /* events */
