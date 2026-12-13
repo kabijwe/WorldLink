@@ -162,7 +162,9 @@ table.cal td.sat{color:var(--bad)}table.cal td.today{background:#0b63b6;color:#f
 .kc2{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel);max-width:100%;overflow-x:auto}
 .kc2 h3{font-size:13px;color:var(--brand);margin:0 0 4px;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
 .kc2 .ix{font-size:18px;color:var(--c)}.kc2>.src{margin:-2px 0 4px;font-size:11.5px}
-.chpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}@media(max-width:760px){.chpair{grid-template-columns:minmax(0,1fr)}}
+.chone{max-width:860px}
+.chpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}@media(max-width:760px){.chone{max-width:860px}
+.chpair{grid-template-columns:minmax(0,1fr)}}
 .hdr-r{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .nti .chip{align-self:start}
 .actbox{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:6px 14px;color:#fff;min-height:44px}
@@ -217,8 +219,8 @@ svg .empty{fill:var(--mute);font-size:14px;font-family:"Plus Jakarta Sans",sans-
     <div class="scroll"><table class="ctab cmp" id="ovCmp"></table></div></div>
   <div class="card mt"><div class="ch"><div><h2>Customer base by month</h2><p class="cap">Opening = previous month's closing. Type the total in Daily and monthly update (Active customers) whenever you have it; growth entered after that adds or subtracts automatically.</p></div></div>
     <div class="scroll"><table class="ctab" id="ovBase"></table></div></div>
-  <div class="card mt"><div class="ch"><div><h2>KPI charts</h2><p class="cap" id="chCap"></p></div><button class="btn sm" id="chToggle" aria-controls="chBody">Hide charts</button></div>
-    <div id="chBody"><div class="tools" style="margin-bottom:12px;gap:10px"><div class="seg" id="chPer"><button data-p="month">This month</button><button data-p="months">Months till date</button><button data-p="quarters">Quarters</button><button data-p="year">Year</button></div><div class="seg" id="chSeg"><button data-v="sales">Sales</button><button data-v="revenue">Revenue</button><button data-v="tech">Technical</button><button data-v="ops">Operational</button></div></div><div id="ovCharts"></div></div></div>
+  <div class="card mt"><div class="ch"><div><h2>KPI chart</h2><p class="cap" id="chCap"></p></div><button class="btn sm" id="chToggle" aria-controls="chBody">Hide chart</button></div>
+    <div id="chBody"><div class="tools" style="margin-bottom:10px;gap:10px"><label class="src" style="display:flex;align-items:center;gap:6px">KPI <select class="ctl" id="chKpi"></select></label><label class="src" style="display:flex;align-items:center;gap:6px">View <select class="ctl" id="chView"></select></label></div><div id="ovCharts"></div></div></div>
   <div class="g g2e mt">
     <div class="card"><div class="ch"><div><h2>Expansion sites</h2><p class="cap">Rollout progress by location</p></div><a class="btn sm" href="#expansion">Open</a></div><div class="sites" id="ovSites"></div></div>
     <div class="card"><div class="ch"><div><h2>Latest activity</h2><p class="cap" id="ovOpen"></p></div><a class="btn sm" href="#activity">All activity</a></div><div class="feed" id="ovFeed"></div></div>
@@ -834,41 +836,37 @@ function chDefs(){const L=[];
   for(const [c,l] of [['sqi','SQI score'],['cei','CEI score']])L.push({c:'tech',l,u:'%',ag:'avg',m:mm=>{const x=idx(c,mm);return{t:x.any?100:null,a:x.pct}}});
   for(const k of ['art','crm','bill','dis','dcu','dcs','dcr']){const o=OP(k);L.push({c:'ops',l:o.l,dk:k,ag:'sum',m:mm=>({t:dtsum(k,[mm]),a:dsum(k,[mm])})})}
   return L}
-let chPer=lsGet('r7chper')||'month';
 function monthSeries(d){const mi=MN.map((nm,mm)=>{const v=d.m(mm);return{l:nm.slice(0,3),t:v.t,a:mm<=TODAY.m?v.a:null}});
   if(mi.some(x=>x.t!=null))mi.forEach((x,i)=>{if(x.t!=null)return;for(let k=1;k<12;k++){const p=mi[i-k],q=mi[i+k];if(p&&p.t!=null&&!p.cf){x.t=p.t;x.cf=1;break}if(q&&q.t!=null&&!q.cf){x.t=q.t;x.cf=1;break}}});
   return mi}
 function aggOf(list,ag,key){const v=list.map(x=>x[key]).filter(x=>x!=null&&!isNaN(x)).map(Number);if(!v.length)return null;
   return ag==='avg'?v.reduce((a,b)=>a+b,0)/v.length:ag==='last'?v[v.length-1]:v.reduce((a,b)=>a+b,0)}
+let chKpi=lsGet('r7chkpi')||'New installations',chPer=lsGet('r7chper')||'month';
+const CHPN={day:'Day by day',month:'This month',months:'Months till date',quarters:'Quarter by quarter',year:'Year'};
 function renderCharts(){
-  $('#chToggle').textContent=chHide?'Show charts':'Hide charts';$('#chToggle').setAttribute('aria-expanded',!chHide);$('#chBody').hidden=chHide;
-  document.querySelectorAll('#chSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===chCat));
-  document.querySelectorAll('#chPer button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===chPer));
+  $('#chToggle').textContent=chHide?'Show chart':'Hide chart';$('#chToggle').setAttribute('aria-expanded',!chHide);$('#chBody').hidden=chHide;
   if(chHide)return;
-  const m=TODAY.m,html=[];for(const k in CH)delete CH[k];let n=0,pace=TODAY.d/DY[m];
-  const one=(title,sub,items,u,file)=>{const id='c'+(n++);CH[id]={svg:chartSvg(title,sub,items,u),file:file.replace(/[^\w]+/g,'-')};
-    return `<div class="chc">${CH[id].svg}<div class="acts"><button class="btn sm" data-ch="${id}" data-a="copy">Copy image</button><button class="btn sm" data-ch="${id}" data-a="dl">Download</button></div></div>`};
-  const cards=[];
-  for(const d of chDefs().filter(x=>x.c===chCat)){
-    const fmt=v=>v==null?'–':d.u==='npr'?R(v):d.u==='%'?(+v).toFixed(1)+'%':d.u==='h'?(+v).toFixed(1)+' h':N(v);
-    const mi=monthSeries(d),cur=mi[m];
-    if(chPer==='month'){
-      if(d.dk){let any=false;const items=Array.from({length:DY[m]},(_,i)=>{const D=day(m,i+1),a=has(D[d.dk])?+D[d.dk]:null;if(a!=null)any=true;return{l:String(i+1),a,t:null}});
-        if(any)cards.push(one(`${d.l} · day by day`,`${MN[m]} 2083 · ${d.r?'average':d.ag==='last'?'latest':'total'} ${fmt(d.r?davg(d.dk,[m]):d.ag==='last'?cur.a:dsum(d.dk,[m]))}`,items,d.u,`${d.l} daily ${MN[m]}`))}
-      if(cur.a!=null||cur.t!=null){const flow=d.ag==='sum'&&cur.t!=null;
-        const items=flow?[{l:'Target to date',t:cur.t*pace,a:cur.a,cf:cur.cf},{l:'Full month',t:cur.t,a:cur.a,cf:cur.cf}]:[{l:MN[m],t:cur.t,a:cur.a,cf:cur.cf}];
-        cards.push(one(`${d.l} · ${MN[m]} target vs achieved`,`Achieved ${fmt(cur.a)}${cur.t!=null?` · target ${fmt(cur.t)}${flow?` (${fmt(cur.t*pace)} due by day ${TODAY.d})`:''}`:''}`,items,d.u,`${d.l} ${MN[m]} target vs achieved`))}
-    }else if(chPer==='months'){const items=mi.slice(0,m+1);if(items.some(x=>x.a!=null))
-        cards.push(one(`${d.l} · Shrawan to ${MN[m]}`,`Month by month, till date · ${MN[m]} ${fmt(cur.a)}${cur.t!=null?' of '+fmt(cur.t):''}`,items,d.u,`${d.l} months till ${MN[m]}`))}
-    else if(chPer==='quarters'){const items=[0,1,2,3].map(q=>{const s=mi.slice(q*3,q*3+3),cf=s.some(x=>x.cf&&x.t!=null);return{l:`Q${q+1}`,t:aggOf(s,d.ag,'t'),a:aggOf(s.filter((x,i)=>q*3+i<=m),d.ag,'a'),cf}});
-      if(items.some(x=>x.a!=null))cards.push(one(`${d.l} · quarter by quarter`,`FY 2083/84 · Q${Math.floor(m/3)+1} in progress`,items,d.u,`${d.l} quarters FY83-84`))}
-    else{const till=mi.slice(0,m+1),ya=aggOf(till,d.ag,'a'),yt=aggOf(till,d.ag,'t'),ft=aggOf(mi,d.ag,'t'),cf=mi.some(x=>x.cf);
-      if(ya!=null)cards.push(one(`${d.l} · FY 2083/84`,`Year to date ${fmt(ya)}${yt!=null?' of '+fmt(yt):''}${ft!=null&&d.ag==='sum'?' · full-year target '+fmt(ft):''}`,
-        d.ag==='sum'?[{l:'Year to date',t:yt,a:ya,cf},{l:'Full year',t:ft,a:ya,cf}]:[{l:'Year to date',t:yt,a:ya,cf}],d.u,`${d.l} FY83-84`))}
-  }
-  for(let i=0;i<cards.length;i+=2)html.push(`<div class="chpair">${cards[i]}${cards[i+1]||''}</div>`);
-  $('#chCap').textContent={month:`${MN[m]}: day by day achieved, and target vs achieved so far.`,months:`Every month from Shrawan to ${MN[m]}: target vs achieved.`,quarters:'Quarter by quarter: target vs achieved (current quarter so far).',year:'FY 2083/84: year to date and full year.'}[chPer]+' Copy or download any chart as an image.';
-  $('#ovCharts').innerHTML=html.join('')||'<p class="empty-s">No data in this group yet.</p>';
+  const defs=chDefs(),m=TODAY.m,pace=TODAY.d/DY[m];for(const k in CH)delete CH[k];
+  let d=defs.find(x=>x.l===chKpi);if(!d){d=defs[1];chKpi=d.l}
+  const grp={sales:'Sales',revenue:'Revenue',tech:'Technical',ops:'Operational'};
+  if(!$('#chKpi').contains(document.activeElement))$('#chKpi').innerHTML=Object.entries(grp).map(([c,n])=>`<optgroup label="${n}">${defs.filter(x=>x.c===c).map(x=>`<option${x.l===chKpi?' selected':''}>${esc(x.l)}</option>`).join('')}</optgroup>`).join('');
+  $('#chView').innerHTML=Object.entries(CHPN).filter(([k])=>k!=='day'||d.dk).map(([k,n])=>`<option value="${k}"${k===chPer?' selected':''}>${n}</option>`).join('');
+  if(chPer==='day'&&!d.dk)chPer='month';$('#chView').value=chPer;
+  const fmt=v=>v==null?'–':d.u==='npr'?R(v):d.u==='%'?(+v).toFixed(1)+'%':d.u==='h'?(+v).toFixed(1)+' h':N(v);
+  const mi=monthSeries(d),cur=mi[m];let title,sub,items,file;
+  if(chPer==='day'){items=Array.from({length:DY[m]},(_,i)=>{const D=day(m,i+1);return{l:String(i+1),a:has(D[d.dk])?+D[d.dk]:null,t:null}});
+    title=`${d.l} · day by day`;sub=`${MN[m]} 2083 · ${d.r?'average':d.ag==='last'?'latest':'total'} ${fmt(d.r?davg(d.dk,[m]):d.ag==='last'?cur.a:dsum(d.dk,[m]))}`;file=`${d.l} daily ${MN[m]}`}
+  else if(chPer==='month'){const flow=d.ag==='sum'&&cur.t!=null;items=flow?[{l:`Target to date (day ${TODAY.d})`,t:cur.t*pace,a:cur.a,cf:cur.cf},{l:'Full month target',t:cur.t,a:cur.a,cf:cur.cf}]:[{l:MN[m],t:cur.t,a:cur.a,cf:cur.cf}];
+    title=`${d.l} · ${MN[m]}`;sub=`Achieved ${fmt(cur.a)}${cur.t!=null?` of ${fmt(cur.t)} (${P(ratio(cur.t,cur.a))})`:''}`;file=`${d.l} ${MN[m]}`}
+  else if(chPer==='months'){items=mi.slice(0,m+1);title=`${d.l} · Shrawan to ${MN[m]}`;sub=`Month by month till date · ${MN[m]} ${fmt(cur.a)}${cur.t!=null?' of '+fmt(cur.t):''}`;file=`${d.l} months till ${MN[m]}`}
+  else if(chPer==='quarters'){items=[0,1,2,3].map(q=>{const s=mi.slice(q*3,q*3+3);return{l:`Q${q+1}`,t:aggOf(s,d.ag,'t'),a:aggOf(s.filter((x,i)=>q*3+i<=m),d.ag,'a'),cf:s.some(x=>x.cf&&x.t!=null)}});
+    title=`${d.l} · quarter by quarter`;sub=`FY 2083/84 · Q${Math.floor(m/3)+1} in progress`;file=`${d.l} quarters FY83-84`}
+  else{const till=mi.slice(0,m+1),ya=aggOf(till,d.ag,'a'),yt=aggOf(till,d.ag,'t'),ft=aggOf(mi,d.ag,'t'),cf=mi.some(x=>x.cf);
+    items=d.ag==='sum'?[{l:'Year to date',t:yt,a:ya,cf},{l:'Full year',t:ft,a:ya,cf}]:[{l:'Year to date',t:yt,a:ya,cf}];
+    title=`${d.l} · FY 2083/84`;sub=`Year to date ${fmt(ya)}${yt!=null?` of ${fmt(yt)} (${P(ratio(yt,ya))})`:''}${ft!=null&&d.ag==='sum'?' · full-year target '+fmt(ft):''}`;file=`${d.l} FY83-84`}
+  CH.c0={svg:chartSvg(title,sub,items,d.u),file:file.replace(/[^\w]+/g,'-')};
+  $('#ovCharts').innerHTML=`<div class="chc chone">${CH.c0.svg}<div class="acts"><button class="btn sm" data-ch="c0" data-a="copy">Copy image</button><button class="btn sm" data-ch="c0" data-a="dl">Download</button></div></div>`;
+  $('#chCap').textContent='Pick a KPI and a view. Copy or download the chart as an image.';
 }
 /* calendar */
 const ADM=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -894,7 +892,7 @@ function kpiRows(rows,cm,ms,Y,D,pace,withY){
     let ma=r.ma,mt=r.mt,K={d:r.d},pc='–',s='na';if(r.kp){const o=kv(r.kp);ma=o.a;mt=o.t;K=o.K;r.u=r.u||o.K.u}
     const ya=r.y?(has(D[r.y])?+D[r.y]:null):null,yt=r.y?D.t?.[r.y]??null:null,ys=yt!=null?kstat({d:r.d},ya,yt):'na';
     if(r.dt){ma=dsum(r.y,ms,Y);mt=null;const g=dTg(r.y);if(g&&g.t>0){pc=Math.round(g.a/g.t*100)+'%';s=kstat({},g.a,g.t)}}
-    else{const tc=K.rate||mt==null||mt<=0?mt:mt*pace;s=kstat(K,ma,tc);pc=tc>0&&ma!=null?Math.round(ma/tc*100)+'%':'–'}
+    else{const tc=K.rate||mt==null||mt<=0?mt:mt*pace;s=kstat(K,ma,tc);pc=mt>0&&ma!=null?(ma/mt*100).toFixed(1).replace(/\.0$/,'')+'%':'–'}
     const nf=v=>r.u==='npr'?(v==null?'–':Math.round(v).toLocaleString('en-IN')):F(v,r.u);
     h+=`<tr><td>${esc(r.l)}</td>${withY?`<td>${r.y?nf(ya):'–'}${yt!=null?` <small>/ ${nf(yt)}</small><span class="dot ${ys}"></span>`:''}</td>`:''}<td>${nf(ma)}${mt!=null?` <small>/ ${nf(mt)}</small>`:''}</td><td>${pc}${s!=='na'?`<span class="dot ${s}"></span>`:''}</td></tr>`}
   return h+'</tbody></table>'}
@@ -925,7 +923,7 @@ function renderOverview(){
     {l:'BIZ 24 install',y:'biz',kp:'bizi'},{l:'BIZ 24 upgrade',y:'bizu',kp:'bizu'},{l:'6G upgrades',y:'g6',kp:'g6'},...cust('sales')];
   const Rv=[{l:'Accrual',y:'accr',kp:'accr',u:'npr'},{l:'OTR',y:'otr',kp:'otr',u:'npr'},{l:'Enterprise',kp:'ent',u:'npr'},{l:'Total revenue',ma:agg(AKP('Total Revenue'),ms).a,mt:mT(AKP('Total Revenue'),cm),u:'npr'},...cust('revenue')];
   const O=[{l:'ART visits',y:'art',dt:1},{l:'CRM entries',y:'crm',dt:1},{l:'Billing numbers',y:'bill',dt:1},{l:'Disables',y:'dis',dt:1},{l:'Drop cable U / S / R',dc:1},...cust('ops')];
-  $('#ovTCap').textContent=`Yesterday = ${MN[Y.m]} ${Y.d}. % = month to date vs ${Math.round(pace*100)}% of monthly target.`;
+  $('#ovTCap').textContent=`Yesterday = ${MN[Y.m]} ${Y.d}. % = achieved ÷ full monthly target. Dot = on pace for day ${Y.d} of ${DY[Y.m]} (${Math.round(pace*100)}% of the month gone).`;
   $('#ovTable').innerHTML=`<div class="krow"><div class="kc2"><h3><span>Sales</span></h3>${kpiRows(S,cm,ms,Y,D,pace,1)}</div><div class="kc2"><h3><span>Revenue (Rs)</span></h3>${kpiRows(Rv,cm,ms,Y,D,pace,0)}</div><div class="kc2"><h3><span>Operational</span></h3>${kpiRows(O,cm,ms,Y,D,pace,1)}</div></div><div class="krow2">${idxCard('sqi','Technical · SQI',cm)}${idxCard('cei','Technical · CEI',cm)}</div>`;
   renderCharts();
   $('#ovSites').innerHTML=SITES.map(c=>{const S=site(c);return `<div class="srow"><b>${c}</b><div><div class="meter"><i style="width:${+S.pct||0}%"></i></div><span class="src">${esc(S.stage)}${S.name?' · '+esc(S.name):''}</span></div><span style="text-align:right;font-weight:700">${+S.pct||0}%</span></div>`}).join('');
@@ -1151,8 +1149,8 @@ buildDaily();
 $('#kSel').innerHTML=MN.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
 $('#acM').innerHTML=MN.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
 $('#acFLoc').innerHTML='<option value="">All locations</option>'+LOCS.map(l=>`<option>${l}</option>`).join('');
-$('#chSeg').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){chCat=b.dataset.v;lsSet('r7chcat',chCat);renderCharts()}};
-$('#chPer').onclick=e=>{const b=e.target.closest('button[data-p]');if(b){chPer=b.dataset.p;lsSet('r7chper',chPer);renderCharts()}};
+$('#chKpi').onchange=e=>{chKpi=e.target.value;lsSet('r7chkpi',chKpi);renderCharts()};
+$('#chView').onchange=e=>{chPer=e.target.value;lsSet('r7chper',chPer);renderCharts()};
 $('#chToggle').onclick=()=>{chHide=!chHide;lsSet('r7chhide',chHide?'1':'0');renderCharts()};
 $('#calChip').onclick=e=>{e.stopPropagation();$('#ntPop').hidden=true;const p=$('#calPop');p.hidden=!p.hidden;$('#calChip').setAttribute('aria-expanded',!p.hidden);if(!p.hidden){calM=TODAY.m;renderCal()}};
 $('#calPop').onclick=e=>{e.stopPropagation();const b=e.target.closest('button[data-cal]');if(b){calM=Math.max(0,Math.min(11,calM+ +b.dataset.cal));renderCal()}};
