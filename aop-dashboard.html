@@ -554,8 +554,8 @@ const BASE_KP=[
  {c:'sqi',k:'mttr',l:'MTTR',u:'h',d:'down',rate:1,w:25},
  {c:'sqi',k:'slow',l:'Slow treatment',u:'%',rate:1,w:25},
  {c:'sqi',k:'pl',l:'Power level',u:'%',rate:1,avg:'pl',w:20},
- {c:'cei',k:'asd',l:'ASD',u:'h',d:'down',rate:1,avg:'asd',w:35},
- {c:'cei',k:'fvr',l:'FVR',u:'%',d:'down',rate:1,avg:'fvr',w:25},
+ {c:'cei',k:'asd',l:'Average solved duration (ASD)',sl:'ASD',u:'h',d:'down',rate:1,avg:'asd',w:35},
+ {c:'cei',k:'fvr',l:'Field visit ratio (FVR)',sl:'FVR',u:'%',d:'down',rate:1,avg:'fvr',w:25},
  {c:'cei',k:'csi',l:'CSAT installation',u:'%',rate:1,w:10},
  {c:'cei',k:'cst',l:'CSAT support',u:'%',rate:1,w:10},
  {c:'cei',k:'cse',l:'CSAT experience',u:'%',rate:1,w:20}];
@@ -570,9 +570,9 @@ const BASE_OPS=[
  {s:'Sales',k:'g6',l:'6G upgrades'},
  {s:'Revenue',k:'accr',l:'Accrual revenue (NPR)',u:'npr'},
  {s:'Revenue',k:'otr',l:'OTR revenue (NPR)',u:'npr'},
- {s:'Technical',k:'asd',l:'ASD (hours)',r:1},
+ {s:'Technical',k:'asd',l:'Average solved duration, ASD (hours)',sl:'ASD',r:1},
  {s:'Technical',k:'pl',l:'Power level (%)',r:1},
- {s:'Technical',k:'fvr',l:'FVR (%)',r:1},
+ {s:'Technical',k:'fvr',l:'Field visit ratio, FVR (%)',sl:'FVR',r:1},
  {s:'Operational',k:'art',l:'ART visits',t:1},
  {s:'Operational',k:'crm',l:'CRM entries',t:1},
  {s:'Operational',k:'bill',l:'Billing numbers'},
@@ -1025,7 +1025,7 @@ function idxRows(cat,title,cm){const x=idx(cat,cm),p=x.pct;
     return `<div class="sr"><span>${esc(r.l)} <small>${+r.w.toFixed(1)}%</small></span><span class="gbar"><i class="${st}" style="width:${s??0}%"></i></span><span class="sv">${esc(tv)}</span><span class="sp" style="color:${lost>0.05?'var(--bad)':'var(--ok)'}">${s==null?'no data':lost>0.05?'−'+lost.toFixed(1)+' pts':'full'}</span></div>`}).join('')+'</div>'}
 const ACT={inst:['Finish pending installations','Sales'],paid:['Get installations paid','Sales'],growth:['Lift net growth','Sales'],churn:['Stop churn going over the limit','Churn'],bizi:['Sell BIZ 24 installations','Sales'],bizu:['Sell BIZ 24 upgrades','Sales'],g6:['Push 6G upgrades','Sales'],
   accr:['Push accrual revenue','Revenue'],otr:['Collect one-time revenue (OTR)','Revenue'],ent:['Collect enterprise revenue','Revenue'],art:['Raise ART visits','Ops'],crm:['Catch up on CRM entries','Ops'],
-  olt:['Improve OLT uptime','SQI'],mttr:['Cut MTTR','SQI'],slow:['Improve slow treatment','SQI'],pl:['Fix power levels','SQI'],asd:['Reduce ASD','CEI'],fvr:['Reduce FVR (repeat visits)','CEI'],csi:['Collect CSAT for installation','CEI'],cst:['Collect CSAT for support','CEI'],cse:['Improve CSAT experience','CEI']};
+  olt:['Improve OLT uptime','SQI'],mttr:['Cut MTTR','SQI'],slow:['Improve slow treatment','SQI'],pl:['Fix power levels','SQI'],asd:['Cut average solved duration (ASD)','CEI'],fvr:['Lower field visit ratio (FVR)','CEI'],csi:['Collect CSAT for installation','CEI'],cst:['Collect CSAT for support','CEI'],cse:['Improve CSAT experience','CEI']};
 function buildActions(all,cm,Y,D,pace){const left=Math.max(0,DY[cm]-Y.d),A=[],per=(g,u)=>left?` That's ${F(g/left,u)} a day for ${left} day${left>1?'s':''}.`:'';
   const imp={Revenue:1.25,Churn:1.2,Sales:1,Ops:.7};
   for(const o of all){if(!o||!o.k)continue;const [t,tag]=ACT[o.k]||['Push '+o.l,'Sales'],u=o.u,nf=v=>F(v,u);
