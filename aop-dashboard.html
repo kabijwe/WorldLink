@@ -519,7 +519,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
     <div class="tools"><label class="src">Month <select class="ctl" id="tkM"></select></label></div></div>
   <div class="seg tktabs" id="tkTabs" style="margin-bottom:12px"></div>
   <div id="tkBody"></div>
-  <div class="card mt ed-only"><h2>Upload ticket export</h2><p class="cap">The solved-ticket CSV from the support system (same columns as before: Ticket ID, Solved Date, Solve Dur Hr, Solved By and so on). Upload it daily or whenever you export. Tickets already on file are updated, new ones added.</p>
+  <div class="card mt log-only"><h2>Upload ticket export</h2><p class="cap">The solved-ticket CSV from the support system (same columns as before: Ticket ID, Solved Date, Solve Dur Hr, Solved By and so on). Upload it daily or whenever you export. Tickets already on file are updated, new ones added.</p>
     <div class="tools"><input type="file" id="tkFile" accept=".csv,text/csv" aria-label="Ticket CSV file"><span class="src" id="tkMsg" role="status"></span></div></div>
 </section>
 
@@ -532,7 +532,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
     <div class="scroll"><table class="ctab"><thead><tr><th>Level</th><th>Can see</th><th>Can change</th></tr></thead><tbody>
     <tr><td>Admin</td><td>Everything</td><td>Everything, plus this Admin panel</td></tr>
     <tr><td>Editor</td><td>Everything</td><td>All data: daily, monthly, AOP, targets, expansion, records, notes</td></tr>
-    <tr><td>Technical</td><td>Everything</td><td>Only Technical: SQI and CEI KPIs (targets and achievements), daily ASD, Power level and FVR, and notes</td></tr>
+    <tr><td>Technical</td><td>Everything</td><td>Only Technical: SQI and CEI KPIs (targets and achievements), daily ASD, Power level and FVR, support ticket uploads, and notes</td></tr>
     <tr><td>Viewer</td><td>Everything</td><td>Nothing</td></tr></tbody></table></div></div>
   <div class="card mt" id="admLive"><div class="ch"><div><h2>People with access</h2><p class="cap">Admins from the WorldLink admin table always have full access. Add other people here by their login email.</p></div><button class="btn sm pri" id="admNew">+ Add person</button></div>
     <div class="form" id="admForm" hidden>
@@ -700,7 +700,7 @@ let ROLE='admin';
 const isTechKey=k=>{const o=OPS.find(x=>x.k===k);return!!o&&o.s==='Technical'};
 const isTechK=K=>K&&(K.c==='sqi'||K.c==='cei');
 const kdoc=(K,m)=>isTechK(K)?'tech-'+mid(m):mid(m);
-function allowed(col,id){if(ROLE==='admin'||ROLE==='editor')return true;if(ROLE==='technical')return(col==='kpis'&&String(id).startsWith('tech-'))||col==='logs';return false}
+function allowed(col,id){if(ROLE==='admin'||ROLE==='editor')return true;if(ROLE==='technical')return(col==='kpis'&&String(id).startsWith('tech-'))||col==='logs'||(col==='sites'&&String(id).startsWith('tk-'));return false}
 const canEdit=()=>ROLE==='admin'||ROLE==='editor';
 let db=null,ready=false,local=false;
 const timers={},chains={},dirty=new Set();
@@ -1533,7 +1533,7 @@ function renderMonthly(){
 function renderCustom(){const L=cuList();
   $('#cuList').innerHTML=L.length?`<table class="ctab"><thead><tr><th>KPI</th><th>Heading</th><th>Entered</th><th>Unit</th><th>Weight</th><th></th></tr></thead><tbody>${L.map(c=>`<tr><td>${esc(c.l)}${c.d==='down'?' <span class="src">lower is better</span>':''}</td><td>${esc(CATN[c.c]||c.c)}</td><td>${c.f==='d'?'Daily':'Monthly'}</td><td>${esc({npr:'Rs','%':'%',h:'hours'}[c.u]||'number')}</td><td>${c.c==='sqi'||c.c==='cei'?esc(c.w||0)+'%':'–'}</td><td><button class="btn sm" data-cu="${esc(c.k)}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty-s">No KPIs of your own yet.</p>'}
 function renderDaily(keep){
-  const rb=$('#roleBar');rb.hidden=canEdit();rb.textContent=ROLE==='technical'?'You have Technical access: you can change the Technical numbers (ASD, Power level, FVR, SQI and CEI KPIs) and add notes. Everything else is view only.':'You have view-only access.';
+  const rb=$('#roleBar');rb.hidden=canEdit();rb.textContent=ROLE==='technical'?'You have Technical access: you can change the Technical numbers (ASD, Power level, FVR, SQI and CEI KPIs), upload support tickets and add notes. Everything else is view only.':'You have view-only access.';
   $('#dMonth').value=sel.m;
   $('#dDay').innerHTML=Array.from({length:DY[sel.m]},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');$('#dDay').value=sel.d;
   $('#dYest').setAttribute('aria-pressed',same(sel,YEST));$('#dToday').setAttribute('aria-pressed',same(sel,TODAY));
