@@ -60,6 +60,7 @@ body[data-role=viewer] .ed-only,body[data-role=technical] .ed-only,body[data-rol
   <nav class="nav" id="nav">
     <a href="#overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></a>
     <a href="#daily"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3"/></svg><span>Daily and monthly update</span></a>
+    <a href="#import"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg><span>Import reports</span></a>
     <a href="#charts"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 17V11M11 17V6M16 17v-8M21 17V3"/></svg><span>Charts and PPT</span></a>
     <a href="#support"><svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="13" width="5" height="7" rx="1.5"/><rect x="17" y="13" width="5" height="7" rx="1.5"/><path d="M20 20a4 4 0 0 1-4 3h-3"/></svg><span>Support tickets</span></a>
     <a href="#kpi"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>KPI scorecard</span></a>
@@ -102,6 +103,14 @@ body[data-role=viewer] .ed-only,body[data-role=technical] .ed-only,body[data-rol
 .empty-s{color:var(--mute);font-size:14px;padding:14px 0}
 </style>
 
+<nav class="mnav" aria-label="Main">
+  <a href="#overview" data-mv="overview"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#import" data-mv="import"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg>Import</a>
+  <a href="#daily" data-mv="daily"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Daily</a>
+  <a href="#charts" data-mv="charts ppt"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Charts</a>
+  <button type="button" id="mMore" aria-expanded="false" aria-controls="mSheet"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>More</button>
+</nav>
+<div class="msheet" id="mSheet" hidden></div>
 <main class="main"><div class="wrap">
 
 <style>
@@ -207,6 +216,26 @@ table.cal td.sat{color:var(--bad)}table.cal td.today{background:#0b63b6;color:#f
 .ckmiss{margin-top:10px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--bad) 12%,transparent);font-size:13px}.ckmiss.okk{background:color-mix(in srgb,var(--ok) 12%,transparent)}
 .linkbtn{all:unset;cursor:pointer;color:var(--brand);text-decoration:underline;font-weight:600}.linkbtn:focus-visible{outline:2px solid var(--brand)}
 .cptabs{margin-bottom:14px}.cptabs a{border:0;padding:8px 16px;border-radius:9px;font-weight:600;font-size:14px;min-height:38px;display:inline-flex;align-items:center;color:var(--mute);text-decoration:none}.cptabs a[aria-selected=true]{background:var(--panel);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.impdrop{display:block;border:2px dashed var(--brand);border-radius:14px;padding:18px;text-align:center;background:var(--soft);cursor:pointer;margin-bottom:10px}.impdrop input{position:absolute;opacity:0;width:1px;height:1px}.impdrop b{display:block;color:var(--brand);font-size:15px}.impdrop small{color:var(--mute)}.impdrop:focus-within{outline:2px solid var(--brand)}
+.impf{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}.impf small{display:block;color:var(--mute);font-size:12px}.impf.bad{opacity:.8}
+.impch{background:var(--panel2);border-radius:10px;padding:8px 10px;margin-top:4px;font-size:13px}.impch ul{margin:6px 0 0;padding-left:18px;max-height:260px;overflow:auto}.impch li.chg{color:var(--warn)}.impch summary{cursor:pointer;color:var(--brand);margin-top:4px}
+.impgo{width:100%;margin-top:10px;min-height:46px;font-size:15px}
+#tpText{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel);color:var(--ink)}
+.qkcard{margin-bottom:14px}.qkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 14px}.qk{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}.qk input{width:90px;text-align:right;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.mnav,.msheet{display:none}
+@media(max-width:760px){.rail{display:none!important}.main{padding:14px 12px 92px}
+ .mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+ .mnav a,.mnav button{all:unset;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);padding:4px 10px;min-width:52px;min-height:44px;justify-content:center;cursor:pointer}.mnav a[aria-current],.mnav button[aria-expanded=true]{color:var(--brand);font-weight:700}
+ .mnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+ .msheet:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:64px;z-index:29;background:var(--panel);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:10px 12px;box-shadow:0 -6px 20px rgba(0,0,0,.12);max-height:70vh;overflow:auto}
+ .msheet svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;flex:none}.msheet a,.msheet button{display:flex;align-items:center;gap:10px;padding:12px 8px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;background:none;border-left:0;border-right:0;border-top:0;width:100%;font-family:inherit;cursor:pointer}
+ .ph{flex-wrap:wrap;gap:8px}.ph h1{font-size:24px}.card{padding:12px}.tools{flex-wrap:wrap}
+ .ctl,select,input,textarea{font-size:16px}.btn{min-height:42px}
+ .ckr,.ckgrid,.srows .sr{font-size:13px}.cptabs{width:100%}.cptabs a{flex:1;justify-content:center}
+ .qkgrid{grid-template-columns:minmax(0,1fr)}.gcard{padding:10px}.ggrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .dhead h3{font-size:14px}.pptpv{display:none}
+}
+@media(max-width:420px){.ggrid{grid-template-columns:minmax(0,1fr)}}
 .chklab{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:40px}.chklab input{width:18px;height:18px}
 .pptbrand{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin-bottom:14px}@media(max-width:900px){.pptbrand{grid-template-columns:minmax(0,1fr)}}.pbx{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
 .pbrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.plogo{width:110px;height:46px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}.plogo img{max-width:100%;max-height:100%}
@@ -341,6 +370,7 @@ textarea{resize:vertical;min-height:84px;line-height:1.45}
     <div class="seg"><button id="dYest">Yesterday</button><button id="dToday">Today</button></div>
     <span class="who" id="dWho"></span>
   </div>
+  <div class="card qkcard ed-only"><div class="ch"><div><h2 id="qkTitle">Quick entry</h2><p class="cap">Only the figures no report has. The rest comes from Import reports.</p></div><a class="btn sm" href="#import">Import reports</a></div><div class="qkgrid" id="qkBody"></div><p class="src" id="qkMsg" role="status"></p></div>
   <div class="g g2">
     <div class="g">
       <div class="card"><h2 id="aTitle">Daily numbers</h2><p class="cap">Fields with a blue dot have a target for this day</p><div id="aFields"></div></div>
@@ -490,6 +520,17 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
   <div class="card mt" id="recView" hidden><div class="ch"><div><h2 id="recTitle"></h2><p class="cap" id="recInfo"></p></div>
     <div class="tools"><input class="ctl" id="recQ" placeholder="Search this sheet" aria-label="Search this sheet"><button class="btn sm" id="recPrev">‹ Prev</button><button class="btn sm" id="recNext">Next ›</button><button class="btn sm" id="recDl">Download CSV</button><button class="btn sm" id="recClose">Close</button></div></div>
     <div class="scroll" style="max-height:70vh;overflow:auto"><table class="ctab" id="recTable"></table></div></div>
+</section>
+
+<section class="view" id="v-import">
+  <div class="ph"><div><h1>Import reports</h1><p id="impDate"></p></div></div>
+  <div class="card log-only"><h2>Upload reports</h2><p class="cap">Choose one or more exports (CSV). The dashboard recognises each sheet from its columns, shows what will change, and saves only when you confirm.</p>
+    <label class="impdrop"><input type="file" id="impFile" accept=".csv,text/csv" multiple><span><b>Tap to choose files</b><small>New installations, growth and churn, ART, CRM, support tickets, ONM/NOC tickets, accrual, uninstallation, monthly active</small></span></label>
+    <div id="impList"></div><button class="btn pri impgo" id="impGo" hidden>Confirm and save</button><p class="src" id="impMsg" role="status"></p></div>
+  <div class="card mt ed-only"><h2>Paste targets</h2><p class="cap">Paste the Region 7 target email as it is. The month is picked from the email; check it before saving.</p>
+    <textarea id="tpText" rows="7" placeholder="Paste the email text here" aria-label="Target email text"></textarea>
+    <div class="tools" style="margin-top:8px"><label class="src">Month <select class="ctl" id="tpM"></select></label><button class="btn" id="tpRead">Read targets</button></div>
+    <div id="tpOut"></div><button class="btn pri impgo" id="tpGo" hidden>Save targets</button><p class="src" id="tpMsg" role="status"></p></div>
 </section>
 
 <section class="view" id="v-charts">
@@ -1231,6 +1272,69 @@ function renderChecks(){const el=$('#ovChecks');if(!el)return;const C=checklist(
   el.innerHTML=`<div class="ckgrid"><div><h3 class="ckh">Data checklist · for ${MN[YEST.m]} ${YEST.d} <span class="gtag ${done===C.length?'ok':'warn'}">${done} of ${C.length}</span></h3>${C.map(([l,s,f,x])=>`<div class="ckr"><span class="cki ${s}">${ic(s)}</span><span>${esc(l)}${x?` <small class="src">· ${esc(x)}</small>`:''}</span><span class="gtag ${f==='Daily'?'pace':'warn'}">${f}</span></div>`).join('')}
     ${miss.length?`<div class="ckmiss"><b>Missed days in ${MN[YEST.m]}:</b> ${miss.map(d=>`<button type="button" class="linkbtn" data-gd="${d}">${MN[YEST.m]} ${d}</button>`).join(', ')}</div>`:'<div class="ckmiss okk">No missed days this month.</div>'}</div>
     <div><h3 class="ckh">Data checks · ${MN[YEST.m]} so far <span class="gtag ${bad?'bad':'ok'}">${bad?bad+' to fix':'all match'}</span></h3>${X.map(x=>`<div class="ckr"><span class="cki ${x.s}">${x.s==='ok'?'✓':x.s==='bad'?'!':'○'}</span><span>${esc(x.l)}<small class="src" style="display:block">${esc(x.det)}</small></span><span class="gtag ${x.s}">${x.s==='ok'?'Matches':x.s==='na'?'Waiting':esc(x.diff)}</span></div>`).join('')}</div></div>`}
+/* import reports + paste targets */
+const MNAMES=[['shrawan','saun','srawan'],['bhadra','bhadau'],['ashoj','ashwin','asoj','aswin','ashwinv'],['kartik','kattik'],['mangsir','mangshir','marga'],['poush','push','paush'],['magh'],['falgun','fagun'],['chaitra','chait'],['baisakh','baishakh'],['jestha','jeth'],['ashadh','asar','ashar']];
+function parseAD(s){s=String(s||'').trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return `${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`;return null}
+const bsOf=s=>{const a=parseAD(s);return a?adToBs(a):null};
+const mOfName=s=>{s=String(s||'').toLowerCase();return MNAMES.findIndex(v=>v.some(n=>s.includes(n)))};
+const isTestUser=u=>/^test_|olt/i.test(u||'');
+let IMP=null;
+function impRows(text){const rows=parseCSV(String(text).replace(/^﻿/,'')).filter(r=>r.some(c=>String(c).trim()));if(rows.length<2)return null;const h=rows[0].map(x=>String(x).replace(/^﻿/,'').trim()),L=rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=String(r[i]??'').trim());return o});return{h,L}}
+const has1=(h,...n)=>n.every(x=>h.includes(x));
+function impDetect(h){if(has1(h,'CREATE_DATE','PAYMENT_STATUS','USER_NAME'))return'inst';if(has1(h,'snapshot_date','growth_on_day1'))return'grow';if(has1(h,'accrued_month','amount'))return'accr';if(has1(h,'Acquired Date','Action'))return'art';if(has1(h,'CRM CREATE AT'))return'crm';
+  if(has1(h,'Ticket ID','Solved Date','Solve Dur Hr'))return'tk';if(has1(h,'IS_MTTR','CYCLE TIME HR'))return'onm';if(has1(h,'DEVICE','FY_MONTH'))return'uninst';if(has1(h,'BS MONTH','MONTHLY_ACTIVECUSTOMER'))return'act';return null}
+const IMPN={inst:'New installations',grow:'Growth and churn',accr:'Accrual revenue',art:'ART visits',crm:'CRM entries',tk:'Support tickets',onm:'ONM / NOC tickets (MTTR)',uninst:'Uninstallation records',act:'Monthly active customers'};
+function impPlan(type,R){const ch=[],dayv={},addD=(b,k,v)=>{if(!b)return;const id=did(b.m,b.d);(dayv[id]=dayv[id]||{m:b.m,d:b.d,v:{}}).v[k]=(dayv[id].v[k]||0)+v};let note='';
+  const daysRange=(ks)=>{const ids=Object.keys(dayv).sort();if(!ids.length)return;const f=dayv[ids[0]],l=dayv[ids[ids.length-1]];for(let m=f.m;m<=l.m;m++)for(let d=(m===f.m?f.d:1);d<=(m===l.m?l.d:DY[m]);d++){const id=did(m,d);if(!dayv[id])dayv[id]={m,d,v:{}};for(const k of ks)if(dayv[id].v[k]==null)dayv[id].v[k]=0}};
+  if(type==='inst'){let skip=0;for(const r of R.L){if(isTestUser(r.USER_NAME)||/COMPLIMENTARY/i.test(r.curr_plancat)){skip++;continue}const b=bsOf(r.CREATE_DATE);addD(b,'inst',1);addD(b,'paid',/^paid$/i.test(r.PAYMENT_STATUS)?1:0);addD(b,'biz',/BIZ/i.test(r.PLAN_NAME)?1:0)}
+    daysRange(['inst','paid','biz']);note=skip?`${skip} test or complimentary account${skip>1?'s':''} left out`:''}
+  else if(type==='grow'){for(const r of R.L){const b=bsOf(r.snapshot_date);if(!b)continue;const id=did(b.m,b.d);dayv[id]={m:b.m,d:b.d,v:{grow:+r.growth_on_day1||0,churn:+r.churn_on_day||0,act:+r.closing_customers||null}};if(!dayv[id].v.act)delete dayv[id].v.act}}
+  else if(type==='art'){for(const r of R.L)addD(bsOf(r['Acquired Date']),'art',1);daysRange(['art'])}
+  else if(type==='crm'){for(const r of R.L)addD(bsOf(r['CRM CREATE AT']),'crm',1);daysRange(['crm'])}
+  else if(type==='accr'){const mm={};for(const r of R.L){const m=mOfName(r.accrued_month);if(m<0)continue;const o=mm[m]=mm[m]||{a:0,o:0};const v=+String(r.amount).replace(/,/g,'')||0;o.a+=v;if(/^otr$/i.test(r.rtype))o.o+=v}
+    for(const[m,o]of Object.entries(mm)){ch.push(kch(+m,'accr',Math.round(o.a)));ch.push(kch(+m,'otr',Math.round(o.o)))}note='Accrual = all accrued amounts for the month (including OTR); OTR = the OTR rows'}
+  else if(type==='onm'){const seen={},mm={};for(const r of R.L){const id=r.ID;if(seen[id])continue;seen[id]=1;if(r.IS_MTTR!=='Y')continue;const b=bsOf(r['SOLVED DATE']);if(!b)continue;(mm[b.m]=mm[b.m]||[]).push(+r['CYCLE TIME HR']||0)}
+    for(const[m,a]of Object.entries(mm))ch.push(kch(+m,'mttr',Math.round(a.reduce((x,y)=>x+y,0)/a.length*100)/100));note='MTTR = average cycle time of IS_MTTR tickets, by month solved'}
+  else if(type==='uninst'){const mm={};for(const r of R.L){if(r.DEVICE!=='ONU'||isTestUser(r.USER_NAME))continue;const f=String(r.FY_MONTH).match(/M(\d+)/);if(!f)continue;const m=+f[1]-1;mm[m]=(mm[m]||0)+1}for(const[m,v]of Object.entries(mm))ch.push(kch(+m,'onuu',v));note='ONUs collected, test accounts left out'}
+  else if(type==='act'){for(const r of R.L){const m=mOfName(r['BS MONTH']);if(m<0||m>=YEST.m)continue;const v=+r.MONTHLY_ACTIVECUSTOMER;const o=ST.months[mid(m)]?.a?.Closing;ch.push({col:'months',id:mid(m),path:['a','Closing'],old:o??null,nw:v,l:`${MN[m]} closing customers`})}note='Months before the current one only'}
+  else if(type==='tk'){const rows=tkParse(R.raw);if(!rows)return{err:'Missing ticket columns'};const have=new Set(tkAll().map(t=>t.id));const nw=rows.filter(r=>!have.has(r[0])).length;return{type,tk:rows,sum:`${rows.length} tickets: ${nw} new, ${rows.length-nw} already on file`,ch:[]}}
+  for(const x of Object.values(dayv))for(const[k,v]of Object.entries(x.v)){const D=ST.days[did(x.m,x.d)]||{};ch.push({col:'days',id:did(x.m,x.d),path:[k],old:D[k]??null,nw:v,l:`${MN[x.m]} ${x.d} · ${(OP(k)||{l:k}).sl||(OP(k)||{l:k}).l}`,m:x.m,d:x.d})}
+  ch.sort((a,b)=>String(a.id).localeCompare(String(b.id))||String(a.path).localeCompare(String(b.path)));
+  return{type,ch:ch.filter(c=>c.old==null?c.nw!==0:+c.old!==+c.nw),same:ch.filter(c=>c.old!=null&&+c.old===+c.nw).length,note}}
+function kch(m,k,v){const K=KP.find(x=>x.k===k),id=K?kdoc(K,m):mid(m),o=ST.kpis[id]?.a?.[k]??ST.kpis[mid(m)]?.a?.[k];return{col:'kpis',id,path:['a',k],old:o??null,nw:v,l:`${MN[m]} · ${K?K.l:k}`}}
+async function impFiles(files){IMP=[];for(const f of files){const text=await f.text(),R=impRows(text);if(!R){IMP.push({name:f.name,err:'Empty or not a CSV'});continue}R.raw=text;const type=impDetect(R.h);if(!type){IMP.push({name:f.name,err:"Didn't recognise this sheet's columns"});continue}
+  const P=impPlan(type,R);IMP.push({name:f.name,...P})}renderImport()}
+function renderImport(){const el=$('#impList');if(!el)return;if(!IMP||!IMP.length){el.innerHTML='';$('#impGo').hidden=true;return}
+  let tot=0;el.innerHTML=IMP.map((x,i)=>{if(x.err)return `<div class="impf bad"><div><b>${esc(x.name)}</b><small>${esc(x.err)}</small></div><span class="gtag bad">Skipped</span></div>`;
+    const n=x.tk?x.tk.length:x.ch.length;tot+=n;const changed=x.ch.filter(c=>c.old!=null).length;
+    return `<div class="impf"><div><b>${esc(IMPN[x.type])}</b><small>${esc(x.name)}</small></div><span class="gtag ok">Found</span></div>
+    <div class="impch">${x.sum?esc(x.sum):!x.ch.length?'Nothing new: everything already matches.':`${x.ch.length} value${x.ch.length>1?'s':''} to save${x.same?` · ${x.same} already match`:''}${changed?` · <b style="color:var(--warn)">${changed} would change an existing figure</b>`:''}`}
+    ${x.note?`<small class="src" style="display:block">${esc(x.note)}</small>`:''}${x.ch.length?`<details${changed?' open':''}><summary>See the values</summary><ul>${x.ch.slice(0,80).map(c=>`<li${c.old!=null?' class="chg"':''}>${esc(c.l)}: ${c.old!=null?`${esc(String(c.old))} → `:''}<b>${esc(String(c.nw))}</b></li>`).join('')}${x.ch.length>80?`<li>…and ${x.ch.length-80} more</li>`:''}</ul></details>`:''}</div>`}).join('');
+  $('#impGo').hidden=!tot;$('#impGo').textContent=`Confirm and save (${tot})`}
+function impApply(){if(!IMP)return;let n=0;const docs={};
+  for(const x of IMP){if(x.err)continue;if(x.tk){if(!allowed('sites','tk-meta')){sync("Your access level can't upload tickets",'err');continue}tkSave(x.tk);n+=x.tk.length;continue}
+    for(const c of x.ch){if(!allowed(c.col,c.id))continue;const key=c.col+'/'+c.id,o=docs[key]||(docs[key]={col:c.col,id:c.id,doc:clone(ST[c.col][c.id])});if(c.col==='days'){o.doc.m=c.m+1;o.doc.d=c.d}
+      let t=o.doc;for(let i=0;i<c.path.length-1;i++)t=t[c.path[i]]=t[c.path[i]]||{};t[c.path[c.path.length-1]]=c.nw;n++}}
+  for(const o of Object.values(docs))put(o.col,o.id,o.doc);IMP=null;renderImport();$('#impMsg').textContent=`Saved ${n} value${n===1?'':'s'}.`;sync('Import saved')}
+/* paste targets */
+const TGM=[['paid',/paid\s*sales/i],['growth',/^growth/i],['churn',/^churn/i],['accr',/accrual|retail\s*revenue(?!.*warrior)/i],['otr',/\botr\b/i],['ent',/enterprise\s*revenue/i],['g6',/6g\s*upgrade|wi-?\s*fi\s*6/i],['bizi',/biz\s*24.*(instal|new)/i],['bizu',/biz\s*24.*upgrade/i],
+  ['olt',/olt/i],['mttr',/mttr/i],['slow',/slow\s*treatment(?!.*repeat)/i],['pl',/^pl\b|power\s*level/i],['asd',/^asd|solved\s*duration/i],['fvr',/fvr|field\s*visit/i],['csi',/csat\s*instal/i],['cst',/csat\s*(trouble|support)/i],['cse',/csat\s*exper/i],['onuu',/onu\s*uninstall/i]];
+let TGP=null;
+function tgParse(text){const lines=String(text).split(/\r?\n/).map(s=>s.replace(/\t/g,' ').trim()).filter(Boolean),out={},miss=[],num=s=>{const m=String(s).replace(/,/g,'').match(/^-?\d+(\.\d+)?%?$/);return m?parseFloat(m[0]):null};
+  for(let i=0;i<lines.length;i++){let ln=lines[i];if(/^(dear|best|regards|branch|region|please|we |the |this |wishing|attached|thank)/i.test(ln))continue;
+    let label=ln,val=null;const inl=ln.match(/^(.*?[A-Za-z)%])\s+(-?[\d,]+(?:\.\d+)?%?)$/);if(inl){label=inl[1];val=num(inl[2])}else if(num(ln)!=null)continue;else{for(let j=i+1;j<Math.min(lines.length,i+3);j++){const v=num(lines[j]);if(v!=null){val=v;i=j;break}}}
+    if(val==null)continue;const hit=TGM.find(([k,re])=>re.test(label));if(hit){if(out[hit[0]]==null)out[hit[0]]=val}else miss.push(`${label} ${val}`)}
+  return{out,miss,m:mOfName(text)}}
+function renderTgPaste(){const el=$('#tpOut');if(!el)return;if(!TGP){el.innerHTML='';$('#tpGo').hidden=true;return}const ks=Object.keys(TGP.out);
+  el.innerHTML=`<div class="impch"><b>Read ${ks.length} target${ks.length===1?'':'s'}</b><ul>${ks.map(k=>{const K=KP.find(x=>x.k===k),cur=K?kT(K,+$('#tpM').value):null;return `<li${cur!=null&&+cur!==+TGP.out[k]?' class="chg"':''}>${esc(K?K.l:k)}: ${cur!=null&&+cur!==+TGP.out[k]?`${esc(F(cur,K.u,K.dec))} → `:''}<b>${esc(F(TGP.out[k],K&&K.u,K&&K.dec))}</b></li>`}).join('')}</ul>${TGP.miss.length?`<small class="src" style="color:var(--warn)">Not matched (no KPI yet): ${esc(TGP.miss.join(' · '))}</small>`:''}</div>`;$('#tpGo').hidden=!ks.length}
+function tgSave(){if(!TGP)return;const m=+$('#tpM').value,docs={};for(const[k,v]of Object.entries(TGP.out)){const K=KP.find(x=>x.k===k);if(!K)continue;const id=kdoc(K,m);if(!allowed('kpis',id))continue;const o=docs[id]||(docs[id]=clone(ST.kpis[id]));o.t=o.t||{};o.a=o.a||{};o.t[k]=v}
+  for(const[id,o]of Object.entries(docs))put('kpis',id,o);$('#tpMsg').textContent=`Saved ${Object.keys(TGP.out).length} targets for ${MN[m]}.`;TGP=null;$('#tpText').value='';renderTgPaste()}
+function renderImportView(){const sel=$('#tpM');if(sel&&!sel.options.length)sel.innerHTML=MN.map((n,i)=>`<option value="${i}"${i===TODAY.m?' selected':''}>${n} ${bsYear(i)}</option>`).join('');$('#impDate').textContent=`${MN[TODAY.m]} ${TODAY.d} · yesterday was ${MN[YEST.m]} ${YEST.d}`;renderImport();renderTgPaste()}
+/* quick daily entry */
+function quickKeys(){return[...['bill','dis','dcu','dcs','dcr'].map(k=>OP(k)).filter(Boolean),...OPS.filter(o=>o.cust&&o.s==='Operational'),OP('act')].filter(Boolean)}
+function renderQuick(){const el=$('#qkBody');if(!el)return;const D=day(sel.m,sel.d);$('#qkTitle').textContent=`Quick entry · ${MN[sel.m]} ${sel.d}`;
+  if(document.activeElement&&el.contains(document.activeElement))return;
+  el.innerHTML=quickKeys().map(o=>`<label class="qk"><span>${esc(o.sl||o.l)}</span><input inputmode="numeric" data-qk="${o.k}" value="${has(D[o.k])?esc(D[o.k]):''}" aria-label="${esc(o.l)}"></label>`).join('')}
 /* data needed */
 let dnF='all';
 function dataGaps(){const out=[];for(const K of KP){const grp=K.c==='sqi'||K.c==='cei'?'tech':'sales';for(let m=0;m<=YEST.m;m++){const a=kA(K,m)[0],t=kT(K,m);if(a==null)out.push({K,m,grp,kind:'missing'});else if(t==null)out.push({K,m,grp,kind:'target'})}}
@@ -1540,7 +1644,8 @@ function renderMonthly(){
 }
 function renderCustom(){const L=cuList();
   $('#cuList').innerHTML=L.length?`<table class="ctab"><thead><tr><th>KPI</th><th>Heading</th><th>Entered</th><th>Unit</th><th>Weight</th><th></th></tr></thead><tbody>${L.map(c=>`<tr><td>${esc(c.l)}${c.d==='down'?' <span class="src">lower is better</span>':''}</td><td>${esc(CATN[c.c]||c.c)}</td><td>${c.f==='d'?'Daily':'Monthly'}</td><td>${esc({npr:'Rs','%':'%',h:'hours'}[c.u]||'number')}</td><td>${c.c==='sqi'||c.c==='cei'?esc(c.w||0)+'%':'–'}</td><td><button class="btn sm" data-cu="${esc(c.k)}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty-s">No KPIs of your own yet.</p>'}
-function renderDaily(keep){
+function renderDaily(keep){renderDaily0(keep);renderQuick()}
+function renderDaily0(keep){
   const rb=$('#roleBar');rb.hidden=canEdit();rb.textContent=ROLE==='technical'?'You have Technical access: you can change the Technical numbers (ASD, Power level, FVR, SQI and CEI KPIs), upload support tickets and add notes. Everything else is view only.':'You have view-only access.';
   $('#dMonth').value=sel.m;
   $('#dDay').innerHTML=Array.from({length:DY[sel.m]},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');$('#dDay').value=sel.d;
@@ -1680,12 +1785,12 @@ function renderFile(){
 }
 
 /* routing */
-const VIEWS=['overview','daily','charts','ppt','support','kpi','aop','expansion','activity','records','admin','file'];
+const VIEWS=['overview','daily','import','charts','ppt','support','kpi','aop','expansion','activity','records','admin','file'];
 const view=()=>{const v=location.hash.slice(1);return VIEWS.includes(v)?v:'overview'};
 function render(){if(applyCustom())renderFields();let v=view();if(v==='admin'&&ROLE!=='admin'){v='overview'}
   for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
-  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(v==='ppt'?'charts':v)));
-  ({overview:renderOverview,daily:renderDaily,charts:renderCharts,ppt:renderPpt,support:renderSupport,kpi:renderKpi,aop:renderAop,expansion:renderExpansion,activity:renderActivity,records:renderRecords,admin:()=>{renderAdmin();renderChecks();renderNeeded()},file:()=>{}})[v]()}
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(v==='ppt'?'charts':v)));document.querySelectorAll('.mnav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.mv.split(' ').includes(v)));if($('#mSheet')){$('#mSheet').hidden=true;$('#mMore').setAttribute('aria-expanded','false')}
+  ({overview:renderOverview,daily:renderDaily,import:renderImportView,charts:renderCharts,ppt:renderPpt,support:renderSupport,kpi:renderKpi,aop:renderAop,expansion:renderExpansion,activity:renderActivity,records:renderRecords,admin:()=>{renderAdmin();renderChecks();renderNeeded()},file:()=>{}})[v]()}
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 
 /* events */
@@ -1716,6 +1821,13 @@ $('#tkFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const row
   if(rows===null){$('#tkMsg').textContent="That file doesn't have the ticket columns (Ticket ID, Solved Date, Solve Dur Hr, Solved By).";return}
   if(!rows.length){$('#tkMsg').textContent='No tickets found in that file.';return}
   const r=tkSave(rows);$('#tkMsg').textContent=`Read ${rows.length} tickets: ${r.added} new, ${rows.length-r.added} updated. ${r.total} on file.`;renderSupport()};
+$('#impFile').onchange=e=>{const fs=[...e.target.files];e.target.value='';$('#impMsg').textContent='';if(fs.length)impFiles(fs)};
+$('#impGo').onclick=impApply;
+$('#tpRead').onclick=()=>{const tx=$('#tpText').value;if(!tx.trim()){$('#tpMsg').textContent='Paste the email first.';return}TGP=tgParse(tx);if(TGP.m>=0)$('#tpM').value=TGP.m;$('#tpMsg').textContent=TGP.m>=0?`Month found: ${MN[TGP.m]}`:'No month name found. Pick the month.';renderTgPaste()};
+$('#tpM').onchange=()=>renderTgPaste();$('#tpGo').onclick=tgSave;
+$('#qkBody').addEventListener('change',e=>{const i=e.target.closest('[data-qk]');if(!i)return;const k=i.dataset.qk,v=i.value.trim().replace(/,/g,''),id=did(sel.m,sel.d),o=clone(ST.days[id]);o.m=sel.m+1;o.d=sel.d;if(v==='')delete o[k];else if(isNaN(+v)){$('#qkMsg').textContent='Numbers only';return}else o[k]=+v;put('days',id,o);$('#qkMsg').textContent=`Saved for ${MN[sel.m]} ${sel.d}`;renderDaily()});
+$('#mMore').onclick=e=>{e.stopPropagation();const s=$('#mSheet'),open=s.hidden;if(open){s.innerHTML=[...document.querySelectorAll('#nav a')].filter(a=>!a.hidden&&!['#overview','#import','#daily','#charts'].includes(a.getAttribute('href'))).map(a=>`<a href="${a.getAttribute('href')}">${a.querySelector('svg')?.outerHTML||''}${esc(a.textContent.trim())}</a>`).join('')+`<button type="button" id="mThm">${esc($('#thmL').textContent)}</button>`}s.hidden=!open;$('#mMore').setAttribute('aria-expanded',String(open))};
+$('#mSheet').onclick=e=>{if(e.target.closest('#mThm')){$('#thm').click();$('#mSheet').hidden=true;$('#mMore').setAttribute('aria-expanded','false')}else if(e.target.closest('a')){$('#mSheet').hidden=true;$('#mMore').setAttribute('aria-expanded','false')}};
 $('#dnSeg').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;dnF=b.dataset.f;renderNeeded()};
 $('#dnCopy').onclick=async()=>{try{await navigator.clipboard.writeText(neededText());sync('List copied')}catch(e){sync('Copy is blocked here','err')}};
 $('#pptTpl').onchange=e=>{const v=e.target.value;if(v==='__new'){PT=pptDefault();PT.name='New template';pTplName=null}else{const x=pTpls().find(t=>t.name===v);if(x){PT=clone(x);pTplName=x.name}}pSel=0;renderPpt()};
