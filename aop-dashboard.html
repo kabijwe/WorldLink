@@ -169,6 +169,15 @@ table.cal td.sat{color:var(--bad)}table.cal td.today{background:#0b63b6;color:#f
 .dcap{margin:10px 0 2px}.dsvg{width:100%;max-width:760px;height:auto;display:block}
 .drow{display:grid;grid-template-columns:minmax(150px,1.1fr) 1.4fr minmax(190px,1fr);gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.drow small{display:block;color:var(--mute);font-size:11.5px}
 @media(max-width:700px){.drow{grid-template-columns:1fr}}
+.srows .sr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'l v p' 'b b b';column-gap:10px;row-gap:3px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line);font-size:12.5px}.srows .sr>span:nth-child(1){grid-area:l}.srows .sr>.gbar{grid-area:b;height:6px}.srows .sr>.gbar em{top:-3px;bottom:-3px}.srows .sv{grid-area:v}.srows .sp{grid-area:p;min-width:44px}
+.srows .sr small{color:var(--mute);font-size:11px}.srows .sv{text-align:right;white-space:nowrap;color:var(--ink)}.srows .sp{text-align:right;font-weight:700;white-space:nowrap}.srows .gbar{margin:0}
+.plan{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}.ph2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.ph2 h3{margin:0;font-size:14px;color:var(--brand)}
+.acts{list-style:none;margin:6px 0;padding:0}.act{display:grid;grid-template-columns:24px 1fr auto auto auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.act b{display:block;font-size:13px}.act .src{font-size:12px}.act.done b{text-decoration:line-through;color:var(--mute)}
+.an{width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--brand);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.atag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}.atag.b{--c:var(--brand)}
+.pdone summary{cursor:pointer;font-size:12.5px;color:var(--mute);margin:4px 0}.padd{display:flex;gap:6px;margin-top:6px}.padd input{flex:1;min-width:0}
+@media(max-width:700px){.act{grid-template-columns:24px 1fr auto}.act .atag{grid-column:2}}
 .kpiwrap{display:grid;gap:12px}
 .krow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}@media(max-width:1180px){.krow{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.krow{grid-template-columns:minmax(0,1fr)}}
 .krow .kc2 table{width:100%}.krow .ctab th,.krow .ctab td{padding:3px 6px}
@@ -990,6 +999,60 @@ function renderDrill(G){const el=$('#ovDrill');if(!el)return;const Y=YEST,cm=Y.m
     h+=`<p class="src dcap">Month by month · light = ${g.d==='down'?'limit':'target'}, solid = achieved, % = achieved ÷ target</p><svg class="dsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(g.l)} month by month">`+ms.map((x,i)=>{const cx=20+sl*i+sl/2,s=x.a==null||x.t==null?'na':g.d==='down'?kstat({d:'down'},x.a,x.t):kstat({},x.a,x.t),p=x.a!=null&&x.t>0&&g.d!=='down'?Math.round(x.a/x.t*100)+'%':'';
       return `${x.t!=null?`<rect x="${cx-bw-2}" y="${b0-sc(x.t)}" width="${bw}" height="${Math.max(1,sc(x.t))}" rx="3" style="fill:var(--soft)"><title>Target ${esc(fmt(x.t))}</title></rect>`:''}${x.a!=null?`<rect x="${cx+2}" y="${b0-sc(x.a)}" width="${bw}" height="${Math.max(1,sc(x.a))}" rx="3" class="${s}" style="fill:${s==='na'?'var(--brand)':'var(--c)'}"><title>Achieved ${esc(fmt(x.a))}</title></rect><text x="${cx+2+bw/2}" y="${b0-sc(x.a)-6}" text-anchor="middle" style="font-size:11px;fill:var(--ink)">${esc(x.a<0?fmt(x.a):p||fmt(x.a))}</text>`:''}<text x="${cx}" y="${H-12}" text-anchor="middle" style="font-size:12px;fill:var(--mute)">${x.l}</text>`}).join('')+`<line x1="20" x2="${W-20}" y1="${b0}" y2="${b0}" style="stroke:var(--line)"/></svg>`}
   el.innerHTML=h}
+/* KPI summary + action plan */
+function rowData(r,cm,ms,Y,D,pace){const kv=k=>{const K=KP.find(x=>x.k===k);return{t:kT(K,cm),a:kA(K,cm)[0],K}};
+  let ma=r.ma,mt=r.mt,K={d:r.d},u=r.u;if(r.kp){const o=kv(r.kp);ma=o.a;mt=o.t;K=o.K;u=u||o.K.u}
+  const ya=r.y?(has(D[r.y])?+D[r.y]:null):null,yt=r.y?D.t?.[r.y]??null:null;
+  if(r.dt){ma=dsum(r.y,ms,Y);let a=0,tt=0,n=0;for(let d=1;d<=Y.d;d++){const E=day(cm,d),v=E.t?.[r.y];if(v!=null&&v!==''){n++;tt+=+v;a+=has(E[r.y])?+E[r.y]:0}}
+    return{l:r.l,k:r.kp||r.y,ma,mt:null,ya,yt,u,d:'up',dt:1,p:n&&tt>0?a/tt:null,s:n&&tt>0?kstat({},a,tt):'na',dtA:a,dtT:tt}}
+  const d=K.d||r.d||'up';let p=null,s='na',w=0;
+  if(ma!=null&&mt!=null){if(d==='down'){s=kstat({d:'down'},ma,mt*pace);p=mt>0?ma/mt:null;w=Math.min(1,p??1)}
+    else if(mt<=0){s=ma>=mt?'ok':'bad';w=ma>=mt?1:.35}else{p=ma/mt;w=Math.min(1,p);s=ma>=mt?'ok':kstat({},ma,mt*pace)}}
+  return{l:r.l,k:r.kp||r.y,ma,mt,ya,yt,u,d,p,s,w:r.dt?0:w}}
+function sumRows(title,rows,cm,ms,Y,D,pace){
+  return `<div class="kc2 srows"><h3><span>${esc(title)}</span></h3>`+rows.map(r=>{
+    if(r.dc){const v=k=>{const x=dsum(k,ms,Y);return x==null?'–':N(x)};return `<div class="sr"><span>${esc(r.l)}</span><span class="sv">${v('dcu')} / ${v('dcs')} / ${v('dcr')}</span><span class="sp">–</span></div>`}
+    const o=rowData(r,cm,ms,Y,D,pace),nf=v=>o.u==='npr'?(v==null?'–':Math.round(v).toLocaleString('en-IN')):F(v,o.u);
+    const yest=r.y&&(o.ya!=null||o.yt!=null)?`<small> · yest ${nf(o.ya)}${o.yt!=null?'/'+nf(o.yt):''}</small>`:'';
+    let pc='–',w=o.w;
+    if(o.dt){pc=o.p!=null?Math.round(o.p*100)+'%':'–';w=o.p!=null?Math.min(1,o.p):0}
+    else if(o.ma!=null&&o.mt!=null){if(o.d==='down')pc=o.ma>o.mt?`<b class="bad" style="color:var(--c)">+${nf(o.ma-o.mt)}</b>`:(o.p*100).toFixed(1).replace(/\.0$/,'')+'%';else if(o.mt<=0)pc=o.ma>=o.mt?'on target':`<b class="bad" style="color:var(--c)">${nf(o.ma-o.mt)}</b>`;else pc=(o.p*100).toFixed(1).replace(/\.0$/,'')+'%'}
+    const hasBar=o.dt?o.p!=null:o.mt!=null&&o.ma!=null;
+    return `<div class="sr"><span>${esc(o.l)}${o.d==='down'?' <small>(limit)</small>':''}</span>${hasBar?`<span class="gbar"><i class="${o.s}" style="width:${(w*100).toFixed(1)}%"></i>${!o.dt&&o.d!=='down'&&o.mt>0&&pace<1?`<em style="left:${(pace*100).toFixed(1)}%"></em>`:''}</span>`:''}<span class="sv">${nf(o.ma)}${o.mt!=null?' / '+nf(o.mt):''}${yest}</span><span class="sp">${pc}</span></div>`}).join('')+'</div>'}
+function idxRows(cat,title,cm){const x=idx(cat,cm),p=x.pct;
+  return `<div class="kc2 srows"><h3><span>${esc(title)}</span><b class="ix ${ixSt(p)}">${p==null?'–':p.toFixed(1)+'%'}</b></h3>`+x.rows.map(r=>{const s=r.s==null?null:r.s*100,lost=r.w*(1-(r.s??0)),st=s==null?'na':s>=95?'ok':s>=50?'warn':'bad',tv=r.parts.map(q=>(r.parts.length>1?(q.K.sl||q.K.l)+' ':'')+F(q.a,q.K.u,q.K.dec)+' / '+F(q.t,q.K.u,q.K.dec)).join(' · ');
+    return `<div class="sr"><span>${esc(r.l)} <small>${+r.w.toFixed(1)}%</small></span><span class="gbar"><i class="${st}" style="width:${s??0}%"></i></span><span class="sv">${esc(tv)}</span><span class="sp" style="color:${lost>0.05?'var(--bad)':'var(--ok)'}">${s==null?'no data':lost>0.05?'−'+lost.toFixed(1)+' pts':'full'}</span></div>`}).join('')+'</div>'}
+const ACT={inst:['Finish pending installations','Sales'],paid:['Get installations paid','Sales'],growth:['Lift net growth','Sales'],churn:['Stop churn going over the limit','Churn'],bizi:['Sell BIZ 24 installations','Sales'],bizu:['Sell BIZ 24 upgrades','Sales'],g6:['Push 6G upgrades','Sales'],
+  accr:['Push accrual revenue','Revenue'],otr:['Collect one-time revenue (OTR)','Revenue'],ent:['Collect enterprise revenue','Revenue'],art:['Raise ART visits','Ops'],crm:['Catch up on CRM entries','Ops'],
+  olt:['Improve OLT uptime','SQI'],mttr:['Cut MTTR','SQI'],slow:['Improve slow treatment','SQI'],pl:['Fix power levels','SQI'],asd:['Reduce ASD','CEI'],fvr:['Reduce FVR (repeat visits)','CEI'],csi:['Collect CSAT for installation','CEI'],cst:['Collect CSAT for support','CEI'],cse:['Improve CSAT experience','CEI']};
+function buildActions(all,cm,Y,D,pace){const left=Math.max(0,DY[cm]-Y.d),A=[],per=(g,u)=>left?` That's ${F(g/left,u)} a day for ${left} day${left>1?'s':''}.`:'';
+  const imp={Revenue:1.25,Churn:1.2,Sales:1,Ops:.7};
+  for(const o of all){if(!o||!o.k)continue;const [t,tag]=ACT[o.k]||['Push '+o.l,'Sales'],u=o.u,nf=v=>F(v,u);
+    if(o.dt){if(o.p==null||o.p>=1)continue;A.push({id:o.k,t,tag,sc:(1-o.p)*imp.Ops,txt:`${Math.round(o.p*100)}% of the daily targets so far (${N(o.dtA)} of ${N(o.dtT)}). Yesterday ${o.ya==null?'not entered':N(o.ya)}.`});continue}
+    if(o.ma==null||o.mt==null)continue;
+    if(o.d==='down'){if(o.ma<=o.mt*pace)continue;const over=o.ma-o.mt;A.push({id:o.k,t,tag:'Churn',sc:(o.ma/o.mt-pace+.3)*imp.Churn,txt:over>0?`${nf(o.ma)} against a limit of ${nf(o.mt)}: ${nf(over)} over.${has(D.dis)?` ${N(+D.dis)} disables yesterday:`:''} call disabled customers and fix complaints before they churn.`:`${nf(o.ma)} of the ${nf(o.mt)} limit used with ${left} days left. Keep disables low.`});continue}
+    if(o.mt<=0){if(o.ma>=o.mt)continue;A.push({id:o.k,t,tag,sc:.6,txt:`Net growth is ${nf(o.ma)} against a target of ${nf(o.mt)}. More installations and fewer churns close the gap of ${nf(o.mt-o.ma)}.`});continue}
+    if(o.ma>=o.mt)continue;const g=o.mt-o.ma,beh=Math.max(0,pace-o.ma/o.mt);
+    let txt=`${u==='npr'?R(g):nf(g)} to go (${(o.p*100).toFixed(1).replace(/\.0$/,'')}% done).${per(g,u)}`;
+    if(o.k==='paid'){const ins=all.find(x=>x&&x.k==='inst');if(ins&&ins.ma!=null&&ins.ma>o.ma)txt=`${nf(o.ma)} of ${nf(o.mt)} paid, and ${N(ins.ma-o.ma)} of the ${N(ins.ma)} installed aren't paid yet. Follow up on those first.`+per(g,u)}
+    A.push({id:o.k,t,tag,sc:(beh+.15*(1-o.ma/o.mt))*(imp[tag]||1),txt})}
+  for(const c of ['sqi','cei']){const x=idx(c,cm);for(const r of x.rows){const lost=r.w*(1-(r.s??0));if(lost<.5)continue;const k=r.parts[0].K.grp||r.parts[0].K.k,[t,tag]=ACT[k]||['Improve '+r.l,c.toUpperCase()];
+    const tv=r.parts.map(q=>`${r.parts.length>1?(q.K.sl||q.K.l)+' ':''}${q.a==null?'not entered':F(q.a,q.K.u,q.K.dec)} vs ${F(q.t,q.K.u,q.K.dec)}`).join(', ');
+    A.push({id:'ix-'+k,t:r.s==null?'Enter '+r.l.toLowerCase()+' data':t,tag:`${c.toUpperCase()} +${lost.toFixed(1)}`,sc:lost/40,txt:r.s==null?`No data yet, so ${c.toUpperCase()} loses all ${+r.w.toFixed(1)} points. Enter it in Daily and monthly update.`:`${tv}. Hitting target adds ${lost.toFixed(1)} points to ${c.toUpperCase()}.`})}}
+  return A.sort((a,b)=>b.sc-a.sc)}
+let planAll=false;
+function renderPlan(all,cm,Y,D,pace){const P=ST.kpis['plan-'+mid(cm)]||{},done=P.done||{},own=P.own||[],A=buildActions(all,cm,Y,D,pace),left=Math.max(0,DY[cm]-Y.d),can=allowed('kpis','plan-'+mid(cm));
+  const open=A.filter(a=>!done[a.id]),fin=A.filter(a=>done[a.id]),shown=planAll?open:open.slice(0,6);
+  const tc=t=>/^(SQI|CEI)/.test(t)?'b':t==='Revenue'||t==='Churn'?'bad':t==='Ops'?'warn':'warn';
+  const li=(a,i,isOwn)=>`<li class="act${done[a.id]?' done':''}"><span class="an">${i}</span><div><b>${esc(a.t)}</b><span class="src">${esc(a.txt||'')}</span></div><span class="atag ${isOwn?'b':tc(a.tag)}">${esc(isOwn?'Own':a.tag)}</span>${can?`<button type="button" class="btn sm" data-pd="${esc(a.id)}">${done[a.id]?'Undo':'Done'}</button>${isOwn?`<button type="button" class="btn sm" data-px="${esc(a.id)}" aria-label="Remove">✕</button>`:''}`:''}</li>`;
+  let h=`<div class="plan"><div class="ph2"><h3><span>What to do next</span></h3><span class="src">${MN[cm]} · ${left} day${left===1?'':'s'} left · ranked by impact · updates from your data</span></div>`;
+  h+=open.length||own.length?`<ol class="acts">${shown.map((a,i)=>li(a,i+1)).join('')}${own.filter(o=>!done[o.id]).map((o,i)=>li({id:o.id,t:o.text,txt:''},shown.length+i+1,1)).join('')}</ol>`:`<p class="src">Every KPI is on target or ahead of pace. Keep it up.</p>`;
+  if(open.length>6)h+=`<button type="button" class="btn sm" data-pall>${planAll?'Show top 6':`Show all ${open.length}`}</button> `;
+  const fo=[...fin,...own.filter(o=>done[o.id]).map(o=>({id:o.id,t:o.text}))];
+  if(fo.length)h+=`<details class="pdone"><summary>${fo.length} done</summary><ol class="acts">${fo.map((a,i)=>li(a,'✓',own.some(o=>o.id===a.id))).join('')}</ol></details>`;
+  if(can)h+=`<form class="padd" id="planAdd"><input class="ctl" id="planText" placeholder="Add your own action for the team" maxlength="200" aria-label="Your own action"><button class="btn sm">Add</button></form>`;
+  return h+'</div>'}
+function planWrite(fn){const id='plan-'+mid(YEST.m),o=clone(ST.kpis[id]);o.done=o.done||{};o.own=o.own||[];fn(o);put('kpis',id,o);renderOverview()}
 function kpiRows(rows,cm,ms,Y,D,pace,withY){
   const kv=k=>{const K=KP.find(x=>x.k===k);return{t:kT(K,cm),a:kA(K,cm)[0],K}};
   const dTg=k=>{let a=0,tt=0,n=0;for(let d=1;d<=Y.d;d++){const E=day(cm,d),v=E.t?.[k];if(v!=null&&v!==''){n++;tt+=+v;a+=has(E[k])?+E[k]:0}}return n?{a,t:tt}:null};
@@ -1030,8 +1093,9 @@ function renderOverview(){
     {l:'BIZ 24 install',y:'biz',kp:'bizi'},{l:'BIZ 24 upgrade',y:'bizu',kp:'bizu'},{l:'6G upgrades',y:'g6',kp:'g6'},...cust('sales')];
   const Rv=[{l:'Accrual',y:'accr',kp:'accr',u:'npr'},{l:'OTR',y:'otr',kp:'otr',u:'npr'},{l:'Enterprise',kp:'ent',u:'npr'},{l:'Total revenue',ma:agg(AKP('Total Revenue'),ms).a,mt:mT(AKP('Total Revenue'),cm),u:'npr'},...cust('revenue')];
   const O=[{l:'ART visits',y:'art',dt:1},{l:'CRM entries',y:'crm',dt:1},{l:'Billing numbers',y:'bill',dt:1},{l:'Disables',y:'dis',dt:1},{l:'Drop cable U / S / R',dc:1},...cust('ops')];
-  $('#ovTCap').textContent=`Yesterday = ${MN[Y.m]} ${Y.d}. % = achieved ÷ full monthly target. Dot = on pace for day ${Y.d} of ${DY[Y.m]} (${Math.round(pace*100)}% of the month gone).`;
-  $('#ovTable').innerHTML=`<div class="krow"><div class="kc2"><h3><span>Sales</span></h3>${kpiRows(S,cm,ms,Y,D,pace,1)}</div><div class="kc2"><h3><span>Revenue (Rs)</span></h3>${kpiRows(Rv,cm,ms,Y,D,pace,0)}</div><div class="kc2"><h3><span>Operational</span></h3>${kpiRows(O,cm,ms,Y,D,pace,1)}</div></div><div class="krow2">${idxCard('sqi','Technical · SQI',cm)}${idxCard('cei','Technical · CEI',cm)}</div>`;
+  $('#ovTCap').textContent=`Month to date up to yesterday (${MN[Y.m]} ${Y.d}). % = achieved ÷ full monthly target. Black mark = where you should be today (${Math.round(pace*100)}%).`;
+  const allD=[...S,...Rv,...O].filter(r=>!r.dc&&r.l!=='Total revenue').map(r=>rowData(r,cm,ms,Y,D,pace));
+  $('#ovTable').innerHTML=renderPlan(allD,cm,Y,D,pace)+`<div class="krow">${sumRows('Sales',S,cm,ms,Y,D,pace)}${sumRows('Revenue (Rs)',Rv,cm,ms,Y,D,pace)}${sumRows('Operational',O,cm,ms,Y,D,pace)}</div><div class="krow2">${idxRows('sqi','Technical · SQI',cm)}${idxRows('cei','Technical · CEI',cm)}</div>`;
   renderGoals();renderCharts();
   $('#ovSites').innerHTML=SITES.map(c=>{const S=site(c);return `<div class="srow"><b>${c}</b><div><div class="meter"><i style="width:${+S.pct||0}%"></i></div><span class="src">${esc(S.stage)}${S.name?' · '+esc(S.name):''}</span></div><span style="text-align:right;font-weight:700">${+S.pct||0}%</span></div>`}).join('');
   const L=logsList(),open=L.filter(x=>x.status==='open').length;
@@ -1263,6 +1327,11 @@ $('#calChip').onclick=e=>{e.stopPropagation();$('#ntPop').hidden=true;const p=$(
 $('#calPop').onclick=e=>{e.stopPropagation();const b=e.target.closest('button[data-cal]');if(b){calM=Math.max(0,Math.min(11,calM+ +b.dataset.cal));renderCal()}};
 document.addEventListener('click',()=>{if(!$('#calPop').hidden){$('#calPop').hidden=true;$('#calChip').setAttribute('aria-expanded',false)}if(!$('#ntPop').hidden){$('#ntPop').hidden=true;$('#ntBtn').setAttribute('aria-expanded',false)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#calPop').hidden){$('#calPop').hidden=true;$('#calChip').setAttribute('aria-expanded',false);$('#calChip').focus()}});
+$('#ovTable').onclick=e=>{const d=e.target.closest('[data-pd]'),x=e.target.closest('[data-px]'),all=e.target.closest('[data-pall]');
+  if(all){planAll=!planAll;renderOverview();return}
+  if(d){const id=d.dataset.pd;planWrite(o=>{if(o.done[id])delete o.done[id];else o.done[id]=1})}
+  if(x){const id=x.dataset.px;planWrite(o=>{o.own=o.own.filter(z=>z.id!==id);delete o.done[id]})}};
+$('#ovTable').addEventListener('submit',e=>{if(e.target.id!=='planAdd')return;e.preventDefault();const v=$('#planText').value.trim();if(!v){$('#planText').focus();return}planWrite(o=>o.own.push({id:'own-'+Date.now(),text:v}))});
 $('#ovCmp').onclick=e=>{const b=e.target.closest('[data-sec]');if(!b)return;const s=b.dataset.sec;cmpShut.has(s)?cmpShut.delete(s):cmpShut.add(s);lsSet('r7cmpshut',[...cmpShut].join('|'));renderAopCmp()};
 $('#cmpSum').onchange=e=>{if(e.target.id!=='cmpEmpty')return;cmpEmpty=e.target.checked;lsSet('r7cmpempty',cmpEmpty?'1':'0');renderAopCmp()};
 $('#ovGoals').onclick=e=>{const b=e.target.closest('[data-goal]');if(!b)return;const id=b.dataset.goal;goalSel=goalSel===id?null:id;lsSet('r7goal',goalSel||'');renderGoals();if(goalSel){const d=$('#ovDrill');if(d&&d.getBoundingClientRect().top>innerHeight-80)d.scrollIntoView({behavior:'smooth',block:'nearest'})}};
