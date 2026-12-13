@@ -552,8 +552,7 @@ const BASE_KP=[
  {c:'revenue',k:'ent',l:'Enterprise revenue',aop:'Enterprise Revenue',aopA:'Enterprise Revenue',u:'npr'},
  {c:'sqi',k:'olt',l:'OLT uptime',u:'%',dec:3,rate:1,w:30},
  {c:'sqi',k:'mttr',l:'MTTR',u:'h',d:'down',rate:1,w:25},
- {c:'sqi',k:'slows',l:'Slow treatment solved',sl:'Solved',grp:'slow',gl:'Slow treatment',u:'%',rate:1,w:12.5},
- {c:'sqi',k:'slowr',l:'Slow treatment repeat',sl:'Repeat',grp:'slow',gl:'Slow treatment',u:'%',d:'down',rate:1,w:12.5},
+ {c:'sqi',k:'slow',l:'Slow treatment',u:'%',rate:1,w:25},
  {c:'sqi',k:'pl',l:'Power level',u:'%',rate:1,avg:'pl',w:20},
  {c:'cei',k:'asd',l:'ASD',u:'h',d:'down',rate:1,avg:'asd',w:35},
  {c:'cei',k:'fvr',l:'FVR',u:'%',d:'down',rate:1,avg:'fvr',w:25},
@@ -590,7 +589,7 @@ function applyCustom(){const L=cuList(),sig=JSON.stringify(L);if(sig===cuSig)ret
     KP.push(K)}
   return true}
 const OP=k=>OPS.find(o=>o.k===k);
-const MONTHLY_BASE=['paid','accr','otr','ent','olt','mttr','slows','slowr','pl','asd','fvr','csi','cst','cse'];
+const MONTHLY_BASE=['paid','accr','otr','ent','olt','mttr','slow','pl','asd','fvr','csi','cst','cse'];
 const monthlyKeys=()=>[...MONTHLY_BASE,...KP.filter(K=>K.cust).map(K=>K.k)];
 const TG=BASE_OPS.filter(o=>o.t);
 
@@ -666,7 +665,8 @@ const PATCHES=[{id:'2026-12-11-mangsir-fix',ops:[
   ['months','m05','a',{'Enterprise Revenue':294095.85,'Total Revenue':1518011.85}]]},
  {id:'2026-12-11-mangsir-targets',ops:[['kpis','m05','t',{paid:20,churn:25,growth:-5,g6:10,bizi:1,bizu:1,accr:1253869,otr:52780,ent:702761,olt:99.95,mttr:8.5,slow:100,pl:79,asd:9,fvr:5,csi:67,cst:67,cse:57}]]},
  {id:'2026-12-13-mangsir-active',ops:[['months','m05','a',{Closing:null}],['days','d05-26',null,{act:1417,m:5,d:26}]]},
- {id:'2026-12-13-mangsir-sqi-cei',ops:[['kpis','m05','t',{slows:98,slowr:5,pl:79}],['kpis','m05','a',{olt:98.691,mttr:17.01,pl:90.5,asd:9,fvr:4.4,csi:0,cst:0,cse:71.4}]]}];
+ {id:'2026-12-13-mangsir-sqi-cei',ops:[['kpis','m05','t',{slows:98,slowr:5,pl:79}],['kpis','m05','a',{olt:98.691,mttr:17.01,pl:90.5,asd:9,fvr:4.4,csi:0,cst:0,cse:71.4}]]},
+ {id:'2026-12-13-slow-combined',ops:[['kpis','m05','t',{slow:98,slows:null,slowr:null}],['kpis','m05','a',{slows:null,slowr:null}]]}];
 async function sbPatches(){
   const done=[...((ST.sites._patches&&ST.sites._patches.applied)||[])];let changed=false;
   for(const p of PATCHES){if(done.includes(p.id))continue;
