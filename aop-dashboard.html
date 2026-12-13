@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Region-7 NBU-6 performance dashboard</title>
-<meta name="claude:search" content="A branch operations dashboard for an FTTH internet provider in a blue and white theme with sidebar navigation. People log daily and monthly KPIs, see progress cards with a ranked action plan, compare AOP targets with achievements, chart any KPI and build a customisable PowerPoint deck from the KPIs. Also tracks expansion sites, an activity log, CSV records, missing-data reminders and access levels, in light and dark modes.">
+<meta name="claude:search" content="A branch operations dashboard for an FTTH internet provider in a blue and white theme with sidebar navigation. People log daily and monthly KPIs, see progress cards with a ranked action plan, compare AOP targets with achievements, chart any KPI, analyse solved support tickets by technician, cause and solve time, check that figures agree, and build a customisable PowerPoint deck from the KPIs. Also tracks expansion sites, an activity log, CSV records, missing-data reminders and access levels, in light and dark modes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -62,6 +62,7 @@ body[data-role=viewer] .ed-only,body[data-role=technical] .ed-only,body[data-rol
     <a href="#daily"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3"/></svg><span>Daily and monthly update</span></a>
     <a href="#charts"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 17V11M11 17V6M16 17v-8M21 17V3"/></svg><span>Charts</span></a>
     <a href="#ppt"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4M8 21h8M7 13l3-3 2 2 4-4"/></svg><span>PPT builder</span></a>
+    <a href="#support"><svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="13" width="5" height="7" rx="1.5"/><rect x="17" y="13" width="5" height="7" rx="1.5"/><path d="M20 20a4 4 0 0 1-4 3h-3"/></svg><span>Support tickets</span></a>
     <a href="#kpi"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>KPI scorecard</span></a>
     <a href="#aop"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span>AOP tracking</span></a>
     <a href="#expansion"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Expansion</span></a>
@@ -197,6 +198,15 @@ table.cal td.sat{color:var(--bad)}table.cal td.today{background:#0b63b6;color:#f
 .pvtitle{background:#0b63b6;color:#fff;justify-content:center;border-top:0}.pvtitle b{font-size:30px}.pvtitle span{color:#d6e8fb;font-size:15px}
 .pvch{position:relative;height:100%}.pvbox{position:absolute;border:1px solid #eef2f7;border-radius:4px;overflow:hidden;background:#fff}.pvbox svg{width:100%;height:100%;display:block}
 .pvlogo{position:absolute;max-height:9%;max-width:18%;object-fit:contain}.pvlogo.tr{right:3%;top:4%}.pvlogo.tl{left:4%;top:4%}.pvlogo.br{right:3%;bottom:6%}.pvlogo.tt{left:5%;top:8%;max-height:16%;max-width:26%;background:#fff;padding:1.2% 1.6%;border-radius:8px}
+.tk5{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:900px){.tk5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tktabs{flex-wrap:wrap}.tkb{display:grid;grid-template-columns:90px minmax(0,1fr) 40px;gap:8px 10px;align-items:center;font-size:13.5px}.tkb .gbar{margin:0;height:10px}.tkb b{text-align:right}
+.tkin{display:inline-block;width:60px;vertical-align:middle;margin:0}
+.ckgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:900px){.ckgrid{grid-template-columns:minmax(0,1fr)}}
+.ckh{font-size:14px;margin:0 0 6px;display:flex;gap:8px;align-items:center;color:var(--brand)}
+.ckr{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.cki{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;background:var(--c)}
+.ckmiss{margin-top:10px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--bad) 12%,transparent);font-size:13px}.ckmiss.okk{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.linkbtn{all:unset;cursor:pointer;color:var(--brand);text-decoration:underline;font-weight:600}.linkbtn:focus-visible{outline:2px solid var(--brand)}
 .chklab{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:40px}.chklab input{width:18px;height:18px}
 .pptbrand{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin-bottom:14px}@media(max-width:900px){.pptbrand{grid-template-columns:minmax(0,1fr)}}.pbx{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
 .pbrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.plogo{width:110px;height:46px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}.plogo img{max-width:100%;max-height:100%}
@@ -273,6 +283,7 @@ svg .empty{fill:var(--mute);font-size:14px;font-family:"Plus Jakarta Sans",sans-
   <div class="calpop" id="calPop" hidden role="dialog" aria-label="Calendar"></div>
   <div class="calpop ntpop" id="ntPop" hidden role="dialog" aria-label="Notifications"></div>
   <div class="tstrip" id="ovToday" aria-label="Today's targets"></div>
+  <div class="card mt"><div class="ch"><div><h2>Daily checklist and data checks</h2><p class="cap">What to enter each day, missed days, and figures that should agree</p></div><a class="btn sm" href="#daily">Update data</a></div><div id="ovChecks"></div></div>
   <div class="card mt"><div class="ch"><div><h2>Month progress</h2><p class="cap">How each KPI is moving toward this month's target</p></div></div><div id="ovGoals"></div></div>
   <div class="card mt"><div class="ch"><div><h2>KPI summary</h2><p class="cap" id="ovTCap"></p></div><a class="btn sm" href="#daily">Update data</a></div>
     <div class="kpiwrap" id="ovTable"></div></div>
@@ -501,6 +512,15 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
       <div class="tools"><button class="btn sm" id="pptAdd">+ Add slide</button><button class="btn sm" id="pptDup">Duplicate</button></div></div>
       <div><div class="form pptform" id="pptForm"></div><div class="pptpv" id="pptPv" aria-label="Slide preview"></div></div></div>
   </div>
+</section>
+
+<section class="view" id="v-support">
+  <div class="ph"><div><h1>Support tickets</h1><p id="tkSub">Solved field tickets: daily counts, solve time, technicians and causes</p></div>
+    <div class="tools"><label class="src">Month <select class="ctl" id="tkM"></select></label></div></div>
+  <div class="seg tktabs" id="tkTabs" style="margin-bottom:12px"></div>
+  <div id="tkBody"></div>
+  <div class="card mt ed-only"><h2>Upload ticket export</h2><p class="cap">The solved-ticket CSV from the support system (same columns as before: Ticket ID, Solved Date, Solve Dur Hr, Solved By and so on). Upload it daily or whenever you export. Tickets already on file are updated, new ones added.</p>
+    <div class="tools"><input type="file" id="tkFile" accept=".csv,text/csv" aria-label="Ticket CSV file"><span class="src" id="tkMsg" role="status"></span></div></div>
 </section>
 
 <section class="view" id="v-admin">
@@ -854,6 +874,9 @@ function notes(){const out=[],miss=aopMissing(),byL={};for(const x of miss)(byL[
   for(const[l,ms]of Object.entries(byL))out.push({tag:'AOP',cls:'warn',txt:`Achievement missing: ${l} (${ms.map(m=>MN[m]).join(', ')})`,href:'#aop',am:Math.max(...ms),link:'Update in AOP tracking'});
   const Y=day(YEST.m,YEST.d);if(!BASE_OPS.some(o=>has(Y[o.k])))out.push({tag:'Daily',cls:'na',txt:`Yesterday (${MN[YEST.m]} ${YEST.d}) isn't entered yet`,href:'#daily',go:'y',link:'Enter it now'});
   const T=day(TODAY.m,TODAY.d);if(!T.t||!Object.keys(T.t).length)out.push({tag:'Targets',cls:'na',txt:`No targets set for today (${MN[TODAY.m]} ${TODAY.d})`,href:'#daily',go:'t',link:"Set today's targets"});
+  {const md=missedDays().filter(d=>d!==YEST.d);if(md.length)out.push({tag:'Daily',cls:'warn',txt:`${md.length} missed day${md.length>1?'s':''} in ${MN[YEST.m]}: ${md.slice(0,8).join(', ')}${md.length>8?'…':''}`,href:'#daily',gd:{m:YEST.m,d:md[0]},link:'Enter the first one'})}
+  for(const x of dataChecks().filter(x=>x.s==='bad'))out.push({tag:'Check',cls:'bad',txt:`${x.l}: ${x.det}`,href:'#overview',link:'See data checks'});
+  {const meta=ST.sites['tk-meta'],tb=meta&&adToBs(meta.last);if(meta&&tb&&(tb.m<YEST.m||(tb.m===YEST.m&&tb.d<YEST.d-1)))out.push({tag:'Tickets',cls:'na',txt:`Ticket file only goes up to ${MN[tb.m]} ${tb.d}`,href:'#support',link:'Upload the latest export'})}
   if(ROLE==='admin'){const g=dataGaps().length;if(g)out.push({tag:'Data',cls:'warn',txt:`${g} data gaps to fill (missing figures or targets)`,href:'#admin',link:'Open the admin panel'})}
   return out}
 function renderNotes(){const L=notes();$('#ntCount').hidden=!L.length;$('#ntCount').textContent=L.length;$('#ntBtn').setAttribute('aria-label',`Notifications, ${L.length}`);
@@ -1120,6 +1143,86 @@ function renderPlan(all,cm,Y,D,pace){const P=ST.kpis['plan-'+mid(cm)]||{},done=P
   if(can)h+=`<form class="padd" id="planAdd"><input class="ctl" id="planText" placeholder="Add your own action for the team" maxlength="200" aria-label="Your own action"><button class="btn sm">Add</button></form>`;
   return h+'</div>'}
 function planWrite(fn){const id='plan-'+mid(YEST.m),o=clone(ST.kpis[id]);o.done=o.done||{};o.own=o.own||[];fn(o);put('kpis',id,o);renderOverview()}
+/* support tickets */
+const TKF=['id','mi','sd','iss','h','by','grp','pt','dg','olt','spl','u','ig','q'];
+let tkTab=lsGet('r7tktab')||'Overview',tkM=null,tkCache=null,tkSig='';
+function tkAll(){const meta=ST.sites['tk-meta'];const sig=meta?meta.updated+':'+meta.parts:'';if(tkCache&&sig===tkSig)return tkCache;tkSig=sig;const out=[];
+  if(meta)for(let i=0;i<(meta.parts||0);i++){const p=ST.sites['tk-'+i];if(p&&Array.isArray(p.rows))for(const r of p.rows){const o={};TKF.forEach((k,j)=>o[k]=r[j]);out.push(o)}}
+  tkCache=out;return out}
+function adToBs(s){const d=new Date(String(s).slice(0,10)+'T00:00:00');if(isNaN(d))return null;let off=Math.round((d-anchor)/864e5);if(off<0)return null;for(let m=0;m<12;m++){if(off<DY[m])return{m,d:off+1};off-=DY[m]}return null}
+function tkParse(text){const rows=parseCSV(text.replace(/^﻿/,'')).filter(r=>r.some(c=>String(c).trim()));if(rows.length<2)return[];const h=rows[0].map(x=>String(x).trim()),ix=n=>h.indexOf(n);
+  const need=['Ticket ID','Solved Date','Solve Dur Hr','Solved By'];if(need.some(n=>ix(n)<0))return null;
+  return rows.slice(1).map(r=>{const g=n=>{const i=ix(n);return i<0?'':String(r[i]??'').trim()},sd=g('Solved Date').slice(0,10),fm=g('FY Month').match(/M(\d+)/),bs=adToBs(sd);
+    return[g('Ticket ID'),fm?+fm[1]-1:bs?bs.m:null,sd,g('Issued Date').slice(0,16),Math.round((parseFloat(g('Solve Dur Hr'))||0)*100)/100,g('Solved By'),g('Group'),g('Problem Type Name'),g('Diagnosed'),g('OLT'),g('Splitter'),g('Username'),g('Issued By Group'),g('Quick Support')]}).filter(r=>r[0])}
+function tkSave(newRows){const cur=tkAll().map(o=>TKF.map(k=>o[k])),byId=new Map(cur.map(r=>[r[0],r]));let added=0;for(const r of newRows){if(!byId.has(r[0]))added++;byId.set(r[0],r)}
+  const all=[...byId.values()].sort((a,b)=>String(a[2]).localeCompare(String(b[2]))),CH=150,parts=Math.ceil(all.length/CH),old=(ST.sites['tk-meta']||{}).parts||0;
+  for(let i=0;i<parts;i++)put('sites','tk-'+i,{rows:all.slice(i*CH,i*CH+CH)});for(let i=parts;i<old;i++)put('sites','tk-'+i,null);
+  put('sites','tk-meta',{parts,n:all.length,updated:new Date().toISOString(),last:all.length?all[all.length-1][2]:''});tkCache=null;return{added,total:all.length}}
+const tkMed=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),k=s.length>>1;return s.length%2?s[k]:(s[k-1]+s[k])/2};
+const tkAvg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function tkStats(L){const h=L.map(t=>+t.h).filter(x=>!isNaN(x));return{n:L.length,avg:tkAvg(h),med:tkMed(h),in4:h.filter(x=>x<=4).length,o24:h.filter(x=>x>24).length,b:[h.filter(x=>x<=4).length,h.filter(x=>x>4&&x<=12).length,h.filter(x=>x>12&&x<=24).length,h.filter(x=>x>24).length]}}
+function tkRepeat(all){const byU={};for(const t of all)(byU[t.u]=byU[t.u]||[]).push(t);const rep=new Set();
+  for(const L of Object.values(byU)){L.sort((a,b)=>String(a.iss).localeCompare(String(b.iss)));for(let i=0;i<L.length-1;i++){const a=new Date(L[i].sd+'T00:00:00'),b=new Date(String(L[i+1].iss).slice(0,10)+'T00:00:00');if((b-a)/864e5<=7)rep.add(L[i].id)}}return{byU,rep}}
+const fh=v=>v==null?'–':(+v).toFixed(1)+' h',pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+function tkCount(L,k){const c={};for(const t of L){const v=t[k]||'(blank)';c[v]=(c[v]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1])}
+function renderSupport(){const all=tkAll(),meta=ST.sites['tk-meta']||{};const ms=[...new Set(all.map(t=>t.mi).filter(x=>x!=null))].sort((a,b)=>a-b);
+  if(!all.length)tkM=null;else if(tkM==null||(tkM!=='all'&&!ms.includes(tkM)))tkM=ms[ms.length-1];
+  $('#tkM').innerHTML=`<option value="all"${tkM==='all'?' selected':''}>All months</option>`+ms.map(m=>`<option value="${m}"${m===tkM?' selected':''}>${MN[m]}</option>`).join('');
+  const TABS=['Overview','Daily','Technicians','Causes','Hotspots','Repeat customers','Long tickets','Month trend'];
+  $('#tkTabs').innerHTML=TABS.map(x=>`<button data-t="${x}" aria-pressed="${x===tkTab}">${x}</button>`).join('');
+  $('#tkSub').textContent=all.length?`${all.length} solved field tickets on file, up to ${meta.last||'–'}${(()=>{const b=adToBs(meta.last);return b?` (${MN[b.m]} ${b.d})`:''})()}`:'No ticket file yet. Upload the solved-ticket export below.';
+  if(!all.length){$('#tkBody').innerHTML='<p class="empty-s">Upload the support ticket CSV to see the analysis.</p>';return}
+  const L=tkM==='all'?all:all.filter(t=>t.mi===tkM),S=tkStats(L),prevL=tkM!=='all'&&tkM>0?all.filter(t=>t.mi===tkM-1):[],P=tkStats(prevL),{rep}=tkRepeat(all),lbl=tkM==='all'?'All months':MN[tkM];
+  const tiles=`<div class="cotiles tk5"><div class="cotile"><small>Tickets solved</small><b>${S.n}</b><span class="src">${prevL.length?MN[tkM-1]+' '+P.n:''}</span></div><div class="cotile"><small>Average solve time</small><b>${fh(S.avg)}</b><span class="src">${prevL.length?MN[tkM-1]+' '+fh(P.avg):''}</span></div><div class="cotile"><small>Median</small><b>${fh(S.med)}</b><span class="src">half solved by then</span></div><div class="cotile"><small>Within 4 hours</small><b>${pc(S.in4,S.n)}</b><span class="src">${S.in4} of ${S.n}</span></div><div class="cotile"><small>Over 24 hours</small><b style="color:var(--bad)">${S.o24}</b><span class="src">${pc(S.o24,S.n)} of tickets</span></div></div>`;
+  const bucket=`<div class="tkb">${['Up to 4 h','4–12 h','12–24 h','Over 24 h'].map((l,i)=>`<span>${l}</span><span class="gbar"><i class="${['ok','pace','warn','bad'][i]}" style="width:${S.n?S.b[i]/Math.max(...S.b)*100:0}%"></i></span><b>${S.b[i]}</b>`).join('')}</div>`;
+  const top=(k,n)=>tkCount(L,k).slice(0,n).map(([v,c])=>`<tr><td>${esc(v)}</td><td>${c}</td><td>${pc(c,L.length)}</td></tr>`).join('');
+  let b='';
+  if(tkTab==='Overview'){b=tiles+`<div class="cogrid"><div class="card"><h2>How long tickets took · ${lbl}</h2>${bucket}</div><div class="card"><h2>Top causes · ${lbl}</h2><div class="scroll"><table class="ctab"><thead><tr><th>Diagnosed</th><th>Tickets</th><th>Share</th></tr></thead><tbody>${top('dg',6)}</tbody></table></div></div></div>`;
+    b+=tkDailyCard(L,lbl)}
+  else if(tkTab==='Daily')b=tkDailyCard(L,lbl)+tkDailyTable(L);
+  else if(tkTab==='Technicians'){const by={};for(const t of L)(by[t.by]=by[t.by]||[]).push(t);
+    b=`<div class="card"><h2>Technician scorecard · ${lbl}</h2><p class="cap">Repeat within 7 days = the same customer raised another ticket within 7 days of this technician's fix. Lower is better.</p><div class="scroll"><table class="ctab"><thead><tr><th>Solved by</th><th>Tickets</th><th>Share</th><th>Average</th><th>Median</th><th>Within 4 h</th><th>Over 24 h</th><th>Repeat within 7 days</th><th>Quick support</th></tr></thead><tbody>${Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([k,v])=>{const s=tkStats(v),r=v.filter(t=>rep.has(t.id)).length,w=s.n?s.in4/s.n:0,st=s.n<5?'na':w>=.6&&s.avg<=10?'ok':w>=.45?'warn':'bad';
+      return `<tr><td>${esc(k||'(blank)')}</td><td>${s.n}</td><td>${pc(s.n,L.length)}</td><td>${fh(s.avg)}</td><td>${fh(s.med)}</td><td><span class="gbar tkin"><i class="${st}" style="width:${w*100}%"></i></span> ${pc(s.in4,s.n)}</td><td>${s.o24}</td><td>${r} (${pc(r,s.n)})</td><td>${v.filter(t=>/^y/i.test(t.q)).length}</td></tr>`}).join('')}</tbody></table></div></div>`}
+  else if(tkTab==='Causes')b=`<div class="cogrid"><div class="card"><h2>Diagnosed · ${lbl}</h2><div class="scroll"><table class="ctab"><thead><tr><th>Diagnosed</th><th>Tickets</th><th>Share</th></tr></thead><tbody>${top('dg',25)}</tbody></table></div></div><div class="card"><h2>Problem type · ${lbl}</h2><div class="scroll"><table class="ctab"><thead><tr><th>Problem type</th><th>Tickets</th><th>Share</th></tr></thead><tbody>${top('pt',15)}</tbody></table></div><h2 style="margin-top:14px">Raised through</h2><div class="scroll"><table class="ctab"><thead><tr><th>Issued by group</th><th>Tickets</th><th>Share</th></tr></thead><tbody>${top('ig',10)}</tbody></table></div></div></div>`;
+  else if(tkTab==='Hotspots')b=`<div class="cogrid"><div class="card"><h2>By OLT · ${lbl}</h2><div class="scroll"><table class="ctab"><thead><tr><th>OLT</th><th>Tickets</th><th>Share</th></tr></thead><tbody>${top('olt',10)}</tbody></table></div></div><div class="card"><h2>Busiest splitters · ${lbl}</h2><p class="cap">Splitters with repeated tickets may need a network fix, not more visits.</p><div class="scroll"><table class="ctab"><thead><tr><th>Splitter</th><th>Tickets</th><th>Share</th></tr></thead><tbody>${tkCount(L,'spl').filter(x=>x[1]>1).slice(0,15).map(([v,c])=>`<tr><td>${esc(v)}</td><td>${c}</td><td>${pc(c,L.length)}</td></tr>`).join('')||'<tr><td colspan="3">No splitter has more than one ticket.</td></tr>'}</tbody></table></div></div></div>`;
+  else if(tkTab==='Repeat customers'){const byU={};for(const t of L)(byU[t.u]=byU[t.u]||[]).push(t);const R2=Object.entries(byU).filter(x=>x[1].length>1).sort((a,b)=>b[1].length-a[1].length);
+    b=`<div class="card"><h2>Customers with 2 or more tickets · ${lbl}</h2><p class="cap">${R2.length} customer${R2.length===1?'':'s'}. Worth a call or a proper fix to stop repeat visits.</p><div class="scroll"><table class="ctab"><thead><tr><th>Customer</th><th>Tickets</th><th>Solved on</th><th>Causes</th><th>Solved by</th></tr></thead><tbody>${R2.slice(0,60).map(([u,v])=>`<tr><td>${esc(u)}</td><td>${v.length}</td><td>${esc(v.map(t=>t.sd).join(', '))}</td><td>${esc([...new Set(v.map(t=>t.dg))].join(', '))}</td><td>${esc([...new Set(v.map(t=>t.by))].join(', '))}</td></tr>`).join('')}</tbody></table></div></div>`}
+  else if(tkTab==='Long tickets'){const Lg=L.filter(t=>+t.h>24).sort((a,b)=>b.h-a.h);
+    b=`<div class="card"><h2>Tickets that took over 24 hours · ${lbl}</h2><p class="cap">${Lg.length} ticket${Lg.length===1?'':'s'}. Good to go through in the branch meeting.</p><div class="scroll"><table class="ctab"><thead><tr><th>Ticket</th><th>Solved</th><th>Took</th><th>Solved by</th><th>Diagnosed</th><th>Customer</th><th>OLT</th></tr></thead><tbody>${Lg.map(t=>`<tr><td>${esc(t.id)}</td><td>${esc(t.sd)}</td><td><b style="color:var(--bad)">${fh(t.h)}</b></td><td>${esc(t.by)}</td><td>${esc(t.dg)}</td><td>${esc(t.u)}</td><td>${esc(t.olt)}</td></tr>`).join('')}</tbody></table></div></div>`}
+  else{const rows=ms.map(m=>{const v=all.filter(t=>t.mi===m),s=tkStats(v),act=closeOf(m)??actOn(m,DY[m]);return{m,s,fvr:act?s.n/act*100:null,asdE:kA(KP.find(x=>x.k==='asd'),m)[0]}});
+    const items=rows.map(r=>({l:MN[r.m].slice(0,3),t:null,a:r.s.n}));CH.tk2={svg:chartSvg('Solved field tickets by month',`Shrawan to ${MN[ms[ms.length-1]]}`,items,''),file:'Tickets-by-month'};
+    b=`<div class="card"><div class="chc">${CH.tk2.svg}<div class="acts"><button class="btn sm" data-ch="tk2" data-a="copy">Copy image</button><button class="btn sm" data-ch="tk2" data-a="dl">Download</button></div></div></div><div class="card mt"><h2>Month trend</h2><p class="cap">FVR here = tickets ÷ active customers at month end. ASD entered = the figure in your KPIs.</p><div class="scroll"><table class="ctab"><thead><tr><th>Month</th><th>Tickets</th><th>Average (ASD)</th><th>ASD entered</th><th>Median</th><th>Within 4 h</th><th>Over 24 h</th><th>FVR</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${MN[r.m]}</td><td>${r.s.n}</td><td>${fh(r.s.avg)}</td><td>${fh(r.asdE)}</td><td>${fh(r.s.med)}</td><td>${pc(r.s.in4,r.s.n)}</td><td>${r.s.o24}</td><td>${r.fvr==null?'–':r.fvr.toFixed(2)+'%'}</td></tr>`).join('')}</tbody></table></div></div>`}
+  $('#tkBody').innerHTML=b}
+function tkDailyCard(L,lbl){if(tkM==='all')return '<p class="src">Pick one month to see tickets by day.</p>';const n=DY[tkM],cnt=Array(n).fill(0);for(const t of L){const b=adToBs(t.sd);if(b&&b.m===tkM)cnt[b.d-1]++}
+  CH.tk1={svg:chartSvg(`Tickets solved per day · ${MN[tkM]}`,`${L.length} tickets · busiest day ${Math.max(...cnt)}`,cnt.map((a,i)=>({l:String(i+1),t:null,a:a||null})),''),file:`Tickets-per-day-${MN[tkM]}`};
+  return `<div class="card mt"><div class="chc">${CH.tk1.svg}<div class="acts"><button class="btn sm" data-ch="tk1" data-a="copy">Copy image</button><button class="btn sm" data-ch="tk1" data-a="dl">Download</button></div></div></div>`}
+function tkDailyTable(L){if(tkM==='all')return '';const by={};for(const t of L){const b=adToBs(t.sd);if(!b)continue;(by[b.d]=by[b.d]||[]).push(t)}const techs=[...new Set(L.map(t=>t.by))];
+  return `<div class="card mt"><h2>Tickets by day and technician · ${MN[tkM]}</h2><div class="scroll"><table class="ctab"><thead><tr><th>Day</th><th>Total</th><th>Average</th>${techs.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${Object.keys(by).map(Number).sort((a,b)=>a-b).map(d=>{const v=by[d];return `<tr><td>${MN[tkM]} ${d}</td><td><b>${v.length}</b></td><td>${fh(tkAvg(v.map(t=>+t.h)))}</td>${techs.map(x=>`<td>${v.filter(t=>t.by===x).length||''}</td>`).join('')}</tr>`}).join('')}</tbody></table></div></div>`}
+/* checklist and checks */
+function dayEntered(m,d){const D=day(m,d);return BASE_OPS.some(o=>has(D[o.k]))}
+function missedDays(){const m=YEST.m,out=[];for(let d=1;d<=YEST.d;d++)if(!dayEntered(m,d))out.push(d);return out}
+function checklist(){const Y=YEST,D=day(Y.m,Y.d),T=day(TODAY.m,TODAY.d),hasK=ks=>ks.every(k=>has(D[k])),meta=ST.sites['tk-meta']||{},tb=adToBs(meta.last),K=k=>KP.find(x=>x.k===k),m=Y.m;
+  const tkOk=tb&&(tb.m>Y.m||(tb.m===Y.m&&tb.d>=Y.d));
+  return[['Installations, churn, net growth',hasK(['inst','churn','grow'])?'ok':'bad','Daily'],['Paid sales',has(D.paid)?'ok':'bad','Daily'],['Active customers (total)',has(D.act)?'ok':'warn','Daily'],
+    ['ART visits, CRM entries, billing, disables',hasK(['art','crm','bill','dis'])?'ok':'bad','Daily'],['Drop cable uninstalled / spliced / replaced',['dcu','dcs','dcr'].some(k=>has(D[k]))?'ok':'warn','Daily'],
+    ['Support ticket export (CSV)',tkOk?'ok':'bad','Daily',meta.last?`file up to ${tb?MN[tb.m]+' '+tb.d:meta.last}`:'not uploaded'],["Today's targets",T.t&&Object.keys(T.t).length?'ok':'bad','Daily'],
+    ['Accrual, OTR and enterprise revenue',['accr','otr','ent'].every(k=>kA(K(k),m)[0]!=null)?'ok':'warn','When known'],['6G and BIZ 24',['g6','bizi','bizu'].every(k=>kA(K(k),m)[0]!=null)?'ok':'warn','When known'],
+    ['OLT, MTTR, slow treatment, power level, CSAT',['olt','mttr','slow','pl','csi','cst','cse'].every(k=>kA(K(k),m)[0]!=null)?'ok':'warn','Month end']]}
+function dataChecks(){const m=YEST.m,Y=YEST,K=k=>KP.find(x=>x.k===k),ka=k=>kA(K(k),m)[0],out=[],nf=v=>v==null?'–':Math.round(v).toLocaleString('en-IN'),add=(l,ok,det,diff)=>out.push({l,s:ok==null?'na':ok?'ok':'bad',det,diff});
+  const inst=dsum('inst',[m],Y),ch=ka('churn'),gr=ka('growth');
+  if(inst!=null&&ch!=null&&gr!=null)add('Growth = installations − churn',inst-ch===gr,`${nf(inst)} − ${nf(ch)} = ${nf(inst-ch)}, growth entered ${nf(gr)}`,inst-ch===gr?'':`Off by ${nf(Math.abs(inst-ch-gr))}`);else add('Growth = installations − churn',null,'needs installations, churn and growth','');
+  const op=openOf(m),act=actOn(m,Y.d);if(op!=null&&gr!=null&&act!=null)add('Active customers = opening + growth',op+gr===act,`${nf(op)} ${gr<0?'−':'+'} ${nf(Math.abs(gr))} = ${nf(op+gr)}, active ${nf(act)}`,op+gr===act?'':`Off by ${nf(Math.abs(op+gr-act))}`);
+  const pd=ka('paid');if(pd!=null&&inst!=null)add('Paid sales ≤ installations',pd<=inst,`${nf(pd)} ≤ ${nf(inst)}`,pd<=inst?'':'More paid than installed');
+  const ac=ka('accr'),ot=ka('otr'),en=ka('ent'),tot=mA(AKP('Total Revenue'),m)[0];if(ac!=null&&ot!=null&&en!=null&&tot!=null){const s=ac+ot+en,okk=Math.abs(s-tot)<2;add('Total revenue = accrual + OTR + enterprise',okk,`${nf(s)} vs total ${nf(tot)}`,okk?'':`Off by ${nf(Math.abs(s-tot))}`)}
+  const tk=tkAll().filter(t=>t.mi===m);if(tk.length){const av=tkAvg(tk.map(t=>+t.h)),ae=ka('asd');if(ae!=null){const okk=Math.abs(av-ae)<.15;add('ASD entered vs ticket file',okk,`${(+ae).toFixed(1)} h vs ${av.toFixed(1)} h`,okk?'':'Check')}
+    const fe=ka('fvr'),a2=actOn(m,Y.d);if(fe!=null&&a2){const fv=tk.length/a2*100,okk=Math.abs(fv-fe)<.2;add('FVR entered vs ticket file',okk,`${(+fe).toFixed(1)}% vs ${fv.toFixed(1)}%`,okk?'':'Check')}}
+  const mn=ST.months[mid(m)]?.a?.['New Addition'];if(mn!=null&&inst!=null)add('Daily installations = monthly AOP entry',+mn===inst,`${nf(inst)} vs ${nf(mn)}`,+mn===inst?'':`Off by ${nf(Math.abs(mn-inst))}`);
+  const mc=ST.months[mid(m)]?.a?.Churn,dc=dsum('churn',[m],Y);if(mc!=null&&dc!=null)add('Daily churn = monthly AOP entry',+mc===dc,`${nf(dc)} vs ${nf(mc)}`,+mc===dc?'':`Off by ${nf(Math.abs(mc-dc))}`);
+  return out}
+function renderChecks(){const el=$('#ovChecks');if(!el)return;const C=checklist(),X=dataChecks(),miss=missedDays(),ic=s=>s==='ok'?'✓':s==='bad'?'✕':'○',done=C.filter(c=>c[1]==='ok').length,bad=X.filter(x=>x.s==='bad').length;
+  el.innerHTML=`<div class="ckgrid"><div><h3 class="ckh">Data checklist · for ${MN[YEST.m]} ${YEST.d} <span class="gtag ${done===C.length?'ok':'warn'}">${done} of ${C.length}</span></h3>${C.map(([l,s,f,x])=>`<div class="ckr"><span class="cki ${s}">${ic(s)}</span><span>${esc(l)}${x?` <small class="src">· ${esc(x)}</small>`:''}</span><span class="gtag ${f==='Daily'?'pace':'warn'}">${f}</span></div>`).join('')}
+    ${miss.length?`<div class="ckmiss"><b>Missed days in ${MN[YEST.m]}:</b> ${miss.map(d=>`<button type="button" class="linkbtn" data-gd="${d}">${MN[YEST.m]} ${d}</button>`).join(', ')}</div>`:'<div class="ckmiss okk">No missed days this month.</div>'}</div>
+    <div><h3 class="ckh">Data checks · ${MN[YEST.m]} so far <span class="gtag ${bad?'bad':'ok'}">${bad?bad+' to fix':'all match'}</span></h3>${X.map(x=>`<div class="ckr"><span class="cki ${x.s}">${x.s==='ok'?'✓':x.s==='bad'?'!':'○'}</span><span>${esc(x.l)}<small class="src" style="display:block">${esc(x.det)}</small></span><span class="gtag ${x.s}">${x.s==='ok'?'Matches':x.s==='na'?'Waiting':esc(x.diff)}</span></div>`).join('')}</div></div>`}
 /* data needed */
 let dnF='all';
 function dataGaps(){const out=[];for(const K of KP){const grp=K.c==='sqi'||K.c==='cei'?'tech':'sales';for(let m=0;m<=YEST.m;m++){const a=kA(K,m)[0],t=kT(K,m);if(a==null)out.push({K,m,grp,kind:'missing'});else if(t==null)out.push({K,m,grp,kind:'target'})}}
@@ -1358,7 +1461,7 @@ function renderOverview(){
   $('#ovTCap').textContent=`Month to date up to yesterday (${MN[Y.m]} ${Y.d}). % = achieved ÷ full monthly target. Black mark = where you should be today (${Math.round(pace*100)}%).`;
   const allD=[...S,...Rv,...O].filter(r=>!r.dc&&r.l!=='Total revenue').map(r=>rowData(r,cm,ms,Y,D,pace));
   $('#ovTable').innerHTML=renderPlan(allD,cm,Y,D,pace)+`<div class="krow">${sumRows('Sales',S,cm,ms,Y,D,pace)}${sumRows('Revenue (Rs)',Rv,cm,ms,Y,D,pace)}${sumRows('Operational',O,cm,ms,Y,D,pace)}</div><div class="krow2">${idxRows('sqi','Technical · SQI',cm)}${idxRows('cei','Technical · CEI',cm)}</div>`;
-  renderGoals();
+  renderGoals();renderChecks();
   $('#ovSites').innerHTML=SITES.map(c=>{const S=site(c);return `<div class="srow"><b>${c}</b><div><div class="meter"><i style="width:${+S.pct||0}%"></i></div><span class="src">${esc(S.stage)}${S.name?' · '+esc(S.name):''}</span></div><span style="text-align:right;font-weight:700">${+S.pct||0}%</span></div>`}).join('');
   const L=logsList(),open=L.filter(x=>x.status==='open').length;
   $('#ovOpen').textContent=`${open} open item${open===1?'':'s'} · ${L.length} entries in total`;
@@ -1569,12 +1672,12 @@ function renderFile(){
 }
 
 /* routing */
-const VIEWS=['overview','daily','charts','ppt','kpi','aop','expansion','activity','records','admin','file'];
+const VIEWS=['overview','daily','charts','ppt','support','kpi','aop','expansion','activity','records','admin','file'];
 const view=()=>{const v=location.hash.slice(1);return VIEWS.includes(v)?v:'overview'};
 function render(){if(applyCustom())renderFields();let v=view();if(v==='admin'&&ROLE!=='admin'){v='overview'}
   for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
-  ({overview:renderOverview,daily:renderDaily,charts:renderCharts,ppt:renderPpt,kpi:renderKpi,aop:renderAop,expansion:renderExpansion,activity:renderActivity,records:renderRecords,admin:()=>{renderAdmin();renderNeeded()},file:()=>{}})[v]()}
+  ({overview:renderOverview,daily:renderDaily,charts:renderCharts,ppt:renderPpt,support:renderSupport,kpi:renderKpi,aop:renderAop,expansion:renderExpansion,activity:renderActivity,records:renderRecords,admin:()=>{renderAdmin();renderNeeded()},file:()=>{}})[v]()}
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 
 /* events */
@@ -1597,6 +1700,14 @@ $('#ovTable').onclick=e=>{const d=e.target.closest('[data-pd]'),x=e.target.close
 $('#ovTable').addEventListener('submit',e=>{if(e.target.id!=='planAdd')return;e.preventDefault();const v=$('#planText').value.trim();if(!v){$('#planText').focus();return}planWrite(o=>o.own.push({id:'own-'+Date.now(),text:v}))});
 $('#ovCmp').onclick=e=>{const b=e.target.closest('[data-sec]');if(!b)return;const s=b.dataset.sec;cmpShut.has(s)?cmpShut.delete(s):cmpShut.add(s);lsSet('r7cmpshut',[...cmpShut].join('|'));renderAopCmp()};
 $('#cmpSum').onchange=e=>{if(e.target.id!=='cmpEmpty')return;cmpEmpty=e.target.checked;lsSet('r7cmpempty',cmpEmpty?'1':'0');renderAopCmp()};
+$('#ovChecks').onclick=e=>{const b=e.target.closest('[data-gd]');if(!b)return;sel={m:YEST.m,d:+b.dataset.gd};location.hash='daily'};
+$('#tkTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tkTab=b.dataset.t;lsSet('r7tktab',tkTab);renderSupport()};
+$('#tkM').onchange=e=>{tkM=e.target.value==='all'?'all':+e.target.value;renderSupport()};
+$('#tkBody').onclick=e=>{const b=e.target.closest('button[data-ch]');if(b)chartAct(b)};
+$('#tkFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const rows=tkParse(await f.text());e.target.value='';
+  if(rows===null){$('#tkMsg').textContent="That file doesn't have the ticket columns (Ticket ID, Solved Date, Solve Dur Hr, Solved By).";return}
+  if(!rows.length){$('#tkMsg').textContent='No tickets found in that file.';return}
+  const r=tkSave(rows);$('#tkMsg').textContent=`Read ${rows.length} tickets: ${r.added} new, ${rows.length-r.added} updated. ${r.total} on file.`;renderSupport()};
 $('#dnSeg').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;dnF=b.dataset.f;renderNeeded()};
 $('#dnCopy').onclick=async()=>{try{await navigator.clipboard.writeText(neededText());sync('List copied')}catch(e){sync('Copy is blocked here','err')}};
 $('#pptTpl').onchange=e=>{const v=e.target.value;if(v==='__new'){PT=pptDefault();PT.name='New template';pTplName=null}else{const x=pTpls().find(t=>t.name===v);if(x){PT=clone(x);pTplName=x.name}}pSel=0;renderPpt()};
@@ -1663,7 +1774,7 @@ $('#recDl').onclick=async()=>{const m=ST.sites[recOpen];if(!m)return;const name=
   else{const u=URL.createObjectURL(new Blob([data],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}catch(e){if(e&&e.code!=='declined')sync('Could not save: '+(e&&e.message||''),'err')}};
 $('#ntBtn').onclick=e=>{e.stopPropagation();const p=$('#ntPop');$('#calPop').hidden=true;p.hidden=!p.hidden;$('#ntBtn').setAttribute('aria-expanded',!p.hidden);renderNotes()};
 $('#ntPop').onclick=e=>{e.stopPropagation();const a=e.target.closest('a[data-ni]');if(!a)return;const n=notes()[+a.dataset.ni];if(!n)return;
-  if(n.am!=null){aPer='m';aM=n.am;editA=true}if(n.go==='y')sel={...YEST};if(n.go==='t'){sel={...TODAY};setTimeout(()=>{const b=document.querySelector('#tgTools button[data-t="edit"]');if(b)b.click()},50)}$('#ntPop').hidden=true};
+  if(n.am!=null){aPer='m';aM=n.am;editA=true}if(n.go==='y')sel={...YEST};if(n.gd)sel={...n.gd};if(n.go==='t'){sel={...TODAY};setTimeout(()=>{const b=document.querySelector('#tgTools button[data-t="edit"]');if(b)b.click()},50)}$('#ntPop').hidden=true};
 $('#cuNew').onclick=()=>{$('#cuForm').hidden=false;$('#cuName').value='';$('#cuW').value='';$('#cuErr').textContent='';$('#cuName').focus()};
 $('#cuCancel').onclick=()=>$('#cuForm').hidden=true;
 $('#cuCat').onchange=()=>{$('#cuWLab').hidden=!['sqi','cei'].includes($('#cuCat').value)};
