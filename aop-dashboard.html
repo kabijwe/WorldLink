@@ -207,6 +207,8 @@ svg .empty{fill:var(--mute);font-size:14px;font-family:"Plus Jakarta Sans",sans-
     <div class="kpiwrap" id="ovTable"></div></div>
   <div class="card mt"><div class="ch"><div><h2>AOP target vs achievement by month</h2><p class="cap">Each cell: achieved / target and %. Costs: lower is better. "missing" means the month has started but no achievement is entered.</p></div><a class="btn sm" href="#aop">AOP tracking</a></div>
     <div class="scroll"><table class="ctab cmp" id="ovCmp"></table></div></div>
+  <div class="card mt"><div class="ch"><div><h2>Customer base by month</h2><p class="cap">Opening = previous month's closing. Type the total in Daily and monthly update (Active customers) whenever you have it; growth entered after that adds or subtracts automatically.</p></div></div>
+    <div class="scroll"><table class="ctab" id="ovBase"></table></div></div>
   <div class="card mt"><div class="ch"><div><h2>KPI charts</h2><p class="cap" id="chCap"></p></div><button class="btn sm" id="chToggle" aria-controls="chBody">Hide charts</button></div>
     <div id="chBody"><div class="seg" id="chSeg" style="margin-bottom:12px"><button data-v="sales">Sales</button><button data-v="revenue">Revenue</button><button data-v="tech">Technical</button><button data-v="ops">Operational</button></div><div id="ovCharts"></div></div></div>
   <div class="g g2e mt">
@@ -491,6 +493,7 @@ const BASE_KP=[
  {c:'cei',k:'cst',l:'CSAT support',u:'%',rate:1,w:10},
  {c:'cei',k:'cse',l:'CSAT experience',u:'%',rate:1,w:20}];
 const BASE_OPS=[
+ {s:'Sales',k:'act',l:'Active customers (total, end of day)',sl:'Active customers',r:1},
  {s:'Sales',k:'inst',l:'New installations',sl:'New installations',t:1},
  {s:'Sales',k:'paid',l:'Paid sales (installations paid)',sl:'Paid sales',t:1},
  {s:'Sales',k:'biz',l:'BIZ 24 installations',sl:'BIZ 24',t:1},
@@ -585,11 +588,12 @@ const PATCHES=[{id:'2026-12-11-mangsir-fix',ops:[
   ['kpis','m05','a',{paid:6,accr:1222938,ent:294095.85}],
   ['months','m05','a',{'Enterprise Revenue':294095.85,'Total Revenue':1518011.85}]]},
  {id:'2026-12-11-mangsir-targets',ops:[['kpis','m05','t',{paid:20,churn:25,growth:-5,g6:10,bizi:1,bizu:1,accr:1253869,otr:52780,ent:702761,olt:99.95,mttr:8.5,slow:100,pl:79,asd:9,fvr:5,csi:67,cst:67,cse:57}]]},
+ {id:'2026-12-13-mangsir-active',ops:[['months','m05','a',{Closing:null}],['days','d05-26',null,{act:1417,m:5,d:26}]]},
  {id:'2026-12-13-mangsir-sqi-cei',ops:[['kpis','m05','t',{slows:98,slowr:5,pl:79}],['kpis','m05','a',{olt:98.691,mttr:17.01,pl:90.5,asd:9,fvr:4.4,csi:0,cst:0,cse:71.4}]]}];
 async function sbPatches(){
   const done=[...((ST.sites._patches&&ST.sites._patches.applied)||[])];let changed=false;
   for(const p of PATCHES){if(done.includes(p.id))continue;
-    for(const[col,id,f,vals]of p.ops){const o=clone(ST[col][id]);o.t=o.t||{};o.a=o.a||{};o[f]={...o[f],...vals};
+    for(const[col,id,f,vals]of p.ops){const o=clone(ST[col][id]);if(col==='kpis'||col==='months'){o.t=o.t||{};o.a=o.a||{}}const tg=f?(o[f]=o[f]||{}):o;for(const[k,v]of Object.entries(vals)){if(v===null)delete tg[k];else tg[k]=v}
       const r=await sb.from(SBT).upsert({col,id,data:o});if(r.error)throw r.error;ST[col][id]=o}
     done.push(p.id);changed=true}
   if(changed){const r=await sb.from(SBT).upsert({col:'sites',id:'_patches',data:{applied:done}});if(r.error)throw r.error;ST.sites._patches={applied:done}}
@@ -701,6 +705,20 @@ async function recUpload(){const f=$('#recFile').files[0],err=$('#recErr');err.t
   put('sites',id,{name:($('#recName').value.trim()||f.name).slice(0,120),type:$('#recType').value,m:$('#recMonth').value===''?null:+$('#recMonth').value,cols,n:rows.length,parts,ts:Date.now()});
   $('#recFile').value='';$('#recName').value='';recOpen=id;recPage=0;recQ='';$('#recQ').value='';sync('Sheet saved: '+N(rows.length)+' rows');renderRecords()}
 function recCsv(){const m=ST.sites[recOpen];if(!m)return'';const e=v=>/[",\n]/.test(v=String(v??''))?'"'+v.replace(/"/g,'""')+'"':v;return[m.cols,...recRows(recOpen)].map(r=>r.map(e).join(',')).join('\n')}
+/* customer base: active customers from typed totals plus later growth */
+function lastAct(m,d){for(let dd=d;dd>=1;dd--){const v=day(m,dd).act;if(has(v))return dd}return 0}
+function growBetween(m,a,b){let x=0;for(let k=a;k<=b;k++){const g=day(m,k).grow;if(has(g))x+=+g}return x}
+function closeOf(m){const man=ST.months[mid(m)]?.a?.Closing;if(man!=null)return +man;
+  const ld=lastAct(m,DY[m]);if(ld)return +day(m,ld).act+growBetween(m,ld+1,DY[m]);
+  if(m<TODAY.m){const f=row('Closing')?.a[m];if(f!=null)return f}
+  const op=openOf(m);return op==null?null:op+growBetween(m,1,DY[m])}
+function openOf(m){return m>0?closeOf(m-1):null}
+function actOn(m,d){const ld=lastAct(m,d);if(ld)return +day(m,ld).act+growBetween(m,ld+1,d);const op=openOf(m);return op==null?null:op+growBetween(m,1,d)}
+function renderBase(){const ms=[...Array(TODAY.m+1).keys()],f=d=>`${d.getDate()} ${ADM[d.getMonth()]}`;
+  let h='<thead><tr><th>Month</th><th>Starts</th><th>Opening</th><th>Net growth</th><th>Ends</th><th>Closing</th></tr></thead><tbody>';
+  for(const m of ms){const op=openOf(m),cl=m===TODAY.m?actOn(m,TODAY.d):closeOf(m),ng=op!=null&&cl!=null?cl-op:null;
+    h+=`<tr><td>${MN[m]}</td><td>1 ${MN[m].slice(0,3)} <small>${f(adOf(m,1))}</small></td><td>${N(op)}</td><td>${ng==null?'–':(ng>0?'+':'')+N(ng)}</td><td>${DY[m]} ${MN[m].slice(0,3)} <small>${f(adOf(m,DY[m]))}</small></td><td>${N(cl)}${m===TODAY.m?' <small>so far</small>':''}</td></tr>`}
+  $('#ovBase').innerHTML=h+'</tbody>'}
 /* AOP month-by-month comparison and missing-data reminder */
 const CMP=()=>[...AK.filter(K=>K.k!=='Closing'),{g:'Customers',k:'Paid Sales',l:'Paid sales',d:'up'}].sort((a,b)=>['Customers','Revenue','Costs'].indexOf(a.g)-['Customers','Revenue','Costs'].indexOf(b.g));
 function aopMissing(){const out=[];for(let m=0;m<=TODAY.m;m++)for(const K of CMP()){const t=mT(K,m),[a]=mA(K,m);if(t!=null&&t!==0&&a==null)out.push({m,l:K.l})}return out}
@@ -763,6 +781,7 @@ async function chartAct(b){const c=CH[b.dataset.ch];if(!c)return;
     else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
     sync('Chart saved as '+name)}catch(e){if(e&&e.code==='declined')return;sync('Could not save: '+(e&&e.message||'error'),'err')}}
 function chDefs(){const L=[];
+  L.push({c:'sales',l:'Active customers',dk:'act',r:1,m:mm=>({t:null,a:mm<=TODAY.m?(mm===TODAY.m?actOn(mm,TODAY.d):closeOf(mm)):null})});
   L.push({c:'sales',l:'New installations',dk:'inst',m:mm=>({t:mT(AKP('New Addition'),mm),a:mA(AKP('New Addition'),mm)[0]??dsum('inst',[mm])})});
   for(const K of KP)L.push({c:K.c==='sqi'||K.c==='cei'?'tech':K.c,l:K.l,u:K.u,dk:K.sum||K.avg||null,r:!!K.avg,m:mm=>({t:kT(K,mm),a:kA(K,mm)[0]})});
   L.push({c:'revenue',l:'Total revenue',u:'npr',m:mm=>({t:mT(AKP('Total Revenue'),mm),a:mA(AKP('Total Revenue'),mm)[0]})});
@@ -828,8 +847,9 @@ function renderOverview(){
   $('#ovHead').textContent=entered?`Yesterday ${N(has(D.inst)?+D.inst:0)} installations${has(D.grow)?`, growth ${(+D.grow>0?'+':'')+N(+D.grow)}`:''}`:`Yesterday (${MN[Y.m]} ${Y.d}) isn't entered yet`;
   $('#ovSub').textContent=`${MN[Y.m]} so far: ${N(mi)} of ${N(mtg)} installations${mg!=null?`, net growth ${(mg>0?'+':'')+N(mg)}`:''}`;
   renderCal();
-  {const pm=TODAY.m,pc=pm>0?mA({k:'Closing'},pm-1)[0]:null,gr=dsum('grow',[pm])||0;
-   $('#ovActive').innerHTML=pc==null?'':`<small>Active customers</small><b>${N(pc+gr)}</b><span>${MN[pm]} start ${N(pc)} · ${gr>=0?'+':''}${N(gr)}</span>`}
+  {const pm=TODAY.m,op=openOf(pm),ac=actOn(pm,TODAY.d),gr=op!=null&&ac!=null?ac-op:null;
+   $('#ovActive').innerHTML=ac==null?'':`<small>Active customers</small><b>${N(ac)}</b><span>${MN[pm]} opening ${N(op)}${gr!=null?' · '+(gr>=0?'+':'')+N(gr):''}</span>`}
+  renderBase();
   renderAopCmp();renderNotes();
   const tk=Object.keys(T.t||{});
   $('#ovToday').innerHTML=`<span class="tl">Today's targets<small>${MN[TODAY.m]} ${TODAY.d}</small></span>`+(tk.length?tk.map(k=>{const o=OP(k)||{l:k},a=has(T[k])?+T[k]:0,tt=T.t[k],s=tt>0?kstat({d:k==='churn'?'down':'up'},a,tt):'na';
