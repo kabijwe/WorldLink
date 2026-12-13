@@ -151,6 +151,24 @@ body[data-role=viewer] .ed-only,body[data-role=technical] .ed-only,body[data-rol
 table.cal{width:100%;table-layout:fixed}table.cal th,table.cal td{text-align:center;padding:3px 0;border:0;font-size:13px}table.cal th{background:none;font-size:11px}
 table.cal td{font-weight:700;line-height:1.1;border-radius:8px}table.cal td small{display:block;font-weight:500;font-size:10.5px;color:var(--mute)}
 table.cal td.sat{color:var(--bad)}table.cal td.today{background:#0b63b6;color:#fff}table.cal td.today small{color:#d6e8fb}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.gsum{display:flex;gap:6px}
+.gtag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);white-space:nowrap}
+.gpace{display:inline-block;width:2px;height:11px;background:var(--ink);vertical-align:-1px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.ggrid.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:10px}
+.gcard{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink);transition:border-color .15s,transform .15s}
+.gcard:hover{border-color:var(--brand);transform:translateY(-1px)}.gcard:focus-visible{outline:2px solid var(--brand);outline-offset:2px}.gcard.on{border:2px solid var(--brand);padding:9px 11px}
+.gtop{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600}.gtop small{color:var(--mute);font-weight:400}
+.gnum{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.gnum b{font-size:21px}.gnum small{font-size:11.5px;color:var(--mute);text-align:right}
+.gbar{position:relative;display:block;height:9px;background:var(--soft);border-radius:5px;margin:3px 0}.gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--c)}.gbar i.na{background:var(--na)}
+.gbar em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.gnote{font-size:12px;color:var(--mute)}.gring{flex-direction:row;align-items:center;gap:12px}.gring b{font-size:15px;display:block}
+#ovDrill{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel2)}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.dhead h3{margin:0;font-size:15px;color:var(--brand)}
+.dstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}@media(max-width:700px){.dstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dstats div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px}.dstats small{display:block;font-size:11.5px;color:var(--mute)}.dstats b{font-size:16px}
+.dcap{margin:10px 0 2px}.dsvg{width:100%;max-width:760px;height:auto;display:block}
+.drow{display:grid;grid-template-columns:minmax(150px,1.1fr) 1.4fr minmax(190px,1fr);gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.drow small{display:block;color:var(--mute);font-size:11.5px}
+@media(max-width:700px){.drow{grid-template-columns:1fr}}
 .kpiwrap{display:grid;gap:12px}
 .krow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}@media(max-width:1180px){.krow{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.krow{grid-template-columns:minmax(0,1fr)}}
 .krow .kc2 table{width:100%}.krow .ctab th,.krow .ctab td{padding:3px 6px}
@@ -171,6 +189,12 @@ table.cal td.sat{color:var(--bad)}table.cal td.today{background:#0b63b6;color:#f
 .actbox small{display:block;font-size:12px;color:#cfe4fa}.actbox b{font-size:22px;font-variant-numeric:tabular-nums}.actbox span{font-size:12px;color:#cfe4fa;margin-left:6px}
 .remind{display:flex;gap:10px;align-items:flex-start;margin-top:12px;background:light-dark(#fff6e0,#3a2a06);color:light-dark(#7a4a00,#f3c56a);border:1px solid light-dark(#f2d18a,#6b4d0c);border-radius:12px;padding:10px 12px;font-size:13.5px}
 .remind svg{flex:none;margin-top:2px}.remind a{color:inherit;font-weight:700}
+.cmpsum{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.cmpe{margin-left:auto;display:flex;gap:5px;align-items:center;cursor:pointer}
+.cmpscroll{max-height:620px;overflow:auto}.cmp thead th{position:sticky;top:0;background:var(--panel);z-index:2}.cmp td:first-child,.cmp th:first-child{position:sticky;left:0;background:var(--panel);z-index:1}
+.cmp td{vertical-align:top;min-width:112px}.cmp td:first-child{min-width:190px}.cmp tr.main td:first-child{font-weight:700}.cmp td.ytd{background:var(--panel2)}
+.cmp .cv{display:block;white-space:nowrap}.cmp .cv small,.cmp td>small{color:var(--mute);margin-left:3px}
+.cmp .cb{display:inline-block;width:56px;height:6px;border-radius:3px;background:var(--soft);position:relative;vertical-align:middle;margin-right:5px}.cmp .cb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--c)}
+.secbtn{all:unset;cursor:pointer;font-weight:700;color:var(--brand)}.secbtn:focus-visible{outline:2px solid var(--brand)}
 .cmp .miss{background:light-dark(#fff1cc,#4a3608);color:light-dark(#8a5300,#f3c56a);border-radius:5px;padding:0 5px;font-size:11.5px;font-weight:700}
 .cmp .pc{font-size:11.5px;font-weight:700;color:var(--c)}
 .ctab tr.sel td{background:var(--soft)}
@@ -213,10 +237,11 @@ svg .empty{fill:var(--mute);font-size:14px;font-family:"Plus Jakarta Sans",sans-
   <div class="calpop" id="calPop" hidden role="dialog" aria-label="Calendar"></div>
   <div class="calpop ntpop" id="ntPop" hidden role="dialog" aria-label="Notifications"></div>
   <div class="tstrip" id="ovToday" aria-label="Today's targets"></div>
+  <div class="card mt"><div class="ch"><div><h2>Month progress</h2><p class="cap">How each KPI is moving toward this month's target</p></div></div><div id="ovGoals"></div></div>
   <div class="card mt"><div class="ch"><div><h2>KPI summary</h2><p class="cap" id="ovTCap"></p></div><a class="btn sm" href="#daily">Update data</a></div>
     <div class="kpiwrap" id="ovTable"></div></div>
-  <div class="card mt"><div class="ch"><div><h2>AOP target vs achievement by month</h2><p class="cap">Each cell: achieved / target and %. Costs: lower is better. "missing" means the month has started but no achievement is entered.</p></div><a class="btn sm" href="#aop">AOP tracking</a></div>
-    <div class="scroll"><table class="ctab cmp" id="ovCmp"></table></div></div>
+  <div class="card mt"><div class="ch"><div><h2>AOP target vs achievement by month</h2><p class="cap">All AOP lines. Each cell: achieved / target, with a bar toward the target. Costs: lower is better. "missing" = the month has started but no achievement is entered. Click a section name to fold it.</p></div><a class="btn sm" href="#aop">AOP tracking</a></div>
+    <div class="cmpsum" id="cmpSum"></div><div class="scroll cmpscroll"><table class="ctab cmp" id="ovCmp"></table></div></div>
   <div class="card mt"><div class="ch"><div><h2>Customer base by month</h2><p class="cap">Opening = previous month's closing. Type the total in Daily and monthly update (Active customers) whenever you have it; growth entered after that adds or subtracts automatically.</p></div></div>
     <div class="scroll"><table class="ctab" id="ovBase"></table></div></div>
   <div class="card mt"><div class="ch"><div><h2>KPI chart</h2><p class="cap" id="chCap"></p></div><button class="btn sm" id="chToggle" aria-controls="chBody">Hide chart</button></div>
@@ -774,18 +799,34 @@ function renderNotes(){const L=notes();$('#ntCount').hidden=!L.length;$('#ntCoun
   if($('#ntPop').hidden)return;
   $('#ntPop').innerHTML=`<div class="calh"><b style="text-align:left">Notifications</b><span class="src">${L.length}</span></div>`+(L.length?L.map((n,i)=>`<div class="nti"><span class="chip ${n.cls}">${esc(n.tag)}</span><div>${esc(n.txt)}<br><a href="${n.href}" data-ni="${i}">${esc(n.link)}</a></div></div>`).join(''):'<p class="empty-s">You\'re all caught up.</p>');
   $('#ntPop').style.top=($('#v-overview .hero').offsetHeight+6)+'px'}
+const CMPSEC=[[0,'Customers'],[8,'Revenue'],[17,'Costs (lower is better)'],[70,'Profit'],[77,'Discount and days add'],[80,'Ratios']];
+const CMPDIR=i=>{const n=AOP[i].n;if(['Opening','Closing','ARPU for Month','Closing Head Count','closing Assets Value'].includes(n))return'info';if(['Churn','Churn %ge','HR Cost on Revenue %','Installation Exp Mat per Customer (COI)','Cash Discount','Days Add'].includes(n))return'down';return i>=17&&i<70?'down':'up'};
+const CMPAG=i=>{const n=AOP[i].n;return ['Opening','Closing','Closing Head Count','closing Assets Value'].includes(n)?'last':/%|ARPU|Efficiency|per Customer|FATR/.test(n)?'avg':'sum'};
+const CMPBOLD=new Set(['New Addition','Churn','Growth','Closing','Paid Sales','Retail Revenue','OTC Revenue','Enterprise Revenue','Total Revenue','Operating Expenses (Opex)','Staff Cost','Lease, Rent and Power Expenses','ONM & Customer End Repair & Maint','Installation Exp.','Other Op. Exp.','EBITDA','PBBT']);
+const lsG0=k=>{try{return localStorage.getItem(k)}catch(e){return null}};let cmpShut=new Set((lsG0('r7cmpshut')||'').split('|').filter(Boolean)),cmpEmpty=lsG0('r7cmpempty')==='1';
+function cmpCell(t,a,d,isPct){if(a==null||isNaN(a))return{s:'na',p:null};if(d==='info'||t==null||isNaN(t))return{s:'na',p:null};
+  if(d==='down'){if(t<=0)return{s:a<=t?'ok':'bad',p:null};const p=a/t;return{s:p<=1?'ok':p<=1.1?'warn':'bad',p}}
+  if(t<=0)return{s:a>=t?'ok':'bad',p:null};const p=a/t;return{s:p>=1?'ok':p>=.9?'warn':'bad',p}}
 function renderAopCmp(){
-  const ms=[...Array(TODAY.m+1).keys()];
-  let h=`<thead><tr><th>Line</th>${ms.map(m=>`<th>${MN[m]}</th>`).join('')}<th>YTD</th></tr></thead><tbody>`,g='';
-  for(const K of CMP()){if(K.g!==g){g=K.g;h+=`<tr class="sec"><td colspan="${ms.length+2}">${esc(g)}</td></tr>`}
-    let ta=0,tt=0,na=0;const nf=v=>K.u==='npr'?Math.round(v).toLocaleString('en-IN'):N(v);
-    const cells=ms.map(m=>{const t=mT(K,m),[a]=mA(K,m);if(a!=null){ta+=a;na++;if(t!=null)tt+=t}
-      if(a==null)return t!=null&&t!==0?`<td><span class="miss">missing</span> <small>/ ${nf(t)}</small></td>`:'<td>–</td>';
-      const p=ratio(t,a),s=status(p,K.d);return `<td>${nf(a)}${t!=null?` <small>/ ${nf(t)}</small>`:''}${p!=null?` <span class="pc ${s}">${s==='chk'?'check':P(p)}</span>`:''}</td>`}).join('');
-    const p=na&&tt?ratio(tt,ta):null;
-    h+=`<tr><td>${esc(K.l)}</td>${cells}<td>${na?nf(ta):'–'}${tt?` <small>/ ${nf(tt)}</small>`:''}${p!=null?` <span class="pc ${status(p,K.d)}">${status(p,K.d)==='chk'?'check':P(p)}</span>`:''}</td></tr>`}
-  $('#ovCmp').innerHTML=h+'</tbody>';
+  const ms=[...Array(TODAY.m+1).keys()],first={};AOP.forEach((r,i)=>{if(!(r.n in first))first[r.n]=i});
+  const val=(i,m,w)=>{const r=AOP[i],n=r.n;if(first[n]===i){const o=ST.months[mid(m)]?.[w]?.[n];if(o!=null)return +o}if(n==='Paid Sales'&&w==='t'){const K=KP.find(x=>x.k==='paid');const v=K?kT(K,m):null;if(v!=null)return v}if(n==='Paid Sales'&&w==='a'){const K=KP.find(x=>x.k==='paid');const v=K?kA(K,m)[0]:null;if(v!=null)return +v}if(m===0&&w==='a'&&['Churn','Growth','Churn %ge'].includes(n))return null;const v=r[w]?.[m];return v==null||v===''?null:+v};
+  let ok=0,tot=0,h=`<thead><tr><th>Line</th>${ms.map(m=>`<th>${MN[m]}</th>`).join('')}<th>Year to date</th></tr></thead>`;
+  let rows='',sec='',hidden=0;
+  AOP.forEach((r,i)=>{const s=CMPSEC.filter(x=>x[0]<=i).pop()[1];
+    if(s!==sec){if(sec)rows+='</tbody>';sec=s;const shut=cmpShut.has(s);rows+=`<tbody class="csec"><tr class="sec"><td colspan="${ms.length+2}"><button type="button" class="secbtn" data-sec="${esc(s)}" aria-expanded="${!shut}">${shut?'▸':'▾'} ${esc(s)}</button></td></tr></tbody><tbody${shut?' hidden':''}>`}
+    const d=CMPDIR(i),ag=CMPAG(i),isP=/%/.test(r.n),nf=v=>v==null?'–':isP?(+v).toFixed(1)+'%':Math.abs(v)<1000&&!Number.isInteger(v)?(+v).toFixed(1):Math.round(v).toLocaleString('en-IN');
+    const T=ms.map(m=>val(i,m,'t')),A=ms.map(m=>val(i,m,'a'));
+    if(!cmpEmpty&&T.every(v=>v==null)&&A.every(v=>v==null)){hidden++;return}
+    const cells=ms.map((m,j)=>{const t=T[j],a=A[j];if(a==null&&m===0&&['Churn','Growth','Churn %ge'].includes(r.n))return `<td><small title="Shrawan figure in the file includes the opening base, so it can't be compared">n/a / ${nf(t)}</small></td>`;if(a==null)return t!=null&&t!==0&&d!=='info'?`<td><span class="miss">missing</span><small>/ ${nf(t)}</small></td>`:`<td>${t!=null?`<small>– / ${nf(t)}</small>`:'–'}</td>`;
+      const c=cmpCell(t,a,d);return `<td class="${c.s}"><span class="cv">${nf(a)}${t!=null?`<small>/ ${nf(t)}</small>`:''}</span>${c.p!=null?`<span class="cb"><i style="width:${Math.min(100,c.p*100).toFixed(0)}%"></i></span><b class="pc">${Math.round(c.p*100)}%</b>`:c.s!=='na'?`<b class="pc">${c.s==='ok'?'on target':'off target'}</b>`:''}</td>`}).join('');
+    const aggF=(arr)=>{const v=arr.filter(x=>x!=null);if(!v.length)return null;return ag==='last'?v[v.length-1]:ag==='avg'?v.reduce((x,y)=>x+y,0)/v.length:v.reduce((x,y)=>x+y,0)};
+    const idxA=ms.filter((m,j)=>A[j]!=null),ya=aggF(A),yt=aggF(ag==='sum'?ms.map((m,j)=>A[j]!=null?T[j]:null):T.filter((x,j)=>A[j]!=null)),yc=cmpCell(yt,ya,d);
+    if(yc.s!=='na'&&idxA.length){tot++;if(yc.s==='ok')ok++}
+    rows+=`<tr class="${CMPBOLD.has(r.n)?'main':''}"><td>${esc(r.n)}</td>${cells}<td class="ytd ${yc.s}"><span class="cv">${nf(ya)}${yt!=null?`<small>/ ${nf(yt)}</small>`:''}</span>${yc.p!=null?`<span class="cb"><i style="width:${Math.min(100,yc.p*100).toFixed(0)}%"></i></span><b class="pc">${Math.round(yc.p*100)}%</b>`:''}</td></tr>`});
+  $('#ovCmp').innerHTML=h+rows+'</tbody>';
+  $('#cmpSum').innerHTML=`<span class="gtag ok">${ok} of ${tot} lines on target year to date</span><span class="src">Shrawan to ${MN[TODAY.m]} · bar fills toward the target · green = on target, amber = within 10%, red = off target</span><label class="src cmpe"><input type="checkbox" id="cmpEmpty"${cmpEmpty?' checked':''}> Show empty lines${hidden?` (${hidden} hidden)`:''}</label>`;
 }
+
 /* admin panel */
 let MEM=[];
 async function loadMembers(){if(!sb)return;const r=await sb.from('aop_dashboard_members').select('email,name,role,added_at').order('email');if(r.error){$('#admList').innerHTML=`<p class="empty-s">Couldn't load the list: ${esc(r.error.message)}. Run aop-dashboard-roles.sql in Supabase first.</p>`;return}MEM=r.data||[];renderAdmin()}
@@ -883,6 +924,72 @@ function renderCal(){const a=adOf(TODAY.m,TODAY.d);
     h+=`<td class="${td?'today':''}${ad.getDay()===6?' sat':''}">${d}<small>${ad.getDate()===1?ADM[ad.getMonth()]+' 1':ad.getDate()}</small></td>`}
   h+=`</tr></tbody></table><p class="src" style="margin:6px 0 0">Big number = Nepali date, small = English date. Dates estimated from Shrawan 1 = 17 July 2026.</p>`;
   $('#calPop').innerHTML=h;$('#calPop').style.top=($('#v-overview .hero').offsetHeight+6)+'px'}
+/* goal cards */
+let goalSel=lsGet('r7goal')||null;
+function goalDefs(cm,Y){const G=[],KK=k=>KP.find(x=>x.k===k);
+  G.push({id:'inst',l:'New installations',dk:'inst',m:mm=>({t:mT(AKP('New Addition'),mm),a:mm===cm?dsum('inst',[mm],Y):(mA(AKP('New Addition'),mm)[0]??dsum('inst',[mm]))})});
+  for(const k of ['paid','growth','churn','accr','otr','ent','g6','bizi']){const K=KK(k);if(!K)continue;G.push({id:k,l:K.l.replace(' revenue',''),u:K.u,d:K.d,K,dk:K.sum||null,m:mm=>({t:kT(K,mm),a:kA(K,mm)[0]})})}
+  G.push({id:'tot',l:'Total revenue',u:'npr',m:mm=>({t:mT(AKP('Total Revenue'),mm),a:agg(AKP('Total Revenue'),[mm]).a})});
+  for(const K of KP.filter(K=>K.cust&&(K.c==='sales'||K.c==='revenue')))G.push({id:'c-'+K.k,l:K.l,u:K.u,d:K.d,K,dk:K.sum||null,m:mm=>({t:kT(K,mm),a:kA(K,mm)[0]})});
+  return G}
+function goalInfo(g,cm,Y){const {t,a}=g.m(cm),pace=Y.m===TODAY.m?Y.d/DY[cm]:1,left=Math.max(0,DY[cm]-Y.d),fmt=v=>F(v,g.u);
+  const o={t,a,pace,left,fmt,pct:null,w:0,s:'na',tag:'No data',note:''};
+  if(a==null&&t==null)return o;
+  if(t==null){o.note='No target set';o.w=0;return o}
+  if(a==null){o.tag='Missing';o.note='Not entered yet';return o}
+  if(g.d==='down'){o.s=kstat({d:'down'},a,t*pace);o.w=Math.min(100,t>0?a/t*100:100);o.tag=a>t?'Over limit':o.s==='ok'?'Within limit':'Near limit';
+    o.note=a<=t?`${fmt(t-a)} left before the limit`:`${fmt(a-t)} over the limit`;return o}
+  if(t<=0){o.s=a>=t?'ok':'bad';o.w=a>=t?100:35;o.tag=a>=t?'Beat target':'Behind';o.note=a>=t?`${fmt(a-t)} better than target`:`${fmt(t-a)} short of target`;return o}
+  o.pct=a/t*100;o.w=Math.min(100,o.pct);o.s=a>=t?'ok':kstat({},a,t*pace);
+  o.tag=a>=t?'Target hit':o.s==='ok'?'Ahead':o.s==='warn'?'Close':'Push';
+  o.note=a>=t?`Beat by ${fmt(a-t)}`:`${fmt(t-a)} to go${left?` · ${fmt((t-a)/left)}/day`:''}`;return o}
+function ringSvg(p,s){const r=26,c=2*Math.PI*r,v=p==null?0:Math.max(0,Math.min(100,p));
+  return `<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" style="stroke:var(--soft)" stroke-width="8"/><circle cx="32" cy="32" r="${r}" fill="none" class="${s}" style="stroke:var(--c)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(c*v/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" style="font-size:14px;font-weight:700;fill:var(--ink)">${p==null?'–':Math.round(p)+'%'}</text></svg>`}
+function renderGoals(){const Y=YEST,cm=Y.m,G=goalDefs(cm,Y);let ok=0,wn=0,bd=0;
+  const cards=G.map(g=>{const o=goalInfo(g,cm,Y);if(o.s==='ok')ok++;else if(o.s==='warn')wn++;else if(o.s==='bad')bd++;
+    const big=o.pct!=null?o.pct.toFixed(1).replace(/\.0$/,'')+'%':o.fmt(o.a);
+    return `<button type="button" class="gcard${goalSel===g.id?' on':''}" data-goal="${g.id}" aria-expanded="${goalSel===g.id}"><span class="gtop"><span>${esc(g.l)}${g.d==='down'?' <small>(lower is better)</small>':''}</span><span class="gtag ${o.s}">${o.tag}</span></span>
+      <span class="gnum"><b>${big}</b><small>${o.fmt(o.a)}${o.t!=null?' / '+o.fmt(o.t):''}</small></span>
+      <span class="gbar"><i class="${o.s}" style="width:${o.w.toFixed(1)}%"></i>${o.pct!=null&&o.pace<1?`<em style="left:${(o.pace*100).toFixed(1)}%"></em>`:''}</span><span class="gnote">${esc(o.note)}</span></button>`}).join('');
+  const rings=[['sqi','SQI'],['cei','CEI']].map(([c,n])=>{const x=idx(c,cm),s=ixSt(x.pct),worst=x.rows.map(r=>({r,lost:r.w*(1-(r.s??0))})).sort((p,q)=>q.lost-p.lost)[0];
+    return `<button type="button" class="gcard gring${goalSel===c?' on':''}" data-goal="${c}" aria-expanded="${goalSel===c}">${ringSvg(x.pct,s)}<span><b>${n} ${x.pct==null?'–':x.pct.toFixed(1)+'%'}</b><span class="gnote">${worst&&worst.lost>0?`Biggest lift: ${esc(worst.r.l)}${worst.r.s==null?' (no data)':''}`:'All sub-KPIs on target'}</span></span></button>`}).join('');
+  const days=DY[cm]-Y.d;
+  $('#ovGoals').innerHTML=`<div class="ghead"><div class="gsum"><span class="gtag ok">${ok} on track</span>${wn?`<span class="gtag warn">${wn} close</span>`:''}${bd?`<span class="gtag bad">${bd} need a push</span>`:''}</div><span class="src">${MN[cm]} ${Y.d} · ${days} day${days===1?'':'s'} left · <em class="gpace"></em> where you should be today (${Math.round(Y.d/DY[cm]*100)}%) · Click a card for details</span></div>
+   <div class="ggrid">${cards}</div><div class="ggrid g2">${rings}</div><div id="ovDrill"></div>`;
+  renderDrill(G)}
+function drillIdx(c,cm){const x=idx(c,cm);
+  return `<div class="dhead"><h3>${c.toUpperCase()} breakdown · ${MN[cm]}</h3><button class="btn sm" data-goal="${c}">Close</button></div><p class="src">Score ${x.pct==null?'–':x.pct.toFixed(1)+'%'}. Points lost = weight × (100% − score). Fix the biggest ones first.</p>`+
+   x.rows.map(r=>{const s=r.s==null?null:r.s*100,lost=r.w*(1-(r.s??0)),st=s==null?'na':s>=95?'ok':s>=50?'warn':'bad',tv=r.parts.map(q=>(r.parts.length>1?(q.K.sl||q.K.l)+' ':'')+F(q.a,q.K.u,q.K.dec)+' / '+F(q.t,q.K.u,q.K.dec)).join(' · ');
+    return `<div class="drow"><span><b>${esc(r.l)}</b><small>${esc(tv)}</small></span><span class="gbar"><i class="${st}" style="width:${s??0}%"></i></span><span class="src">${s==null?'no data':s.toFixed(1)+'%'} · weight ${+r.w.toFixed(1)}% · <b style="color:${lost>0?'var(--bad)':'var(--ok)'}">${lost>0?'−'+lost.toFixed(1)+' pts':'full points'}</b></span></div>`}).join('')}
+function renderDrill(G){const el=$('#ovDrill');if(!el)return;const Y=YEST,cm=Y.m;
+  if(!goalSel){el.innerHTML='';el.hidden=true;return}el.hidden=false;
+  if(goalSel==='sqi'||goalSel==='cei'){el.innerHTML=drillIdx(goalSel,cm);return}
+  const g=(G||goalDefs(cm,Y)).find(x=>x.id===goalSel);if(!g){goalSel=null;el.hidden=true;return}
+  const o=goalInfo(g,cm,Y),fmt=o.fmt,dd=Y.d,pv=cm>0?g.m(cm-1):null;
+  const st=[['Average per day',o.a!=null&&dd?fmt(o.a/dd):'–'],
+    [g.d==='down'?'Allowed per day':'Needed per day',o.t==null||o.a==null||!o.left?'–':g.d==='down'?(o.a>=o.t?'0':fmt((o.t-o.a)/o.left)):o.t<=0?'–':o.a>=o.t?'Done':fmt((o.t-o.a)/o.left)],
+    ['Projected month end',o.a!=null&&dd?fmt(o.a/dd*DY[cm]):'–'],
+    [`Last month (${MN[cm-1]||'–'})`,pv&&pv.a!=null?fmt(pv.a)+(pv.t!=null?' / '+fmt(pv.t):''):'–']];
+  let h=`<div class="dhead"><h3>${esc(g.l)} · ${MN[cm]}</h3><button class="btn sm" data-goal="${g.id}">Close</button></div><div class="dstats">${st.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>`;
+  /* running total */
+  let cum=[],run=0,any=false;if(g.dk)for(let d=1;d<=dd;d++){const v=day(cm,d)[g.dk];if(has(v)){run+=+v;any=true}cum.push(run)}
+  if(any){const W=640,H=200,P=60,mx=Math.max(o.t||0,run/dd*DY[cm],run,1)*1.08,mn=Math.min(0,...cum,o.t||0),X=i=>P+i*(W-P-14)/DY[cm],Yv=v=>H-26-(v-mn)/(mx-mn)*(H-46);
+    const path=cum.map((v,i)=>`${i?'L':'M'}${X(i+1).toFixed(1)},${Yv(v).toFixed(1)}`).join(''),proj=run/dd*DY[cm];
+    h+=`<p class="src dcap">Running total by day${o.t!=null?' vs straight line to the target':''}${o.t!=null&&g.d!=='down'&&o.t>0?' · dotted = projection':''}</p><svg class="dsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(g.l)} running total">
+    <line x1="${P}" x2="${W-14}" y1="${Yv(0)}" y2="${Yv(0)}" style="stroke:var(--line)"/>
+    ${o.t!=null?`<line x1="${X(0)}" y1="${Yv(0)}" x2="${X(DY[cm])}" y2="${Yv(o.t)}" style="stroke:var(--na)" stroke-width="2" stroke-dasharray="6 5"/><text x="${W-14}" y="${Yv(o.t)-8}" text-anchor="end" style="font-size:12px;fill:var(--mute)">${g.d==='down'?'Limit':'Target'} ${esc(fmt(o.t))}</text>`:''}
+    <line x1="${X(dd)}" y1="${Yv(run)}" x2="${X(DY[cm])}" y2="${Yv(proj)}" style="stroke:var(--ok)" stroke-width="2" stroke-dasharray="2 5"/>
+    <path d="${path}" fill="none" style="stroke:var(--brand)" stroke-width="2.5"/><circle cx="${X(dd)}" cy="${Yv(run)}" r="4.5" style="fill:var(--brand)"/>
+    <text x="${X(dd)-8}" y="${Yv(run)-10}" text-anchor="end" style="font-size:12px;font-weight:700;fill:var(--ink)">Day ${dd}: ${esc(fmt(run))}</text>
+    <text x="${P}" y="${H-6}" style="font-size:12px;fill:var(--mute)">Day 1</text><text x="${W-14}" y="${H-6}" text-anchor="end" style="font-size:12px;fill:var(--mute)">Day ${DY[cm]}</text>
+    <text x="${P-8}" y="${Yv(0)+4}" text-anchor="end" style="font-size:12px;fill:var(--mute)">0</text></svg>`}
+  else h+=`<p class="src dcap">Day-by-day entries aren't recorded for this KPI, so only month totals are shown.</p>`;
+  /* months */
+  const ms=Array.from({length:cm+1},(_,i)=>({l:MN[i].slice(0,3),...g.m(i)})),vals=ms.flatMap(x=>[x.t,x.a]).filter(v=>v!=null).map(Number),hi=Math.max(1,...vals.map(Math.abs));
+  if(vals.length){const W=640,H=170,bw=Math.min(34,(W-40)/ms.length/2.6),sl=(W-40)/ms.length,b0=H-34,sc=v=>Math.abs(v)/hi*(H-64);
+    h+=`<p class="src dcap">Month by month · light = ${g.d==='down'?'limit':'target'}, solid = achieved, % = achieved ÷ target</p><svg class="dsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(g.l)} month by month">`+ms.map((x,i)=>{const cx=20+sl*i+sl/2,s=x.a==null||x.t==null?'na':g.d==='down'?kstat({d:'down'},x.a,x.t):kstat({},x.a,x.t),p=x.a!=null&&x.t>0&&g.d!=='down'?Math.round(x.a/x.t*100)+'%':'';
+      return `${x.t!=null?`<rect x="${cx-bw-2}" y="${b0-sc(x.t)}" width="${bw}" height="${Math.max(1,sc(x.t))}" rx="3" style="fill:var(--soft)"><title>Target ${esc(fmt(x.t))}</title></rect>`:''}${x.a!=null?`<rect x="${cx+2}" y="${b0-sc(x.a)}" width="${bw}" height="${Math.max(1,sc(x.a))}" rx="3" class="${s}" style="fill:${s==='na'?'var(--brand)':'var(--c)'}"><title>Achieved ${esc(fmt(x.a))}</title></rect><text x="${cx+2+bw/2}" y="${b0-sc(x.a)-6}" text-anchor="middle" style="font-size:11px;fill:var(--ink)">${esc(x.a<0?fmt(x.a):p||fmt(x.a))}</text>`:''}<text x="${cx}" y="${H-12}" text-anchor="middle" style="font-size:12px;fill:var(--mute)">${x.l}</text>`}).join('')+`<line x1="20" x2="${W-20}" y1="${b0}" y2="${b0}" style="stroke:var(--line)"/></svg>`}
+  el.innerHTML=h}
 function kpiRows(rows,cm,ms,Y,D,pace,withY){
   const kv=k=>{const K=KP.find(x=>x.k===k);return{t:kT(K,cm),a:kA(K,cm)[0],K}};
   const dTg=k=>{let a=0,tt=0,n=0;for(let d=1;d<=Y.d;d++){const E=day(cm,d),v=E.t?.[k];if(v!=null&&v!==''){n++;tt+=+v;a+=has(E[k])?+E[k]:0}}return n?{a,t:tt}:null};
@@ -925,7 +1032,7 @@ function renderOverview(){
   const O=[{l:'ART visits',y:'art',dt:1},{l:'CRM entries',y:'crm',dt:1},{l:'Billing numbers',y:'bill',dt:1},{l:'Disables',y:'dis',dt:1},{l:'Drop cable U / S / R',dc:1},...cust('ops')];
   $('#ovTCap').textContent=`Yesterday = ${MN[Y.m]} ${Y.d}. % = achieved ÷ full monthly target. Dot = on pace for day ${Y.d} of ${DY[Y.m]} (${Math.round(pace*100)}% of the month gone).`;
   $('#ovTable').innerHTML=`<div class="krow"><div class="kc2"><h3><span>Sales</span></h3>${kpiRows(S,cm,ms,Y,D,pace,1)}</div><div class="kc2"><h3><span>Revenue (Rs)</span></h3>${kpiRows(Rv,cm,ms,Y,D,pace,0)}</div><div class="kc2"><h3><span>Operational</span></h3>${kpiRows(O,cm,ms,Y,D,pace,1)}</div></div><div class="krow2">${idxCard('sqi','Technical · SQI',cm)}${idxCard('cei','Technical · CEI',cm)}</div>`;
-  renderCharts();
+  renderGoals();renderCharts();
   $('#ovSites').innerHTML=SITES.map(c=>{const S=site(c);return `<div class="srow"><b>${c}</b><div><div class="meter"><i style="width:${+S.pct||0}%"></i></div><span class="src">${esc(S.stage)}${S.name?' · '+esc(S.name):''}</span></div><span style="text-align:right;font-weight:700">${+S.pct||0}%</span></div>`}).join('');
   const L=logsList(),open=L.filter(x=>x.status==='open').length;
   $('#ovOpen').textContent=`${open} open item${open===1?'':'s'} · ${L.length} entries in total`;
@@ -1156,6 +1263,9 @@ $('#calChip').onclick=e=>{e.stopPropagation();$('#ntPop').hidden=true;const p=$(
 $('#calPop').onclick=e=>{e.stopPropagation();const b=e.target.closest('button[data-cal]');if(b){calM=Math.max(0,Math.min(11,calM+ +b.dataset.cal));renderCal()}};
 document.addEventListener('click',()=>{if(!$('#calPop').hidden){$('#calPop').hidden=true;$('#calChip').setAttribute('aria-expanded',false)}if(!$('#ntPop').hidden){$('#ntPop').hidden=true;$('#ntBtn').setAttribute('aria-expanded',false)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#calPop').hidden){$('#calPop').hidden=true;$('#calChip').setAttribute('aria-expanded',false);$('#calChip').focus()}});
+$('#ovCmp').onclick=e=>{const b=e.target.closest('[data-sec]');if(!b)return;const s=b.dataset.sec;cmpShut.has(s)?cmpShut.delete(s):cmpShut.add(s);lsSet('r7cmpshut',[...cmpShut].join('|'));renderAopCmp()};
+$('#cmpSum').onchange=e=>{if(e.target.id!=='cmpEmpty')return;cmpEmpty=e.target.checked;lsSet('r7cmpempty',cmpEmpty?'1':'0');renderAopCmp()};
+$('#ovGoals').onclick=e=>{const b=e.target.closest('[data-goal]');if(!b)return;const id=b.dataset.goal;goalSel=goalSel===id?null:id;lsSet('r7goal',goalSel||'');renderGoals();if(goalSel){const d=$('#ovDrill');if(d&&d.getBoundingClientRect().top>innerHeight-80)d.scrollIntoView({behavior:'smooth',block:'nearest'})}};
 $('#ovCharts').onclick=e=>{const b=e.target.closest('button[data-ch]');if(b)chartAct(b)};
 $('#dMonth').onchange=e=>{tgEdit=null;const m=+e.target.value;sel={m,d:Math.min(sel.d,DY[m])};closeForm();renderDaily()};
 $('#dDay').onchange=e=>{tgEdit=null;sel.d=+e.target.value;closeForm();renderDaily()};
