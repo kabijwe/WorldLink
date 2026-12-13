@@ -196,7 +196,11 @@ table.cal td.sat{color:var(--bad)}table.cal td.today{background:#0b63b6;color:#f
 .pvs .ok{--c:#14804a}.pvs .warn{--c:#b26b00}.pvs .bad{--c:#cc2b2b}.pvs .na{--c:#5b6b80}.pvs .pace{--c:#0b63b6}
 .pvh b{display:block;font-size:20px}.pvh span{color:#5b6b80}.pvb{flex:1;min-height:0;margin-top:2%;overflow:hidden}.pvf{font-size:10px;color:#5b6b80}
 .pvtitle{background:#0b63b6;color:#fff;justify-content:center;border-top:0}.pvtitle b{font-size:30px}.pvtitle span{color:#d6e8fb;font-size:15px}
-.pvch{display:grid;gap:6px;height:100%}.pvch svg{width:100%;height:auto}
+.pvch{position:relative;height:100%}.pvbox{position:absolute;border:1px solid #eef2f7;border-radius:4px;overflow:hidden;background:#fff}.pvbox svg{width:100%;height:100%;display:block}
+.pvlogo{position:absolute;max-height:9%;max-width:18%;object-fit:contain}.pvlogo.tr{right:3%;top:4%}.pvlogo.tl{left:4%;top:4%}.pvlogo.br{right:3%;bottom:6%}.pvlogo.tt{left:5%;top:8%;max-height:16%;max-width:26%;background:#fff;padding:1.2% 1.6%;border-radius:8px}
+.pptbrand{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin-bottom:14px}@media(max-width:900px){.pptbrand{grid-template-columns:minmax(0,1fr)}}.pbx{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
+.pbrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.plogo{width:110px;height:46px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}.plogo img{max-width:100%;max-height:100%}
+.psw{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)}.psw input{width:34px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
 .pvr{display:grid;grid-template-columns:28% 1fr 22% 9%;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid #eef2f7}.pvr .gbar{margin:0;background:#e7f1fc}.pvr b{text-align:right}.pvr span:nth-child(3){text-align:right}
 .pvt{width:100%;border-collapse:collapse;font-size:11px}.pvt th{background:#0b63b6;color:#fff;text-align:left;padding:3px 5px}.pvt td{padding:3px 5px;border-bottom:1px solid #e1e8f1}.pvt.sm{font-size:9px;table-layout:fixed}.pvt.sm td,.pvt.sm th{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pvc{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.pvc div{background:#f6f9fd;border:1px solid #e1e8f1;border-left:4px solid var(--c);border-radius:6px;padding:5px 7px}.pvc small{display:block;color:#5b6b80}.pvc b{display:block;font-size:16px}.pvc span{color:var(--c);font-size:10.5px}
@@ -492,6 +496,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
     <label class="src">Month <select class="ctl" id="pptM"></select></label>
     <button class="btn sm ed-only" id="pptSave">Save template</button><button class="btn sm ed-only" id="pptSaveAs">Save as new</button><button class="btn sm ed-only" id="pptDel">Delete template</button>
     <span class="src" id="pptMsg" role="status"></span></div>
+    <div class="pptbrand" id="pptBrand"></div>
     <div class="pptgrid"><div><p class="src" style="margin:0 0 6px">Slides · drag or use the arrows to reorder</p><ol class="pptlist" id="pptList"></ol>
       <div class="tools"><button class="btn sm" id="pptAdd">+ Add slide</button><button class="btn sm" id="pptDup">Duplicate</button></div></div>
       <div><div class="form pptform" id="pptForm"></div><div class="pptpv" id="pptPv" aria-label="Slide preview"></div></div></div>
@@ -1173,7 +1178,7 @@ function neededText(){const G=dataGaps().filter(g=>dnF==='all'||g.grp===dnF),by=
   return `Data needed for REGION7-NBU6 dashboard (${MN[YEST.m]} ${YEST.d})\n`+Object.entries(by).map(([l,x])=>`- ${l}: ${x.miss.length?'figures for '+x.miss.join(', '):''}${x.miss.length&&x.tg.length?'; ':''}${x.tg.length?'targets for '+x.tg.join(', '):''}`).join('\n')}
 /* PPT builder */
 const PSEC={title:'Title',score:'Scorecard',sales:'Sales',revenue:'Revenue',ops:'Operational',sqi:'Technical · SQI',cei:'Technical · CEI',aop:'AOP table',actions:'What to do next',company:'Company vs branch',expansion:'Expansion sites',text:'Your own text'};
-const PAS={bar:'Bar chart',rows:'Progress rows',table:'Table',cards:'Number cards'};
+const PAS={bar:'Chart',rows:'Progress rows',table:'Table',cards:'Number cards'};
 const PPER={month:'This month',months:'Months till date',quarters:'Quarters',year:'Year to date'};
 const PSEC_AS={sales:['bar','rows','table','cards'],revenue:['bar','rows','table','cards'],ops:['bar','rows','table','cards'],sqi:['rows','table','bar','cards'],cei:['rows','table','bar','cards']};
 const PSEC_PER={sales:1,revenue:1,ops:1};
@@ -1221,17 +1226,17 @@ function pModel(s,m){const title=s.title||pAutoTitle(s,m),Y=m===YEST.m?YEST:{m,d
   if(s.sec==='expansion')return{...M,kind:'rows',items:SITES.map(c=>{const S=site(c);return{l:c+(S.name?' · '+S.name:''),val:S.stage||'',pct:(+S.pct||0)+'%',w:(+S.pct||0)/100,s:'na'}})};
   return{...M,kind:'text',body:''}}
 const PCOL={ok:'14804A',warn:'B26B00',bad:'CC2B2B',na:'5B6B80'};
-function pPreview(md){let b='';
-  if(md.kind==='title')return `<div class="pvs pvtitle"><b>${esc(md.title)}</b><span>${esc(md.sub)}</span></div>`;
-  if(md.kind==='charts'){const n=md.charts.length,cols=n<=1?1:n<=4?2:3;b=`<div class="pvch" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${md.charts.map(c=>chartSvg(c.name,'',c.cats.map((l,i)=>({l,t:c.t[i],a:c.a[i]})),c.u)).join('')}</div>`}
-  else if(md.kind==='rows')b=md.items.map(r=>`<div class="pvr"><span>${esc(r.l)}</span><span class="gbar"><i class="${r.s}" style="width:${(r.w*100).toFixed(1)}%"></i></span><span>${esc(r.val)}</span><b class="${r.s}" style="color:var(--c)">${esc(r.pct)}</b></div>`).join('');
-  else if(md.kind==='table')b=`<table class="pvt${md.small?' sm':''}"><thead><tr>${md.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${md.rows.map((r,i)=>`<tr>${r.map((c,j)=>{const s=md.st&&md.st[i]&&md.st[i][j];return `<td${s?` class="${s}" style="color:var(--c);font-weight:700"`:''}>${esc(c)}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+function pPreview(md,s){let b='';const th=pTheme(),B=brand(),sty=(s&&s.style)||PT.style||'col',o=PT.opts||{labels:1,legend:1,grid:0},lg=B.logo&&((B.on||'all')==='all'||md.kind==='title')?B.logo:null;
+  if(md.kind==='title')return `<div class="pvs pvtitle" style="background:#${th.c1};color:#${th.on}">${lg?`<img class="pvlogo tt" src="${esc(lg)}" alt="">`:''}<b>${esc(md.title)}</b><span style="color:#${th.onSub}">${esc(md.sub)}</span></div>`;
+  if(md.kind==='charts'){const bx=pBoxes(md.charts.length,0,0,100,100,2.5);b=`<div class="pvch">${md.charts.map((c,i)=>`<div class="pvbox" style="left:${bx[i][0]}%;top:${bx[i][1]}%;width:${bx[i][2]}%;height:${bx[i][3]}%">${pvChart(c,sty,th,o,bx[i][2]*2.4/bx[i][3])}</div>`).join('')}</div>`}
+  else if(md.kind==='rows')b=md.items.map(r=>`<div class="pvr"><span>${esc(r.l)}</span><span class="gbar"><i class="${r.s}" style="width:${(r.w*100).toFixed(1)}%;${r.s==='na'?'background:#'+th.c1:''}"></i></span><span>${esc(r.val)}</span><b class="${r.s}" style="color:var(--c)">${esc(r.pct)}</b></div>`).join('');
+  else if(md.kind==='table')b=`<table class="pvt${md.small?' sm':''}"><thead><tr>${md.head.map(h=>`<th style="background:#${th.c1};color:#${th.on}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${md.rows.map((r,i)=>`<tr>${r.map((c,j)=>{const s=md.st&&md.st[i]&&md.st[i][j];return `<td${s?` class="${s}" style="color:var(--c);font-weight:700"`:''}>${esc(c)}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
   else if(md.kind==='cards')b=`<div class="pvc">${md.items.map(c=>`<div class="${c.s}"><small>${esc(c.l)}</small><b>${esc(c.v)}</b><span>${esc(c.sub)}</span></div>`).join('')}</div>`;
   else if(md.kind==='list')b=`<ol class="pvl">${md.items.map(a=>`<li><b>${esc(a.t)}</b> <span>${esc(a.txt||'')}</span></li>`).join('')}</ol>`;
   else b=`<p class="pvtext">${esc(md.body||'Type your text in the slide settings.')}</p>`;
-  return `<div class="pvs"><div class="pvh"><b>${esc(md.title)}</b><span>${esc(md.sub)}</span></div><div class="pvb">${b}</div><div class="pvf">WorldLink · REGION7-NBU6</div></div>`}
+  const lp=B.pos||'tr';return `<div class="pvs" style="border-top-color:#${th.c1}">${lg?`<img class="pvlogo ${lp}" src="${esc(lg)}" alt="">`:''}<div class="pvh" style="${lg&&lp==='tl'?'padding-left:17%':''}"><b style="color:#${th.title}">${esc(md.title)}</b><span>${esc(md.sub)}</span></div><div class="pvb">${b}</div><div class="pvf">WorldLink · REGION7-NBU6</div></div>`}
 function renderPpt(){if(!PT){const L=pTpls();PT=L.length?clone(L[0]):pptDefault();pTplName=L.length?L[0].name:null}
-  if(pM==null)pM=YEST.m;pSel=Math.min(pSel,PT.slides.length-1);
+  if(pM==null)pM=YEST.m;pSel=Math.min(pSel,PT.slides.length-1);PT.style=PT.style||'col';PT.opts=PT.opts||{labels:1,legend:1,grid:0};renderBrand();
   const L=pTpls();$('#pptTpl').innerHTML=(L.length?'':`<option>${esc(PT.name)} (not saved)</option>`)+L.map(x=>`<option${x.name===pTplName?' selected':''}>${esc(x.name)}</option>`).join('')+'<option value="__new">+ New from default</option>';
   $('#pptM').innerHTML=MN.slice(0,TODAY.m+1).map((n,i)=>`<option value="${i}"${i===pM?' selected':''}>${n} ${bsYear(i)}</option>`).join('');
   $('#pptList').innerHTML=PT.slides.map((s,i)=>`<li draggable="true" data-i="${i}" class="${i===pSel?'on':''}"><button type="button" class="pli" data-ps="${i}"><span class="an">${i+1}</span><span>${esc(s.title||pAutoTitle(s,pM))}<small>${esc(PSEC[s.sec])}${s.as&&PSEC_AS[s.sec]?' · '+PAS[s.as]:''}</small></span></button><span class="plb"><button type="button" class="btn sm" data-pu="${i}" aria-label="Move up">↑</button><button type="button" class="btn sm" data-pdn="${i}" aria-label="Move down">↓</button><button type="button" class="btn sm" data-px="${i}" aria-label="Remove slide">✕</button></span></li>`).join('');
@@ -1241,32 +1246,32 @@ function renderPpt(){if(!PT){const L=pTpls();PT=L.length?clone(L[0]):pptDefault(
     <label>Slide title<input id="pfTitle" value="${esc(s.title)}" placeholder="${esc(pAutoTitle(s,pM))}" maxlength="90"></label>`;
   if(kd.length)f+=`<div class="full"><span class="flab">KPIs</span><div class="chips" data-pf="kpis">${kd.map(d=>`<button type="button" data-v="${esc(d.l)}" aria-pressed="${!s.kpis||!s.kpis.length||s.kpis.includes(d.l)}">${esc(d.l)}</button>`).join('')}</div></div>`;
   if(PSEC_AS[s.sec])f+=`<div class="full"><span class="flab">Show as</span>${seg('as',Object.fromEntries(PSEC_AS[s.sec].map(k=>[k,PAS[k]])),s.as||PSEC_AS[s.sec][0])}</div>`;
+  if(PSEC_AS[s.sec]&&(s.as||PSEC_AS[s.sec][0])==='bar')f+=`<div class="full"><span class="flab">Chart style</span>${seg('style',{'':'Deck default',...PSTY},s.style||'')}</div>`;
   if(PSEC_PER[s.sec])f+=`<div class="full"><span class="flab">Period</span>${seg('per',PPER,s.per||'month')}</div>`;
   if(s.sec==='text'||s.sec==='title')f+=`<label class="full">${s.sec==='title'?'Subtitle':'Text on the slide'}<textarea id="pfText" rows="${s.sec==='title'?2:5}" maxlength="1500">${esc(s.text||'')}</textarea></label>`;
   f+=`<label class="full">Speaker notes<input id="pfNotes" value="${esc(s.notes)}" maxlength="600" placeholder="Shown in PowerPoint's notes, not on the slide"></label>`;
   if(!$('#pptForm').contains(document.activeElement)||document.activeElement.tagName==='SELECT'||document.activeElement.tagName==='BUTTON')$('#pptForm').innerHTML=f;
-  $('#pptPv').innerHTML=pPreview(pModel(s,pM))}
-function pRefresh(){const keep=document.activeElement&&$('#pptForm').contains(document.activeElement)&&document.activeElement.tagName!=='SELECT'&&document.activeElement.tagName!=='BUTTON';if(keep){$('#pptPv').innerHTML=pPreview(pModel(PT.slides[pSel],pM));const li=$(`#pptList li[data-i="${pSel}"] .pli span:last-child`);if(li)li.firstChild.textContent=PT.slides[pSel].title||pAutoTitle(PT.slides[pSel],pM)}else renderPpt()}
+  $('#pptPv').innerHTML=pPreview(pModel(s,pM),s)}
+function pRefresh(){const keep=document.activeElement&&$('#pptForm').contains(document.activeElement)&&document.activeElement.tagName!=='SELECT'&&document.activeElement.tagName!=='BUTTON';if(keep){$('#pptPv').innerHTML=pPreview(pModel(PT.slides[pSel],pM),PT.slides[pSel]);const li=$(`#pptList li[data-i="${pSel}"] .pli span:last-child`);if(li)li.firstChild.textContent=PT.slides[pSel].title||pAutoTitle(PT.slides[pSel],pM)}else renderPpt()}
 async function pptBuild(){const btn=$('#pptDl');btn.disabled=true;const old=btn.textContent;btn.textContent='Building…';
   try{if(!window.PptxGenJS)await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
-    const px=new PptxGenJS();px.layout='LAYOUT_WIDE';px.title=`NBU-6 ${MN[pM]} review`;const FT='Arial',BL='0B63B6',INK='0D1B2E',MU='5B6B80';
+    const px=new PptxGenJS();px.layout='LAYOUT_WIDE';px.title=`NBU-6 ${MN[pM]} review`;const th=pTheme(),B=brand(),o=PT.opts||{labels:1,legend:1,grid:0},FT='Arial',BL=th.c1,INK='0D1B2E',MU='5B6B80';
     PT.slides.forEach((s,si)=>{const md=pModel(s,pM),sl=px.addSlide();
-      if(md.kind==='title'){sl.background={color:BL};sl.addText(md.title,{x:.7,y:2.4,w:11.9,h:1.2,fontFace:FT,fontSize:40,bold:true,color:'FFFFFF'});sl.addText(md.sub,{x:.7,y:3.7,w:11.9,h:.6,fontFace:FT,fontSize:18,color:'D6E8FB'});sl.addText('WorldLink Communications · REGION7-NBU6',{x:.7,y:6.6,w:11.9,h:.4,fontFace:FT,fontSize:12,color:'D6E8FB'});if(md.notes)sl.addNotes(md.notes);return}
+      if(md.kind==='title'){sl.background={color:BL};if(B.logo){const lb=pLogoBox(B,true);sl.addShape(px.ShapeType.roundRect,{x:lb.x-.18,y:lb.y-.14,w:lb.w+.36,h:lb.h+.28,rectRadius:.12,fill:{color:'FFFFFF'},line:{color:'FFFFFF'}});sl.addImage({data:B.logo,...lb})}sl.addText(md.title,{x:.7,y:2.6,w:11.9,h:1.2,fontFace:FT,fontSize:40,bold:true,color:th.on});sl.addText(md.sub,{x:.7,y:3.85,w:11.9,h:.6,fontFace:FT,fontSize:18,color:th.onSub});sl.addText('WorldLink Communications · REGION7-NBU6',{x:.7,y:6.6,w:11.9,h:.4,fontFace:FT,fontSize:12,color:th.onSub});if(md.notes)sl.addNotes(md.notes);return}
       sl.background={color:'FFFFFF'};sl.addShape(px.ShapeType.rect,{x:0,y:0,w:13.33,h:.12,fill:{color:BL},line:{color:BL}});
-      sl.addText(md.title,{x:.5,y:.3,w:12.3,h:.6,fontFace:FT,fontSize:26,bold:true,color:INK});sl.addText(md.sub,{x:.5,y:.85,w:12.3,h:.35,fontFace:FT,fontSize:13,color:MU});
+      const lgOn=B.logo&&(B.on||'all')==='all',lb=lgOn?pLogoBox(B,false):null,tx=lb&&(B.pos||'tr')==='tl'?lb.x+lb.w+.25:.5,tw=(lb&&(B.pos||'tr')==='tr'?lb.x-.2:12.83)-tx;if(lgOn)sl.addImage({data:B.logo,...lb});
+      sl.addText(md.title,{x:tx,y:.3,w:tw,h:.6,fontFace:FT,fontSize:26,bold:true,color:th.title});sl.addText(md.sub,{x:tx,y:.85,w:tw,h:.35,fontFace:FT,fontSize:13,color:MU});
       sl.addText(`WorldLink · REGION7-NBU6 · ${MN[pM]} ${bsYear(pM)}`,{x:.5,y:7.05,w:9,h:.3,fontFace:FT,fontSize:10,color:MU});sl.addText(String(si+1),{x:12.3,y:7.05,w:.6,h:.3,fontFace:FT,fontSize:10,color:MU,align:'right'});
       const X=.5,Y0=1.4,W=12.33,H=5.5;
-      if(md.kind==='charts'){const n=md.charts.length||1,cols=n<=1?1:n<=4?2:3,rows=Math.ceil(n/cols),cw=W/cols,chh=H/rows;
-        md.charts.forEach((c,i)=>{const hasT=c.t.some(v=>v!=null),data=[];if(hasT)data.push({name:'Target',labels:c.cats,values:c.t.map(v=>v==null?0:+(+v).toFixed(2))});data.push({name:'Achieved',labels:c.cats,values:c.a.map(v=>v==null?0:+(+v).toFixed(2))});
-          const allv=[...c.t,...c.a].filter(v=>v!=null),mn0=allv.length&&Math.min(...allv)>=0;sl.addChart(px.ChartType.bar,data,{...(mn0?{valAxisMinVal:0}:{}),x:X+(i%cols)*cw,y:Y0+Math.floor(i/cols)*chh,w:cw-.15,h:chh-.1,barDir:'col',barGapWidthPct:60,chartColors:hasT?['B9D6F2',BL]:[BL],showValue:true,dataLabelFontSize:9,dataLabelColor:INK,dataLabelPosition:'outEnd',dataLabelFormatCode:c.u==='%'?'0.0':c.u==='h'?'0.0':'#,##0',showLegend:hasT,legendPos:'b',legendFontSize:10,showTitle:true,title:c.name+(c.dir==='down'?' (lower is better)':''),titleFontSize:13,titleColor:INK,catAxisLabelFontSize:10,valAxisLabelFontSize:9,valGridLine:{color:'E3EAF3',size:.5},catAxisLabelColor:MU,valAxisLabelColor:MU})})}
+      if(md.kind==='charts'){const bx=pBoxes(md.charts.length,X,Y0,W,H,.3),sty=s.style||PT.style||'col';md.charts.forEach((c,i)=>pAddChart(px,sl,c,bx[i],sty,th,o,FT))}
       else if(md.kind==='rows'){const n=md.items.length,rh=Math.min(.6,H/Math.max(1,n));md.items.forEach((r,i)=>{const y=Y0+i*rh;
-          sl.addText(r.l,{x:X,y,w:3.4,h:rh,fontFace:FT,fontSize:13,color:INK,valign:'middle'});sl.addShape(px.ShapeType.roundRect,{x:3.95,y:y+rh/2-.1,w:5.6,h:.2,rectRadius:.05,fill:{color:'E7F1FC'},line:{color:'E7F1FC'}});
-          if(r.w>0)sl.addShape(px.ShapeType.roundRect,{x:3.95,y:y+rh/2-.1,w:Math.max(.05,5.6*r.w),h:.2,rectRadius:.05,fill:{color:PCOL[r.s]||BL},line:{color:PCOL[r.s]||BL}});
+          sl.addText(r.l,{x:X,y,w:3.4,h:rh,fontFace:FT,fontSize:13,color:INK,valign:'middle'});sl.addShape(px.ShapeType.roundRect,{x:3.95,y:y+rh/2-.1,w:5.6,h:.2,rectRadius:.05,fill:{color:th.light},line:{color:th.light}});
+          const rc=r.s==='na'?BL:PCOL[r.s]||BL;if(r.w>0)sl.addShape(px.ShapeType.roundRect,{x:3.95,y:y+rh/2-.1,w:Math.max(.05,5.6*r.w),h:.2,rectRadius:.05,fill:{color:rc},line:{color:rc}});
           sl.addText(r.val,{x:9.65,y,w:2.25,h:rh,fontFace:FT,fontSize:12,color:INK,align:'right',valign:'middle'});sl.addText(r.pct,{x:11.9,y,w:.95,h:rh,fontFace:FT,fontSize:12,bold:true,color:PCOL[r.s]||INK,align:'right',valign:'middle'})})}
-      else if(md.kind==='table'){const fs=md.small||md.head.length>6?9:12,rows=[md.head.map(h=>({text:h,options:{bold:true,color:'FFFFFF',fill:{color:BL}}})),...md.rows.map((r,i)=>r.map((c,j)=>{const s=md.st&&md.st[i]&&md.st[i][j];return{text:String(c),options:{color:s?PCOL[s]:INK,bold:!!s||j===0,fill:{color:i%2?'F6F9FD':'FFFFFF'}}}}))];
+      else if(md.kind==='table'){const fs=md.small||md.head.length>6?9:12,rows=[md.head.map(h=>({text:h,options:{bold:true,color:th.on,fill:{color:BL}}})),...md.rows.map((r,i)=>r.map((c,j)=>{const s=md.st&&md.st[i]&&md.st[i][j];return{text:String(c),options:{color:s?PCOL[s]:INK,bold:!!s||j===0,fill:{color:i%2?th.light:'FFFFFF'}}}}))];
         sl.addTable(rows,{x:X,y:Y0,w:W,fontFace:FT,fontSize:fs,border:{type:'solid',pt:.5,color:'E1E8F1'},valign:'middle',autoPage:true,autoPageRepeatHeader:true,rowH:fs<10?.28:.38,colW:[md.small?2.6:3.4,...md.head.slice(1).map(()=>(W-(md.small?2.6:3.4))/(md.head.length-1))]})}
-      else if(md.kind==='cards'){const n=md.items.length,cols=n<=4?n:n<=8?4:5,rows=Math.ceil(n/cols),cw=W/cols,ch=Math.min(1.7,H/rows);md.items.forEach((c,i)=>{const x=X+(i%cols)*cw,y=Y0+Math.floor(i/cols)*ch,col=PCOL[c.s]||BL;
-          sl.addShape(px.ShapeType.roundRect,{x,y,w:cw-.15,h:ch-.15,rectRadius:.08,fill:{color:'F6F9FD'},line:{color:'E1E8F1'}});sl.addShape(px.ShapeType.rect,{x,y:y+.15,w:.07,h:ch-.45,fill:{color:col},line:{color:col}});
+      else if(md.kind==='cards'){const n=md.items.length,cols=n<=4?n:n<=8?4:5,rows=Math.ceil(n/cols),cw=W/cols,ch=Math.min(1.7,H/rows);md.items.forEach((c,i)=>{const x=X+(i%cols)*cw,y=Y0+Math.floor(i/cols)*ch,col=c.s==='na'?BL:PCOL[c.s]||BL;
+          sl.addShape(px.ShapeType.roundRect,{x,y,w:cw-.15,h:ch-.15,rectRadius:.08,fill:{color:th.light},line:{color:'E1E8F1'}});sl.addShape(px.ShapeType.rect,{x,y:y+.15,w:.07,h:ch-.45,fill:{color:col},line:{color:col}});
           sl.addText(c.l,{x:x+.2,y:y+.08,w:cw-.5,h:.35,fontFace:FT,fontSize:11,color:MU});sl.addText(c.v,{x:x+.2,y:y+.4,w:cw-.5,h:.55,fontFace:FT,fontSize:22,bold:true,color:INK});sl.addText(c.sub,{x:x+.2,y:y+.95,w:cw-.5,h:Math.max(.3,ch-1.15),fontFace:FT,fontSize:10,color:col,valign:'top'})})}
       else if(md.kind==='list'){sl.addText(md.items.map((a,i)=>[{text:`${i+1}. ${a.t}`,options:{bold:true,fontSize:15,color:INK,breakLine:true}},{text:(a.txt||' ')+'',options:{fontSize:12,color:MU,breakLine:true,paraSpaceAfter:8}}]).flat(),{x:X,y:Y0,w:W,h:H,fontFace:FT,valign:'top'})}
       else sl.addText(md.body||'',{x:X,y:Y0,w:W,h:H,fontFace:FT,fontSize:16,color:INK,valign:'top'});
@@ -1276,6 +1281,82 @@ async function pptBuild(){const btn=$('#pptDl');btn.disabled=true;const old=btn.
     else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
     sync('PowerPoint saved as '+name)}catch(e){if(!(e&&e.code==='declined'))sync('Could not build the PowerPoint: '+(e&&e.message||'error'),'err')}
   finally{btn.disabled=false;btn.textContent=old}}
+/* PPT brand, styles, layout */
+const PSTY={col:'Columns',bar:'Bars',line:'Line',combo:'Columns + target line',ring:'Progress ring'};
+const POPT={labels:'Value labels',legend:'Legend',grid:'Gridlines'};
+const brand=()=>ST.sites['ppt-brand']||{};
+const hex2rgb=h=>{h=String(h).replace('#','');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||0)};
+const rgb2hex=r=>r.map(x=>Math.round(Math.max(0,Math.min(255,x))).toString(16).padStart(2,'0')).join('').toUpperCase();
+const mixW=(h,f)=>rgb2hex(hex2rgb(h).map(x=>x+(255-x)*f));
+const lumH=h=>{const[r,g,b]=hex2rgb(h).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+function pTheme(){const B=brand(),c1=String(B.c1||'0B63B6').replace('#','').toUpperCase(),c2=String(B.c2||'F3A712').replace('#','').toUpperCase(),L=lumH(c1);
+  return{c1,c2,tint:mixW(c1,.66),light:mixW(c1,.93),on:L>.45?'0D1B2E':'FFFFFF',onSub:L>.45?'33475E':'E8F0FA',title:L>.5?'0D1B2E':c1}}
+function hueOf([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!d)return 0;let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return(h*60+360)%360}
+function logoColors(img){const c=document.createElement('canvas'),s=Math.min(1,140/Math.max(img.width,img.height));c.width=Math.max(1,img.width*s|0);c.height=Math.max(1,img.height*s|0);
+  const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data,bk={};
+  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],a=d[i+3];if(a<128)continue;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mn>225||mx-mn<24)continue;const k=(r>>5)+','+(g>>5)+','+(b>>5),o=bk[k]||(bk[k]={n:0,r:0,g:0,b:0});o.n++;o.r+=r;o.g+=g;o.b+=b}
+  const L=Object.values(bk).sort((a,b)=>b.n-a.n).map(o=>[o.r/o.n,o.g/o.n,o.b/o.n]);if(!L.length)return{};
+  const h1=hueOf(L[0]),c2=L.slice(1).find(c=>{const dh=Math.abs(hueOf(c)-h1);return Math.min(dh,360-dh)>35});return{c1:rgb2hex(L[0]),c2:c2?rgb2hex(c2):null}}
+function pBoxes(n,X,Y,W,H,g){if(n<=1)return[[X,Y,W,H]];if(n===2){const w=(W-g)/2;return[[X,Y,w,H],[X+w+g,Y,w,H]]}
+  if(n===3){const w=(W-g)/2,h=(H-g)/2;return[[X,Y,w,h],[X+w+g,Y,w,h],[X,Y+h+g,W,h]]}
+  if(n===4){const w=(W-g)/2,h=(H-g)/2;return[0,1,2,3].map(i=>[X+(i%2)*(w+g),Y+(i>>1)*(h+g),w,h])}
+  const rows=[];for(let i=0;i<n;i+=3)rows.push(Math.min(3,n-i));const h=(H-g*(rows.length-1))/rows.length,out=[];
+  rows.forEach((k,ri)=>{const w=(W-g*(k-1))/k;for(let j=0;j<k;j++)out.push([X+j*(w+g),Y+ri*(h+g),w,h])});return out}
+function pvChart(c,sty,th,o,asp){const W=400,H=Math.max(120,Math.min(330,Math.round(W/(asp||1.75)))),pl=42,pr=10,pt=34,pb=30,col=x=>'#'+x,cats=c.cats,n=cats.length;
+  const vals=[...c.t,...c.a].filter(v=>v!=null).map(Number),hi=Math.max(1e-9,...vals,0),lo=Math.min(0,...vals),fmt=v=>v==null?'':c.u==='npr'?Math.round(v).toLocaleString('en-IN'):c.u==='%'||c.u==='h'?(+v).toFixed(1):Number.isInteger(+v)?N(v):(+v).toFixed(1);
+  let g=`<text x="8" y="18" font-size="14" font-weight="700" fill="#0d1b2e">${esc(c.name)}</text>`;
+  if(sty==='ring'){const i=n-1,a=c.a[i],t=c.t[i],p=a!=null&&t>0?Math.max(0,Math.min(1,a/t)):0,r=62,C=2*Math.PI*r,cx=W/2,cy=H/2+12;
+    return `<svg viewBox="0 0 ${W} ${H}">${g}<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col(th.light)}" stroke-width="22"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col(th.c1)}" stroke-width="22" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/><text x="${cx}" y="${cy+2}" text-anchor="middle" font-size="24" font-weight="700" fill="#0d1b2e">${a!=null&&t>0?Math.round(a/t*100)+'%':'–'}</text><text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="11" fill="#5b6b80">${esc(fmt(a))}${t!=null?' / '+esc(fmt(t)):''}</text></svg>`}
+  const hasT=c.t.some(v=>v!=null);
+  if(sty==='bar'){const bh=(H-pt-pb)/n,x=v=>pl+60+(W-pl-60-pr)*(v-lo)/(hi-lo||1),x0=x(0);cats.forEach((l,i)=>{const y=pt+i*bh,h=Math.max(3,bh*(hasT?.32:.6));g+=`<text x="${pl+54}" y="${y+bh/2+4}" text-anchor="end" font-size="11" fill="#5b6b80">${esc(l)}</text>`;
+      if(hasT&&c.t[i]!=null)g+=`<rect x="${Math.min(x0,x(c.t[i]))}" y="${y+bh/2-h-1}" width="${Math.abs(x(c.t[i])-x0)}" height="${h}" fill="${col(th.tint)}"/>`;
+      if(c.a[i]!=null){g+=`<rect x="${Math.min(x0,x(c.a[i]))}" y="${hasT?y+bh/2+1:y+bh/2-h/2}" width="${Math.abs(x(c.a[i])-x0)}" height="${h}" fill="${col(th.c1)}"/>`;if(o.labels)g+=`<text x="${x(c.a[i])+4}" y="${(hasT?y+bh/2+1:y+bh/2-h/2)+h-2}" font-size="10" fill="#0d1b2e">${esc(fmt(c.a[i]))}</text>`}});
+    return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`}
+  const y=v=>pt+(H-pt-pb)*(hi-v)/(hi-lo||1),y0=y(0),sl=(W-pl-pr)/n,cx=i=>pl+sl*i+sl/2;
+  if(o.grid)for(let k=0;k<=4;k++){const yy=pt+(H-pt-pb)*k/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#e3eaf3"/>`}
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y0}" y2="${y0}" stroke="#9aa9ba"/>`;
+  const pts=arr=>arr.map((v,i)=>v==null?null:`${cx(i)},${y(v)}`).filter(Boolean).join(' ');
+  if(sty==='line'){if(hasT)g+=`<polyline points="${pts(c.t)}" fill="none" stroke="${col(th.tint)}" stroke-width="2.5" stroke-dasharray="6 4"/>`;g+=`<polyline points="${pts(c.a)}" fill="none" stroke="${col(th.c1)}" stroke-width="3"/>`;
+    c.a.forEach((v,i)=>{if(v==null)return;g+=`<circle cx="${cx(i)}" cy="${y(v)}" r="4" fill="${col(th.c1)}"/>`;if(o.labels)g+=`<text x="${cx(i)}" y="${y(v)-8}" text-anchor="middle" font-size="10" fill="#0d1b2e">${esc(fmt(v))}</text>`})}
+  else{const two=sty==='col'&&hasT,bw=Math.min(36,sl*(two?.32:.55));
+    c.a.forEach((v,i)=>{if(two&&c.t[i]!=null)g+=`<rect x="${cx(i)-bw-1}" y="${Math.min(y(c.t[i]),y0)}" width="${bw}" height="${Math.abs(y0-y(c.t[i]))}" fill="${col(th.tint)}"/>`;
+      if(v!=null){const bx=two?cx(i)+1:cx(i)-bw/2;g+=`<rect x="${bx}" y="${Math.min(y(v),y0)}" width="${bw}" height="${Math.abs(y0-y(v))}" fill="${col(th.c1)}"/>`;if(o.labels)g+=`<text x="${bx+bw/2}" y="${v<0?y(v)+12:y(v)-4}" text-anchor="middle" font-size="10" fill="#0d1b2e">${esc(fmt(v))}</text>`}});
+    if(sty==='combo'&&hasT){g+=`<polyline points="${pts(c.t)}" fill="none" stroke="${col(th.c2)}" stroke-width="2.5"/>`;c.t.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${cx(i)}" cy="${y(v)}" r="3.5" fill="${col(th.c2)}"/>`})}}
+  cats.forEach((l,i)=>{if(n<=12||i%2===0)g+=`<text x="${cx(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#5b6b80">${esc(l)}</text>`});
+  if(o.legend&&hasT)g+=`<rect x="${W-170}" y="8" width="10" height="10" fill="${col(th.c1)}"/><text x="${W-156}" y="17" font-size="11" fill="#0d1b2e">Achieved</text><rect x="${W-90}" y="8" width="10" height="10" fill="${col(sty==='combo'?th.c2:th.tint)}"/><text x="${W-76}" y="17" font-size="11" fill="#0d1b2e">Target</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`}
+function pAddChart(px,sl,c,[x,y,w,h],sty,th,o,FT){const INK='0D1B2E',MU='5B6B80',hasT=c.t.some(v=>v!=null),nz=a=>a.map(v=>v==null?0:+(+v).toFixed(2)),title=c.name+(c.dir==='down'?' (lower is better)':'');
+  const fc=c.u==='%'||c.u==='h'?'0.0':'#,##0',allv=[...c.t,...c.a].filter(v=>v!=null),mn0=allv.length&&Math.min(...allv)>=0;
+  const base={x,y,w,h,showTitle:true,title,titleFontSize:13,titleColor:INK,titleFontFace:FT,showValue:!!o.labels,dataLabelFontSize:9,dataLabelColor:INK,dataLabelFormatCode:fc,showLegend:!!o.legend&&hasT,legendPos:'b',legendFontSize:10,legendFontFace:FT,
+    catAxisLabelFontSize:10,valAxisLabelFontSize:9,catAxisLabelColor:MU,valAxisLabelColor:MU,catAxisLabelFontFace:FT,valAxisLabelFontFace:FT,valGridLine:o.grid?{color:'E3EAF3',size:.5}:{style:'none'},...(mn0?{valAxisMinVal:0}:{})};
+  if(sty==='ring'){const i=c.cats.length-1,a=c.a[i],t=c.t[i],p=a!=null&&t>0?Math.max(0,Math.min(1,a/t)):0;
+    sl.addChart(px.ChartType.doughnut,[{name:c.name,labels:['Achieved','To go'],values:[+(p*100).toFixed(1),+(100-p*100).toFixed(1)]}],{...base,showValue:false,showLegend:false,showPercent:false,holeSize:68,chartColors:[th.c1,th.light],dataBorder:{pt:0,color:'FFFFFF'}});
+    sl.addText([{text:a!=null&&t>0?Math.round(a/t*100)+'%':'–',options:{fontSize:Math.max(16,Math.min(30,h*7)),bold:true,color:INK,breakLine:true}},{text:`${c.u==='npr'?R(a):F(a,c.u)}${t!=null?' / '+(c.u==='npr'?R(t):F(t,c.u)):''}`,options:{fontSize:10,color:MU}}],{x,y:y+h*.3,w,h:h*.5,align:'center',valign:'middle',fontFace:FT});return}
+  const tS={name:'Target',labels:c.cats,values:nz(c.t)},aS={name:'Achieved',labels:c.cats,values:nz(c.a)};
+  if(sty==='line'){sl.addChart(px.ChartType.line,hasT?[tS,aS]:[aS],{...base,chartColors:hasT?[th.tint,th.c1]:[th.c1],lineSize:2.5,lineDataSymbol:'circle',lineDataSymbolSize:7,dataLabelPosition:'t'});return}
+  if(sty==='combo'&&hasT){sl.addChart([{type:px.ChartType.bar,data:[aS],options:{chartColors:[th.c1],barGapWidthPct:70,barDir:'col'}},{type:px.ChartType.line,data:[tS],options:{chartColors:[th.c2],lineSize:2.5,lineDataSymbol:'circle',lineDataSymbolSize:7}}],{...base,showLegend:!!o.legend});return}
+  sl.addChart(px.ChartType.bar,hasT?[tS,aS]:[aS],{...base,barDir:sty==='bar'?'bar':'col',barGapWidthPct:60,chartColors:hasT?[th.tint,th.c1]:[th.c1],dataLabelPosition:'outEnd'})}
+function renderBrand(){const B=brand(),th=pTheme(),st=PT.style||'col',op=PT.opts||{labels:1,legend:1,grid:0},can=allowed('sites','ppt-brand');
+  $('#pptBrand').innerHTML=`<div class="pbx"><span class="flab">Logo and colours</span><div class="pbrow"><div class="plogo">${B.logo?`<img src="${esc(B.logo)}" alt="Uploaded logo">`:'<span class="src">No logo</span>'}</div>
+    ${can?`<label class="btn sm">Upload logo<input type="file" id="pbFile" accept="image/png,image/jpeg,image/webp" hidden></label>${B.logo?'<button class="btn sm" data-pb="rm">Remove</button>':''}`:''}
+    <label class="psw" title="Main colour"><input type="color" id="pbC1" value="#${th.c1}" ${can?'':'disabled'} aria-label="Main colour"><span>Main</span></label><label class="psw" title="Second colour"><input type="color" id="pbC2" value="#${th.c2}" ${can?'':'disabled'} aria-label="Second colour"><span>Second</span></label>
+    ${can&&B.logo?'<button class="btn sm" data-pb="reset">Use logo colours</button>':''}</div>
+    <div class="pbrow"><span class="src">Logo on</span><div class="chips" data-pbk="on">${[['all','All slides'],['title','Title slide only']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${(B.on||'all')===v}">${l}</button>`).join('')}</div>
+    <span class="src">Position</span><div class="chips" data-pbk="pos">${[['tr','Top right'],['tl','Top left'],['br','Bottom right']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${(B.pos||'tr')===v}">${l}</button>`).join('')}</div></div>
+    <p class="src" id="pbMsg" role="status" style="margin:4px 0 0"></p></div>
+    <div class="pbx"><span class="flab">Chart style for the deck</span><div class="chips" data-pdk="style">${Object.entries(PSTY).map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${st===k}">${l}</button>`).join('')}</div>
+    <div class="chips" data-pdk="opts" style="margin-top:6px">${Object.entries(POPT).map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${!!op[k]}">${l}</button>`).join('')}</div>
+    <p class="src" style="margin:6px 0 0">1 chart fills the slide, 2 sit side by side, 3 = two on top and one wide below, 4 = two by two, more = rows of three.</p></div>`}
+function pBrandSave(patch){const B={...clone(ST.sites['ppt-brand']),...patch};put('sites','ppt-brand',B);renderPpt()}
+async function pLogoUpload(f){const msg=t=>{const e=$('#pbMsg');if(e)e.textContent=t};if(!f)return;if(f.size>5e6){msg('That image is over 5 MB. Use a smaller logo.');return}
+  const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('bad image'));i.src=url}).catch(()=>null);if(!img){msg("Couldn't read that image. Use PNG or JPG.");return}
+  const s=Math.min(1,600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  let data=c.toDataURL('image/png');if(data.length>400000){const j=document.createElement('canvas');j.width=c.width;j.height=c.height;const x=j.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,j.width,j.height);x.drawImage(c,0,0);data=j.toDataURL('image/jpeg',.88)}
+  if(data.length>400000){msg('The logo is still too large after resizing. Try a simpler image.');return}
+  const col=logoColors(img);pBrandSave({logo:data,lw:c.width,lh:c.height,...(col.c1?{c1:col.c1,c2:col.c2||mixW(col.c1,.0)}:{})});msg(col.c1?`Logo saved. Theme colour #${col.c1}${col.c2?` with #${col.c2}`:''}.`:'Logo saved. No strong colour found, so the theme stays as it was.')}
+function pLogoBox(B,slideTitle){const h=slideTitle?1.0:.5,w=Math.min(slideTitle?3.2:2.0,h*(B.lw/B.lh||2));const hh=w/(B.lw/B.lh||2);const pos=slideTitle?'tl':(B.pos||'tr');
+  return pos==='tl'?{x:slideTitle?.7:.5,y:slideTitle?.6:.28,w,h:hh}:pos==='br'?{x:13.33-.45-w,y:7.0-hh,w,h:hh}:{x:13.33-.4-w,y:.28,w,h:hh}}
 function sumDefs(cm,ms,Y){
   const cust=c=>KP.filter(K=>K.cust&&K.c===c).map(K=>({l:K.l,kp:K.k,y:K.sum||K.avg||null}));
   const S=[{l:'New installations',y:'inst',ma:dsum('inst',ms,Y),mt:mT(AKP('New Addition'),cm)},{l:'Paid sales',y:'paid',kp:'paid'},{l:'Net growth',y:'grow',kp:'growth'},{l:'Churn',y:'churn',kp:'churn',d:'down'},
@@ -1585,6 +1666,13 @@ $('#pptForm').addEventListener('change',e=>{const s=PT.slides[pSel];if(!s)return
 $('#pptForm').addEventListener('input',e=>{const s=PT.slides[pSel];if(!s)return;const id=e.target.id;if(id==='pfTitle')s.title=e.target.value;else if(id==='pfNotes')s.notes=e.target.value;else if(id==='pfText')s.text=e.target.value;else return;pRefresh()});
 $('#pptForm').addEventListener('click',e=>{const b=e.target.closest('.chips button');if(!b)return;const s=PT.slides[pSel],k=b.closest('[data-pf]').dataset.pf,v=b.dataset.v;
   if(k==='kpis'){const all=pKpiDefs(s.sec).map(d=>d.l);let cur=s.kpis&&s.kpis.length?[...s.kpis]:[...all];cur=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v];if(!cur.length)cur=[v];s.kpis=cur.length===all.length?[]:all.filter(x=>cur.includes(x))}else s[k]=v;renderPpt()});
+$('#pptBrand').addEventListener('change',e=>{if(e.target.id==='pbFile'){pLogoUpload(e.target.files[0]);e.target.value=''}else if(e.target.id==='pbC1')pBrandSave({c1:e.target.value.slice(1).toUpperCase()});else if(e.target.id==='pbC2')pBrandSave({c2:e.target.value.slice(1).toUpperCase()})});
+$('#pptBrand').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const pb=b.dataset.pb;
+  if(pb==='rm'){pBrandSave({logo:null,lw:null,lh:null});return}
+  if(pb==='reset'){const B=brand();if(!B.logo)return;const i=new Image();i.onload=()=>{const c=logoColors(i);if(c.c1)pBrandSave({c1:c.c1,c2:c.c2||B.c2})};i.src=B.logo;return}
+  const k1=b.closest('[data-pbk]'),k2=b.closest('[data-pdk]');
+  if(k1){if(!allowed('sites','ppt-brand')){sync('Your access level can\'t change the logo','err');return}pBrandSave({[k1.dataset.pbk]:b.dataset.v});return}
+  if(k2){if(k2.dataset.pdk==='style')PT.style=b.dataset.v;else{PT.opts=PT.opts||{};PT.opts[b.dataset.v]=PT.opts[b.dataset.v]?0:1}renderPpt()}});
 $('#pptDl').onclick=()=>{if(PT&&PT.slides.length)pptBuild()};
 function pSaveTpl(asNew){const L=clone(pTpls());let name=PT.name;if(asNew||!pTplName){let i=1;name=asNew?PT.name+' copy':PT.name;while(L.some(x=>x.name===name)){i++;name=(asNew?PT.name+' copy ':PT.name+' ')+i}}
   const doc={...clone(PT),name},ix=L.findIndex(x=>x.name===(asNew?null:pTplName));if(ix>=0)L[ix]=doc;else L.push(doc);put('sites','ppt-templates',{list:L});PT=clone(doc);pTplName=name;$('#pptMsg').textContent=`Saved "${name}"`;renderPpt()}
