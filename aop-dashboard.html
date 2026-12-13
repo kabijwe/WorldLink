@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Region-7 NBU-6 performance dashboard</title>
-<meta name="claude:search" content="A branch operations dashboard for an FTTH internet provider in a blue and white corporate theme. People see active customers, a Nepali and English calendar, AOP achievement by month with missing-data reminders, keep uploaded CSV records, and log yesterday's or today's numbers, monthly KPIs, daily targets, drop cable work, notes and detailed service records, and copy or download each KPI chart as an image, track monthly KPIs and AOP targets with green, amber and red status, follow new-location expansion sites, and browse an activity log. Sidebar navigation, KPI tiles, bar charts and scorecard tables, plus a tab holding the full annual operating plan file.">
+<meta name="claude:search" content="A branch operations dashboard for an FTTH internet provider in a blue and white corporate theme. People see active customers, a Nepali and English calendar, AOP achievement by month with missing-data reminders, keep uploaded CSV records, and log yesterday's or today's numbers, monthly KPIs, daily targets, drop cable work, notes and detailed service records, and copy or download each KPI chart as an image, track monthly KPIs and AOP targets with green, amber and red status, follow new-location expansion sites, and browse an activity log. Light and dark modes, sidebar navigation, KPI tiles, bar charts and scorecard tables, plus a tab holding the full annual operating plan file.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +13,7 @@
    PICTURE: the live overview: yesterday's scoreboard, KPI health grid, 14-day install chart, expansion progress.
    COLOUR and TYPE: WorldLink blue #0b63b6 on white, deep navy rail #062a52, status green/amber/red; Plus Jakarta Sans.
    LAYOUT: fixed left rail on desktop, horizontal tab rail on phones; cards on a pale blue ground. */
-:root{color-scheme:light dark;--bg:light-dark(#e8f1fb,#06121f);--panel:light-dark(#fff,#0c1f35);--panel2:light-dark(#f6f9fd,#10263f);--ink:light-dark(#0d1b2e,#e6eef8);--mute:light-dark(#5b6b80,#93a7bf);--line:light-dark(#e3eaf3,#1b3452);--brand:light-dark(#0b63b6,#4aa3f2);--brand2:light-dark(#084b8c,#7cbcf5);--soft:light-dark(#e7f1fc,#12304f);--rail:#062a52;--ok:light-dark(#14804a,#45cf85);--warn:light-dark(#b26b00,#f3b23a);--bad:light-dark(#cc2b2b,#ff7676);--na:light-dark(#a3b0bf,#4f6782);--sh:light-dark(0 1px 2px rgba(13,40,80,.06),0 6px 20px rgba(13,40,80,.06),0 0 0 transparent)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#06264d);--panel:light-dark(#fff,#0b3263);--panel2:light-dark(#f6f9fd,#0f3a70);--ink:light-dark(#0d1b2e,#e6eef8);--mute:light-dark(#5b6b80,#93a7bf);--line:light-dark(#e1e8f1,#1f4d85);--brand:light-dark(#0b63b6,#4aa3f2);--brand2:light-dark(#084b8c,#7cbcf5);--soft:light-dark(#e7f1fc,#154680);--rail:light-dark(#062a52,#041a35);--ok:light-dark(#14804a,#45cf85);--warn:light-dark(#b26b00,#f3b23a);--bad:light-dark(#cc2b2b,#ff7676);--na:light-dark(#a3b0bf,#4f6782);--sh:light-dark(0 1px 2px rgba(13,40,80,.06),0 6px 20px rgba(13,40,80,.06),0 0 0 transparent)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
@@ -36,6 +36,9 @@ button,select,input,textarea{font:inherit;color:inherit}
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:#cfe2f7;text-decoration:none;font-weight:600;font-size:14.5px;min-height:44px}
 .nav a svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+.nav-thm{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:#cfe2f7;background:none;border:1px solid rgba(255,255,255,.18);font-weight:600;font-size:14.5px;min-height:44px;cursor:pointer;margin-top:10px;font-family:inherit}
+.nav-thm svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}.nav-thm:hover{background:rgba(255,255,255,.07);color:#fff}
+@media(max-width:900px){.nav-thm{flex:none;margin-top:0}}
 .nav a:hover{background:rgba(255,255,255,.07);color:#fff}
 .nav a[aria-current]{background:#0b63b6;color:#fff;box-shadow:inset 3px 0 0 #8fd0ff}
 .rail .foot{margin-top:auto;font-size:12.5px;color:#9fc3ea;padding:8px}
@@ -61,6 +64,7 @@ button,select,input,textarea{font:inherit;color:inherit}
     <a href="#activity"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span>Activity log</span></a>
     <a href="#file"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg><span>AOP file</span></a>
     <a href="#records"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/></svg><span>Records</span></a>
+    <button class="nav-thm" id="thm" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg><span id="thmL">Dark mode</span></button>
   </nav>
   <div class="foot"><span id="sync" class="busy">Loading saved data…</span><div id="who" style="margin-top:6px;overflow-wrap:anywhere"></div><button id="signout" class="btn sm" hidden style="margin-top:8px;background:transparent;color:#cfe2f7;border-color:rgba(255,255,255,.25)">Sign out</button></div>
 </aside>
@@ -1101,6 +1105,9 @@ $('#fCancel').onclick=closeForm;
 $('#fSave').onclick=()=>{const text=$('#fText').value.trim();if(!text){$('#fText').focus();return}
   addLog({m:sel.m+1,d:sel.d,cat:$('#fCat').value,loc:$('#fLoc').value,ref:$('#fRef').value.trim(),status:$('#fStat').value||null,text});closeForm();renderDaily()};
 $('#dLogs').onclick=logActs;
+const applyTheme=th=>{if(th)document.documentElement.setAttribute('data-theme',th);const dark=th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches;$('#thmL').textContent=dark?'Light mode':'Dark mode'};
+applyTheme(lsGet('r7theme'));
+$('#thm').onclick=()=>{const dark=$('#thmL').textContent==='Dark mode',th=dark?'dark':'light';lsSet('r7theme',th);applyTheme(th)};
 $('#recMonth').innerHTML='<option value="">No month</option>'+MN.map((n,i)=>`<option value="${i}"${i===TODAY.m?' selected':''}>${n}</option>`).join('');
 $('#recSave').onclick=()=>recUpload().catch(e=>{$('#recErr').textContent='Could not read that file: '+(e&&e.message||'')});
 $('#recList').onclick=e=>{const v=e.target.closest('button[data-rv]'),d=e.target.closest('button[data-rd]');
