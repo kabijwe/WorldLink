@@ -851,6 +851,12 @@ function idx(cat,m){const grp={};for(const K of KP.filter(K=>K.c===cat)){const g
     if(s==null)miss++;else{any=true;tot+=s*w}ws+=w;rows.push({l:arr[0].gl||arr[0].l,parts,s,w})}
   return{pct:ws&&any?tot/ws*100:null,miss,rows,any}}
 const ixSt=p=>p==null?'na':p>=90?'ok':p>=70?'warn':'bad';
+function barLab(cx,w,yv,y0,v,u,inC,outC){const s=u==='npr'?Math.round(v).toLocaleString('en-IN'):u==='%'?(+v).toFixed(1)+'%':u==='h'?(+v).toFixed(1):Number.isInteger(+v)?N(v):(+v).toFixed(1);
+  const fs=11,tw=s.length*fs*.58+4,h=Math.abs(y0-yv),neg=v<0,F2='font-family="Arial,sans-serif" font-size="'+fs+'" font-weight="700"';
+  if(w>=tw){if(h>=fs+6){const ty=neg?yv-5:yv+fs+2;return `<text x="${cx}" y="${ty}" text-anchor="middle" ${F2} fill="${inC}">${esc(s)}</text>`}
+    return `<text x="${cx}" y="${neg?yv+fs+3:yv-4}" text-anchor="middle" ${F2} fill="${outC}">${esc(s)}</text>`}
+  if(h>=tw){const ty=neg?yv-4:yv+4;return `<text transform="translate(${cx+fs*.36},${ty}) rotate(-90)" text-anchor="${neg?'start':'end'}" ${F2} fill="${inC}">${esc(s)}</text>`}
+  const ty=neg?yv+4:yv-4;return `<text transform="translate(${cx+fs*.36},${ty}) rotate(-90)" text-anchor="${neg?'end':'start'}" ${F2} fill="${outC}">${esc(s)}</text>`}
 function chartSvg(title,sub,items,u){
   const W=640,H=330,pl=u==='npr'?104:52,pr=16,pt=96,pb=40;
   const vals=items.flatMap(i=>[i.t,i.a]).filter(v=>v!=null&&!isNaN(v)).map(Number),hiV=Math.max(0,...vals),loV=Math.min(0,...vals);
@@ -862,12 +868,12 @@ function chartSvg(title,sub,items,u){
   <text x="20" y="38" ${T} font-size="22" font-weight="800" fill="#0d1b2e">${esc(title)}</text>
   <text x="20" y="62" ${T} font-size="15" fill="#5b6b80">${esc(sub)}</text>
   ${items.some(i=>i.t!=null)?`<rect x="${W-196}" y="74" width="12" height="12" rx="2" fill="#0b63b6"/><text x="${W-180}" y="85" ${T} font-size="13" fill="#0d1b2e">Achieved</text><rect x="${W-104}" y="74" width="12" height="12" rx="2" fill="#b9d6f2"/><text x="${W-88}" y="85" ${T} font-size="13" fill="#0d1b2e">Target</text>${hasC?`<rect x="${W-376}" y="74" width="12" height="12" rx="2" fill="#eef4fb" stroke="#8fb8e3" stroke-dasharray="3 2"/><text x="${W-360}" y="85" ${T} font-size="13" fill="#0d1b2e">Target carried over</text>`:''}`:`<rect x="${W-104}" y="74" width="12" height="12" rx="2" fill="#0b63b6"/><text x="${W-88}" y="85" ${T} font-size="13" fill="#0d1b2e">Achieved</text>`}
-  <text x="${W-16}" y="36" text-anchor="end" ${T} font-size="12" fill="#8a99ab">WorldLink · NBU-6</text>`;
+  ${title.length>38?'':`<text x="${W-16}" y="36" text-anchor="end" ${T} font-size="12" fill="#8a99ab">WorldLink · NBU-6</text>`}`;
   for(let v=lo;v<=hi+stp/2;v+=stp){const yy=y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="${Math.abs(v)<stp/1e6?'#9aa9ba':'#e3eaf3'}"/><text x="${pl-6}" y="${yy+4}" text-anchor="end" font-family="Arial,sans-serif" font-size="13" fill="#5b6b80">${esc(tick(v))}</text>`}
   const every=Math.max(1,Math.ceil(n/12)),y0=y(0);
   items.forEach((it,i)=>{const cx=pl+i*bw+bw/2;
-    if(it.t!=null&&it.t!==0){const yt=y(it.t);g+=`<rect x="${cx-w-1}" y="${Math.min(yt,y0)}" width="${w}" height="${Math.max(1,Math.abs(y0-yt))}" rx="2" ${it.cf?'fill="#eef4fb" stroke="#8fb8e3" stroke-dasharray="3 2"':'fill="#b9d6f2"'}><title>${it.cf?'Target carried over':'Target'} ${esc(F(it.t,u))}</title></rect>`}
-    if(it.a!=null&&it.a!==0){const ya=y(it.a);g+=`<rect x="${hasT?cx+1:cx-w/2}" y="${Math.min(ya,y0)}" width="${w}" height="${Math.max(1,Math.abs(y0-ya))}" rx="2" fill="#0b63b6"><title>Achieved ${esc(F(it.a,u))}</title></rect>`}
+    if(it.t!=null&&it.t!==0){const yt=y(it.t);g+=`<rect x="${cx-w-1}" y="${Math.min(yt,y0)}" width="${w}" height="${Math.max(1,Math.abs(y0-yt))}" rx="2" ${it.cf?'fill="#eef4fb" stroke="#8fb8e3" stroke-dasharray="3 2"':'fill="#b9d6f2"'}><title>${it.cf?'Target carried over':'Target'} ${esc(F(it.t,u))}</title></rect>`;g+=barLab(cx-w-1+w/2,w,yt,y0,it.t,u,'#0d1b2e','#0d1b2e')}
+    if(it.a!=null&&it.a!==0){const ya=y(it.a),bx=hasT?cx+1:cx-w/2;g+=`<rect x="${bx}" y="${Math.min(ya,y0)}" width="${w}" height="${Math.max(1,Math.abs(y0-ya))}" rx="2" fill="#0b63b6"><title>Achieved ${esc(F(it.a,u))}</title></rect>`;g+=barLab(bx+w/2,w,ya,y0,it.a,u,'#ffffff','#0b63b6')}
     if(i%every===0)g+=`<text x="${cx}" y="${H-14}" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#5b6b80">${esc(it.l)}</text>`});
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">${g}</svg>`;
 }
