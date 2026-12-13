@@ -144,12 +144,21 @@ button,select,input,textarea{font:inherit;color:inherit}
 table.cal{width:100%;table-layout:fixed}table.cal th,table.cal td{text-align:center;padding:3px 0;border:0;font-size:13px}table.cal th{background:none;font-size:11px}
 table.cal td{font-weight:700;line-height:1.1;border-radius:8px}table.cal td small{display:block;font-weight:500;font-size:10.5px;color:var(--mute)}
 table.cal td.sat{color:var(--bad)}table.cal td.today{background:#0b63b6;color:#fff}table.cal td.today small{color:#d6e8fb}
-.kpiwrap{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.kpiwrap{display:grid;gap:12px}
+.krow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}@media(max-width:1180px){.krow{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.krow{grid-template-columns:minmax(0,1fr)}}
+.krow .kc2 table{width:100%}.krow .ctab th,.krow .ctab td{padding:3px 6px}
+.krow2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}@media(max-width:900px){.krow2{grid-template-columns:minmax(0,1fr)}}
+.krow2 .kc2 table{width:100%}
+.bell{position:relative;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:12px;background:#fff;color:#0b63b6;cursor:pointer}
+.bell .nb{position:absolute;top:-5px;right:-5px;background:#cc2b2b;color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:1px 6px;line-height:1.4}
+.ntpop{width:min(360px,calc(100% - 24px))}.nti{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.nti a{color:var(--brand);font-weight:700}
 .kc2{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel);max-width:100%;overflow-x:auto}
 .kc2 h3{font-size:13px;color:var(--brand);margin:0 0 4px;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
 .kc2 .ix{font-size:18px;color:var(--c)}.kc2>.src{margin:-2px 0 4px;font-size:11.5px}
 .chpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}@media(max-width:760px){.chpair{grid-template-columns:minmax(0,1fr)}}
-.actbox{margin-left:auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:6px 14px;color:#fff;min-height:44px}
+.hdr-r{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.nti .chip{align-self:start}
+.actbox{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:6px 14px;color:#fff;min-height:44px}
 .actbox small{display:block;font-size:12px;color:#cfe4fa}.actbox b{font-size:22px;font-variant-numeric:tabular-nums}.actbox span{font-size:12px;color:#cfe4fa;margin-left:6px}
 .remind{display:flex;gap:10px;align-items:flex-start;margin-top:12px;background:light-dark(#fff6e0,#3a2a06);color:light-dark(#7a4a00,#f3c56a);border:1px solid light-dark(#f2d18a,#6b4d0c);border-radius:12px;padding:10px 12px;font-size:13.5px}
 .remind svg{flex:none;margin-top:2px}.remind a{color:inherit;font-weight:700}
@@ -187,12 +196,13 @@ svg .empty{fill:var(--mute);font-size:14px;font-family:"Plus Jakarta Sans",sans-
   <div class="hero ovtop">
     <svg class="net" viewBox="0 0 380 240" aria-hidden="true"><g stroke="#fff" stroke-width="1.4" fill="none"><path d="M40 200L120 120 210 160 300 60 360 110M120 120L150 40 300 60M210 160L260 220M150 40L60 70 40 200"/></g><g fill="#fff"><circle cx="40" cy="200" r="5"/><circle cx="120" cy="120" r="7"/><circle cx="210" cy="160" r="5"/><circle cx="300" cy="60" r="8"/><circle cx="360" cy="110" r="4"/><circle cx="150" cy="40" r="5"/><circle cx="260" cy="220" r="4"/><circle cx="60" cy="70" r="4"/></g></svg>
     <div class="ovrow"><div class="ovtxt"><div class="k" id="ovKicker"></div><h1 id="ovHead">Loading…</h1><p class="ovsub" id="ovSub"></p></div>
-      <div class="actbox" id="ovActive"></div>
-      <button class="calchip" id="calChip" aria-haspopup="dialog" aria-expanded="false" aria-controls="calPop"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b id="calBS"></b><small id="calAD"></small></span></button></div>
+      <div class="hdr-r"><div class="actbox" id="ovActive"></div>
+      <button class="bell" id="ntBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntPop" aria-label="Notifications"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 004 0"/></svg><span class="nb" id="ntCount" hidden></span></button>
+      <button class="calchip" id="calChip" aria-haspopup="dialog" aria-expanded="false" aria-controls="calPop"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b id="calBS"></b><small id="calAD"></small></span></button></div></div>
   </div>
   <div class="calpop" id="calPop" hidden role="dialog" aria-label="Calendar"></div>
+  <div class="calpop ntpop" id="ntPop" hidden role="dialog" aria-label="Notifications"></div>
   <div class="tstrip" id="ovToday" aria-label="Today's targets"></div>
-  <div class="remind" id="ovRemind" hidden role="status"></div>
   <div class="card mt"><div class="ch"><div><h2>KPI summary</h2><p class="cap" id="ovTCap"></p></div><a class="btn sm" href="#daily">Update data</a></div>
     <div class="kpiwrap" id="ovTable"></div></div>
   <div class="card mt"><div class="ch"><div><h2>AOP target vs achievement by month</h2><p class="cap">Each cell: achieved / target and %. Costs: lower is better. "missing" means the month has started but no achievement is entered.</p></div><a class="btn sm" href="#aop">AOP tracking</a></div>
@@ -694,11 +704,17 @@ function recCsv(){const m=ST.sites[recOpen];if(!m)return'';const e=v=>/[",\n]/.t
 /* AOP month-by-month comparison and missing-data reminder */
 const CMP=()=>[...AK.filter(K=>K.k!=='Closing'),{g:'Customers',k:'Paid Sales',l:'Paid sales',d:'up'}].sort((a,b)=>['Customers','Revenue','Costs'].indexOf(a.g)-['Customers','Revenue','Costs'].indexOf(b.g));
 function aopMissing(){const out=[];for(let m=0;m<=TODAY.m;m++)for(const K of CMP()){const t=mT(K,m),[a]=mA(K,m);if(t!=null&&t!==0&&a==null)out.push({m,l:K.l})}return out}
+function notes(){const out=[],miss=aopMissing(),byL={};for(const x of miss)(byL[x.l]=byL[x.l]||[]).push(x.m);
+  for(const[l,ms]of Object.entries(byL))out.push({tag:'AOP',cls:'warn',txt:`Achievement missing: ${l} (${ms.map(m=>MN[m]).join(', ')})`,href:'#aop',am:Math.max(...ms),link:'Update in AOP tracking'});
+  const Y=day(YEST.m,YEST.d);if(!BASE_OPS.some(o=>has(Y[o.k])))out.push({tag:'Daily',cls:'na',txt:`Yesterday (${MN[YEST.m]} ${YEST.d}) isn't entered yet`,href:'#daily',go:'y',link:'Enter it now'});
+  const T=day(TODAY.m,TODAY.d);if(!T.t||!Object.keys(T.t).length)out.push({tag:'Targets',cls:'na',txt:`No targets set for today (${MN[TODAY.m]} ${TODAY.d})`,href:'#daily',go:'t',link:"Set today's targets"});
+  return out}
+function renderNotes(){const L=notes();$('#ntCount').hidden=!L.length;$('#ntCount').textContent=L.length;$('#ntBtn').setAttribute('aria-label',`Notifications, ${L.length}`);
+  if($('#ntPop').hidden)return;
+  $('#ntPop').innerHTML=`<div class="calh"><b style="text-align:left">Notifications</b><span class="src">${L.length}</span></div>`+(L.length?L.map((n,i)=>`<div class="nti"><span class="chip ${n.cls}">${esc(n.tag)}</span><div>${esc(n.txt)}<br><a href="${n.href}" data-ni="${i}">${esc(n.link)}</a></div></div>`).join(''):'<p class="empty-s">You\'re all caught up.</p>');
+  $('#ntPop').style.top=($('#v-overview .hero').offsetHeight+6)+'px'}
 function renderAopCmp(){
-  const ms=[...Array(TODAY.m+1).keys()],miss=aopMissing();
-  if(miss.length){const byM={};for(const x of miss)(byM[x.m]=byM[x.m]||[]).push(x.l);const lm=Math.max(...miss.map(x=>x.m));
-    $('#ovRemind').hidden=false;$('#ovRemind').innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><div><b>AOP achievement missing for ${miss.length} line${miss.length>1?'s':''}</b><br>${Object.entries(byM).map(([m,ls])=>`${MN[m]}: ${ls.map(esc).join(', ')}`).join('<br>')}<br><a href="#aop" data-am="${lm}">Update in AOP tracking</a></div>`}
-  else $('#ovRemind').hidden=true;
+  const ms=[...Array(TODAY.m+1).keys()];
   let h=`<thead><tr><th>Line</th>${ms.map(m=>`<th>${MN[m]}</th>`).join('')}<th>YTD</th></tr></thead><tbody>`,g='';
   for(const K of CMP()){if(K.g!==g){g=K.g;h+=`<tr class="sec"><td colspan="${ms.length+2}">${esc(g)}</td></tr>`}
     let ta=0,tt=0,na=0;const nf=v=>K.u==='npr'?Math.round(v).toLocaleString('en-IN'):N(v);
@@ -814,7 +830,7 @@ function renderOverview(){
   renderCal();
   {const pm=TODAY.m,pc=pm>0?mA({k:'Closing'},pm-1)[0]:null,gr=dsum('grow',[pm])||0;
    $('#ovActive').innerHTML=pc==null?'':`<small>Active customers</small><b>${N(pc+gr)}</b><span>${MN[pm]} start ${N(pc)} · ${gr>=0?'+':''}${N(gr)}</span>`}
-  renderAopCmp();
+  renderAopCmp();renderNotes();
   const tk=Object.keys(T.t||{});
   $('#ovToday').innerHTML=`<span class="tl">Today's targets<small>${MN[TODAY.m]} ${TODAY.d}</small></span>`+(tk.length?tk.map(k=>{const o=OP(k)||{l:k},a=has(T[k])?+T[k]:0,tt=T.t[k],s=tt>0?kstat({d:k==='churn'?'down':'up'},a,tt):'na';
     return `<span class="tp ${s}">${esc(o.sl||o.l.replace(/ \(.*\)/,''))} <b>${F(a,o.u)}</b><small>/ ${F(tt,o.u)}</small>${tt>0?'<span class="dot"></span>':''}</span>`}).join(''):`<span class="src">No targets set for today. Set them in Daily and monthly update.</span>`);
@@ -825,7 +841,7 @@ function renderOverview(){
   const Rv=[{l:'Accrual',y:'accr',kp:'accr',u:'npr'},{l:'OTR',y:'otr',kp:'otr',u:'npr'},{l:'Enterprise',kp:'ent',u:'npr'},{l:'Total revenue',ma:agg(AKP('Total Revenue'),ms).a,mt:mT(AKP('Total Revenue'),cm),u:'npr'},...cust('revenue')];
   const O=[{l:'ART visits',y:'art',dt:1},{l:'CRM entries',y:'crm',dt:1},{l:'Billing numbers',y:'bill',dt:1},{l:'Disables',y:'dis',dt:1},{l:'Drop cable U / S / R',dc:1},...cust('ops')];
   $('#ovTCap').textContent=`Yesterday = ${MN[Y.m]} ${Y.d}. % = month to date vs ${Math.round(pace*100)}% of monthly target.`;
-  $('#ovTable').innerHTML=`<div class="kc2"><h3><span>Sales</span></h3>${kpiRows(S,cm,ms,Y,D,pace,1)}</div><div class="kc2"><h3><span>Revenue (Rs)</span></h3>${kpiRows(Rv,cm,ms,Y,D,pace,0)}</div>${idxCard('sqi','Technical · SQI',cm)}${idxCard('cei','Technical · CEI',cm)}<div class="kc2"><h3><span>Operational</span></h3>${kpiRows(O,cm,ms,Y,D,pace,1)}</div>`;
+  $('#ovTable').innerHTML=`<div class="krow"><div class="kc2"><h3><span>Sales</span></h3>${kpiRows(S,cm,ms,Y,D,pace,1)}</div><div class="kc2"><h3><span>Revenue (Rs)</span></h3>${kpiRows(Rv,cm,ms,Y,D,pace,0)}</div><div class="kc2"><h3><span>Operational</span></h3>${kpiRows(O,cm,ms,Y,D,pace,1)}</div></div><div class="krow2">${idxCard('sqi','Technical · SQI',cm)}${idxCard('cei','Technical · CEI',cm)}</div>`;
   renderCharts();
   $('#ovSites').innerHTML=SITES.map(c=>{const S=site(c);return `<div class="srow"><b>${c}</b><div><div class="meter"><i style="width:${+S.pct||0}%"></i></div><span class="src">${esc(S.stage)}${S.name?' · '+esc(S.name):''}</span></div><span style="text-align:right;font-weight:700">${+S.pct||0}%</span></div>`}).join('');
   const L=logsList(),open=L.filter(x=>x.status==='open').length;
@@ -1051,9 +1067,9 @@ $('#acM').innerHTML=MN.map((n,i)=>`<option value="${i}">${n}</option>`).join('')
 $('#acFLoc').innerHTML='<option value="">All locations</option>'+LOCS.map(l=>`<option>${l}</option>`).join('');
 $('#chSeg').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){chCat=b.dataset.v;lsSet('r7chcat',chCat);renderCharts()}};
 $('#chToggle').onclick=()=>{chHide=!chHide;lsSet('r7chhide',chHide?'1':'0');renderCharts()};
-$('#calChip').onclick=e=>{e.stopPropagation();const p=$('#calPop');p.hidden=!p.hidden;$('#calChip').setAttribute('aria-expanded',!p.hidden);if(!p.hidden){calM=TODAY.m;renderCal()}};
+$('#calChip').onclick=e=>{e.stopPropagation();$('#ntPop').hidden=true;const p=$('#calPop');p.hidden=!p.hidden;$('#calChip').setAttribute('aria-expanded',!p.hidden);if(!p.hidden){calM=TODAY.m;renderCal()}};
 $('#calPop').onclick=e=>{e.stopPropagation();const b=e.target.closest('button[data-cal]');if(b){calM=Math.max(0,Math.min(11,calM+ +b.dataset.cal));renderCal()}};
-document.addEventListener('click',()=>{if(!$('#calPop').hidden){$('#calPop').hidden=true;$('#calChip').setAttribute('aria-expanded',false)}});
+document.addEventListener('click',()=>{if(!$('#calPop').hidden){$('#calPop').hidden=true;$('#calChip').setAttribute('aria-expanded',false)}if(!$('#ntPop').hidden){$('#ntPop').hidden=true;$('#ntBtn').setAttribute('aria-expanded',false)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#calPop').hidden){$('#calPop').hidden=true;$('#calChip').setAttribute('aria-expanded',false);$('#calChip').focus()}});
 $('#ovCharts').onclick=e=>{const b=e.target.closest('button[data-ch]');if(b)chartAct(b)};
 $('#dMonth').onchange=e=>{tgEdit=null;const m=+e.target.value;sel={m,d:Math.min(sel.d,DY[m])};closeForm();renderDaily()};
@@ -1076,7 +1092,9 @@ $('#recClose').onclick=()=>{recOpen=null;renderRecords()};
 $('#recDl').onclick=async()=>{const m=ST.sites[recOpen];if(!m)return;const name=m.name.replace(/[^\w\- ]+/g,'').trim()+'.csv',data=recCsv();
   try{if(window.claude&&claude.use){dlNs=dlNs||await claude.use('downloads');if(!dlNs)throw new Error('Downloads are not available here');await dlNs.save({filename:name,data})}
   else{const u=URL.createObjectURL(new Blob([data],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}catch(e){if(e&&e.code!=='declined')sync('Could not save: '+(e&&e.message||''),'err')}};
-$('#ovRemind').onclick=e=>{const a=e.target.closest('a[data-am]');if(a){aPer='m';aM=+a.dataset.am;editA=true}};
+$('#ntBtn').onclick=e=>{e.stopPropagation();const p=$('#ntPop');$('#calPop').hidden=true;p.hidden=!p.hidden;$('#ntBtn').setAttribute('aria-expanded',!p.hidden);renderNotes()};
+$('#ntPop').onclick=e=>{e.stopPropagation();const a=e.target.closest('a[data-ni]');if(!a)return;const n=notes()[+a.dataset.ni];if(!n)return;
+  if(n.am!=null){aPer='m';aM=n.am;editA=true}if(n.go==='y')sel={...YEST};if(n.go==='t'){sel={...TODAY};setTimeout(()=>{const b=document.querySelector('#tgTools button[data-t="edit"]');if(b)b.click()},50)}$('#ntPop').hidden=true};
 $('#cuNew').onclick=()=>{$('#cuForm').hidden=false;$('#cuName').value='';$('#cuW').value='';$('#cuErr').textContent='';$('#cuName').focus()};
 $('#cuCancel').onclick=()=>$('#cuForm').hidden=true;
 $('#cuCat').onchange=()=>{$('#cuWLab').hidden=!['sqi','cei'].includes($('#cuCat').value)};
