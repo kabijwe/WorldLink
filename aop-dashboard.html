@@ -117,7 +117,12 @@ button,select,input,textarea{font:inherit;color:inherit}
 .gm{display:grid;grid-template-columns:minmax(60px,1fr) auto;gap:10px;align-items:center}
 @media(max-width:700px){.glance table{table-layout:fixed;font-size:13px}.glance th:first-child{width:33%}.glance th:nth-child(2){width:23%}.glance td,.glance th{padding:9px 8px;white-space:normal}.gv{flex-wrap:wrap;gap:2px 5px}.gv strong{font-size:14px}.gv small{font-size:11.5px}.gm{grid-template-columns:minmax(0,1fr)}.gm .meter{display:none}.glance .lg{display:none}}
 .glance .sm{display:none}@media(max-width:700px){.glance .sm{display:inline}}
-.ovtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:20px;align-items:start;padding:20px clamp(16px,2.5vw,26px)}
+.ovtop{padding:18px clamp(16px,2.5vw,26px)}
+.tstrip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:12px;box-shadow:var(--sh)}
+.tstrip .tl{font-weight:800;font-size:14px;margin-right:4px}.tstrip .tl small{font-weight:500;color:var(--mute);font-size:12px;margin-left:6px}
+.tp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:5px 10px;font-size:13px;white-space:nowrap}
+.tp b{font-size:15px;font-variant-numeric:tabular-nums}.tp small{color:var(--mute)}
+.ctabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:900px){.ctabs{grid-template-columns:minmax(0,1fr)}}
 .ovtop h1{margin:4px 0 4px;font-size:clamp(20px,2.2vw,26px)}
 .ovsub{margin:0;color:#cfe4fa;font-size:14px;position:relative}
 .tt{position:relative;background:var(--panel);color:var(--ink);border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
@@ -128,8 +133,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 .ttg b small{font-size:12px;color:var(--mute);font-weight:500}
 .ttg .meter{height:5px;margin-top:3px}
 @media(max-width:820px){.ovtop{grid-template-columns:minmax(0,1fr)}}
-.ctab{font-size:13.5px}.ctab th,.ctab td{padding:6px 10px}.ctab td:first-child{font-weight:600}
-.ctab td .dot{margin-left:6px;vertical-align:1px}.ctab tr.sec td{background:var(--soft);color:var(--brand);font-weight:800;font-size:12px;padding:5px 10px}
+.ctab{font-size:12.5px}.ctab th,.ctab td{padding:3px 8px}.ctab th{font-size:11px}.ctab td:first-child{font-weight:600}.ctab td small{color:var(--mute);font-size:11.5px}
+.ctab td .dot{margin-left:6px;vertical-align:1px}.ctab tr.sec td{background:var(--soft);color:var(--brand);font-weight:800;font-size:11px;padding:3px 8px}
 .chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px}@media(max-width:600px){.chgrid{grid-template-columns:minmax(0,1fr)}}
 .chc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .chc svg{display:block;width:100%;height:auto}
@@ -160,10 +165,10 @@ svg .empty{fill:var(--mute);font-size:14px;font-family:"Plus Jakarta Sans",sans-
   <div class="hero ovtop">
     <svg class="net" viewBox="0 0 380 240" aria-hidden="true"><g stroke="#fff" stroke-width="1.4" fill="none"><path d="M40 200L120 120 210 160 300 60 360 110M120 120L150 40 300 60M210 160L260 220M150 40L60 70 40 200"/></g><g fill="#fff"><circle cx="40" cy="200" r="5"/><circle cx="120" cy="120" r="7"/><circle cx="210" cy="160" r="5"/><circle cx="300" cy="60" r="8"/><circle cx="360" cy="110" r="4"/><circle cx="150" cy="40" r="5"/><circle cx="260" cy="220" r="4"/><circle cx="60" cy="70" r="4"/></g></svg>
     <div class="ovtxt"><div class="k" id="ovKicker"></div><h1 id="ovHead">Loading…</h1><p class="ovsub" id="ovSub"></p></div>
-    <aside class="tt" id="ovToday" aria-label="Today's targets"></aside>
   </div>
+  <div class="tstrip" id="ovToday" aria-label="Today's targets"></div>
   <div class="card mt"><div class="ch"><div><h2 id="ovTTitle">Yesterday and month to date</h2><p class="cap" id="ovTCap"></p></div><a class="btn sm" href="#daily">Update data</a></div>
-    <div class="scroll"><table class="ctab" id="ovTable"></table></div></div>
+    <div class="ctabs" id="ovTable"></div></div>
   <div class="card mt"><div class="ch"><div><h2>KPI charts</h2><p class="cap" id="chCap">Copy or download any chart as an image to share it</p></div>
     <div class="seg" id="chSeg"><button data-v="d" aria-pressed="true">Daily, this month</button><button data-v="m" aria-pressed="false">Monthly, this year</button></div></div>
     <div class="chgrid" id="ovCharts"></div></div>
@@ -641,27 +646,31 @@ function renderOverview(){
   $('#ovHead').textContent=entered?`Yesterday ${N(has(D.inst)?+D.inst:0)} installations${has(D.grow)?`, growth ${(+D.grow>0?'+':'')+N(+D.grow)}`:''}`:`Yesterday (${MN[Y.m]} ${Y.d}) isn't entered yet`;
   $('#ovSub').textContent=`${MN[Y.m]} so far: ${N(mi)} of ${N(mtg)} installations${mg!=null?`, net growth ${(mg>0?'+':'')+N(mg)}`:''}`;
   const tk=Object.keys(T.t||{});
-  $('#ovToday').innerHTML=`<h3>Today's targets <small>${MN[TODAY.m]} ${TODAY.d}</small></h3>`+(tk.length?`<div class="ttg">${tk.map(k=>{const o=OP(k)||{l:k},a=has(T[k])?+T[k]:null,tt=T.t[k],s=kstat({d:k==='churn'?'down':'up'},a,tt),w=tt>0&&a!=null?Math.min(100,a/tt*100):0;
-    return `<div class="${s}">${esc(o.sl||o.l.replace(/ \(.*\)/,''))}<b>${a==null?'0':F(a,o.u)} <small>/ ${F(tt,o.u)}</small></b><div class="meter"><i style="width:${w}%"></i></div></div>`}).join('')}</div>`:`<p class="src" style="margin:8px 0 0">No targets set for today. Set them in Daily and monthly update.</p>`);
+  $('#ovToday').innerHTML=`<span class="tl">Today's targets<small>${MN[TODAY.m]} ${TODAY.d}</small></span>`+(tk.length?tk.map(k=>{const o=OP(k)||{l:k},a=has(T[k])?+T[k]:0,tt=T.t[k],s=tt>0?kstat({d:k==='churn'?'down':'up'},a,tt):'na';
+    return `<span class="tp ${s}">${esc(o.sl||o.l.replace(/ \(.*\)/,''))} <b>${F(a,o.u)}</b><small>/ ${F(tt,o.u)}</small>${tt>0?'<span class="dot"></span>':''}</span>`}).join(''):`<span class="src">No targets set for today. Set them in Daily and monthly update.</span>`);
   const cm=Y.m,ms=[cm],pace=Y.m===TODAY.m?Y.d/DY[cm]:1;
   const kv=k=>{const K=KP.find(x=>x.k===k);return{t:kT(K,cm),a:kA(K,cm)[0],K}};
-  const rows=[['Sales and customers'],
+  const dTg=(k)=>{let a=0,tt=0,n=0;for(let d=1;d<=Y.d;d++){const E=day(cm,d),v=E.t?.[k];if(v!=null&&v!==''){n++;tt+=+v;a+=has(E[k])?+E[k]:0}}return n?{a,t:tt}:null};
+  const L1=[['Sales and customers'],
    {l:'Installations',y:'inst',ma:dsum('inst',ms,Y),mt:mT(AKP('New Addition'),cm)},
    {l:'Paid sales',kp:'paid'},{l:'Net growth',y:'grow',kp:'growth'},{l:'Churn',y:'churn',kp:'churn',d:'down'},
-   {l:'BIZ 24 installations',y:'biz',kp:'bizi'},{l:'BIZ 24 upgrades',y:'bizu',kp:'bizu'},{l:'6G upgrades',y:'g6',kp:'g6'},{l:'Disable numbers',y:'dis',dt:1},
-   ['Service'],{l:'ART visits',y:'art',dt:1},{l:'CRM entries',y:'crm',dt:1},
-   {l:'Drop cable uninstalled',y:'dcu',dt:1},{l:'Drop cable spliced',y:'dcs',dt:1},{l:'Drop cable replaced',y:'dcr',dt:1},
-   ['Revenue'],{l:'Accrual revenue',y:'accr',kp:'accr',u:'npr'},{l:'OTR revenue',y:'otr',kp:'otr',u:'npr'},{l:'Enterprise revenue',kp:'ent',u:'npr'},
-   {l:'Total revenue (AOP)',ma:agg(AKP('Total Revenue'),ms).a,mt:mT(AKP('Total Revenue'),cm),u:'npr'}];
-  $('#ovTCap').textContent=`Yesterday is ${MN[Y.m]} ${Y.d}. Status compares month to date with ${Math.round(pace*100)}% of the monthly target (the share due by day ${Y.d}). For ART, CRM, disables and drop cable the target is the sum of the day targets set so far.`;
-  let h=`<thead><tr><th>Metric</th><th>Yesterday</th><th>Day target</th><th>Month to date</th><th>Monthly target</th><th>%</th></tr></thead><tbody>`;
-  for(const r of rows){if(Array.isArray(r)){h+=`<tr class="sec"><td colspan="6">${esc(r[0])}</td></tr>`;continue}
-    let ma=r.ma,mt=r.mt,K={d:r.d};if(r.kp){const o=kv(r.kp);ma=o.a;mt=o.t;K=o.K}
-    if(r.dt){ma=dsum(r.y,ms,Y);mt=dtsum(r.y,ms,Y)}
-    const ya=r.y?(has(D[r.y])?+D[r.y]:null):null,yt=r.y?D.t?.[r.y]??null:null,ys=yt!=null?kstat({d:r.d},ya,yt):'na';
-    const tc=r.dt||mt==null||mt<=0?mt:mt*pace,s=kstat(K,ma,tc),pc=tc>0&&ma!=null?Math.round(ma/tc*100)+'%':'–';
-    h+=`<tr><td>${esc(r.l)}</td><td>${F(ya,r.u)}${yt!=null?`<span class="dot ${ys}"></span>`:''}</td><td>${yt!=null?F(yt,r.u):'–'}</td><td>${F(ma,r.u)}</td><td>${mt!=null?F(mt,r.u):'–'}</td><td>${pc}<span class="dot ${s}"></span></td></tr>`}
-  $('#ovTable').innerHTML=h+'</tbody>';
+   {l:'BIZ 24 install',y:'biz',kp:'bizi'},{l:'BIZ 24 upgrade',y:'bizu',kp:'bizu'},{l:'6G upgrades',y:'g6',kp:'g6'},{l:'Disables',y:'dis',dt:1}];
+  const L2=[['Service'],{l:'ART visits',y:'art',dt:1},{l:'CRM entries',y:'crm',dt:1},{l:'Drop cable U / S / R',dc:1},
+   ['Revenue'],{l:'Accrual',y:'accr',kp:'accr',u:'npr'},{l:'OTR',y:'otr',kp:'otr',u:'npr'},{l:'Enterprise',kp:'ent',u:'npr'},
+   {l:'Total revenue',ma:agg(AKP('Total Revenue'),ms).a,mt:mT(AKP('Total Revenue'),cm),u:'npr'}];
+  $('#ovTCap').textContent=`Yesterday is ${MN[Y.m]} ${Y.d}. % compares month to date with ${Math.round(pace*100)}% of the monthly target. For ART, CRM and disables, % covers only days that had a target.`;
+  const tbl=rows=>{let h=`<table class="ctab"><thead><tr><th>Metric</th><th>Yesterday</th><th>Month / target</th><th>%</th></tr></thead><tbody>`;
+    for(const r of rows){if(Array.isArray(r)){h+=`<tr class="sec"><td colspan="4">${esc(r[0])}</td></tr>`;continue}
+      if(r.dc){const v=k=>has(D[k])?N(+D[k]):'–',mv=k=>{const x=dsum(k,ms,Y);return x==null?'–':N(x)};h+=`<tr><td>${esc(r.l)}</td><td>${v('dcu')} / ${v('dcs')} / ${v('dcr')}</td><td>${mv('dcu')} / ${mv('dcs')} / ${mv('dcr')}</td><td>–</td></tr>`;continue}
+      let ma=r.ma,mt=r.mt,K={d:r.d},pc='–',s='na';if(r.kp){const o=kv(r.kp);ma=o.a;mt=o.t;K=o.K}
+      const ya=r.y?(has(D[r.y])?+D[r.y]:null):null,yt=r.y?D.t?.[r.y]??null:null,ys=yt!=null?kstat({d:r.d},ya,yt):'na';
+      if(r.dt){ma=dsum(r.y,ms,Y);mt=null;const g=dTg(r.y);if(g&&g.t>0){pc=Math.round(g.a/g.t*100)+'%';s=kstat({},g.a,g.t)}}
+      else{const tc=mt==null||mt<=0?mt:mt*pace;s=kstat(K,ma,tc);pc=tc>0&&ma!=null?Math.round(ma/tc*100)+'%':'–'}
+      const yc=`${F(ya,r.u)}${yt!=null?` <small>/ ${F(yt,r.u)}</small><span class="dot ${ys}"></span>`:''}`;
+      const mc=`${F(ma,r.u)}${mt!=null?` <small>/ ${r.u==='npr'?Math.round(mt).toLocaleString('en-IN'):F(mt,r.u)}</small>`:''}`;
+      h+=`<tr><td>${esc(r.l)}</td><td>${yc}</td><td>${mc}</td><td>${pc}${s!=='na'?`<span class="dot ${s}"></span>`:''}</td></tr>`}
+    return h+'</tbody></table>'};
+  $('#ovTable').innerHTML=tbl(L1)+tbl(L2);
   renderCharts();
   $('#ovSites').innerHTML=SITES.map(c=>{const S=site(c);return `<div class="srow"><b>${c}</b><div><div class="meter"><i style="width:${+S.pct||0}%"></i></div><span class="src">${esc(S.stage)}${S.name?' · '+esc(S.name):''}</span></div><span style="text-align:right;font-weight:700">${+S.pct||0}%</span></div>`}).join('');
   const L=logsList(),open=L.filter(x=>x.status==='open').length;
