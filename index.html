@@ -1,25 +1,25 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>WorldLink Staff Rate Overview</title>
+<title>WorldLink Plans and Packages</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
 /* One screen: three numbered choices down the page, bill underneath. */
 :root{
   --bg:#eef0f4; --surface:#ffffff; --surface-2:#f4f6f9;
   --ink:#141b25; --muted:#5f6878; --line:#d5dae2;
-  --accent:#0d6e62; --accent-ink:#ffffff; --refund:#1d5fc4;
+  --accent:#0b63b6; --accent-ink:#ffffff; --refund:#0f766e;
   --font-ui:"Archivo","Segoe UI",system-ui,sans-serif;
   --font-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0f141b; --surface:#171e28; --surface-2:#1e2632;
   --ink:#e7edf5; --muted:#97a3b4; --line:#2b3441;
-  --accent:#3fd0b8; --accent-ink:#06211d; --refund:#6ea4ff;
+  --accent:#5aa9f0; --accent-ink:#061a2e; --refund:#4fd1c5;
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
   --bg:#0f141b; --surface:#171e28; --surface-2:#1e2632;
   --ink:#e7edf5; --muted:#97a3b4; --line:#2b3441;
-  --accent:#3fd0b8; --accent-ink:#06211d; --refund:#6ea4ff;
+  --accent:#5aa9f0; --accent-ink:#061a2e; --refund:#4fd1c5;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -80,6 +80,19 @@ button.utility:hover{border-color:var(--accent)}
 .admin-side-button{position:fixed;right:0;top:45%;z-index:50;writing-mode:vertical-rl;transform:rotate(180deg);text-decoration:none;background:#d71920;color:#fff;font-weight:700;font-size:12px;letter-spacing:.08em;padding:14px 10px;border-radius:0 9px 9px 0;box-shadow:0 4px 18px #0003}
 .admin-side-button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media print{.admin-side-button{display:none}}
+.discount-panel,.quote-details{margin-top:20px;padding:13px 15px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.discount-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.discount-head strong{font-size:13px}.discount-head small{font-weight:500;color:var(--muted)}
+.discount-value{font:700 20px var(--font-num);color:var(--accent)}
+.discount-controls{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:center;margin-top:8px}
+.discount-controls input[type=range]{width:100%;accent-color:var(--accent)}
+.discount-controls input[type=number],.quote-fields input{width:100%;min-width:0;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:600 14px var(--font-ui)}
+.quote-details h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 9px}
+.quote-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.quote-fields label{display:block;color:var(--muted);font-size:11.5px;margin-bottom:4px;font-weight:600}
+.qbtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.qbtns .hint{margin:0}
+button.utility.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.it.disc .k,.it.disc .v{color:#c2410c;font-weight:700}
+@media(max-width:520px){.quote-fields{grid-template-columns:1fr}}
+@media print{.discount-panel,.quote-details{display:none}}
 </style>
 
 <a class="admin-side-button" id="adminSideButton" href="./admin.html" aria-label="Open administrator dashboard">ADMIN</a>
@@ -87,17 +100,18 @@ button.utility:hover{border-color:var(--accent)}
 <div class="wrap">
   <header class="staff-head">
     <div>
-      <div class="staff-kicker">STAFF RATE REFERENCE</div>
+      <div class="staff-kicker">PLANS AND PACKAGES</div>
       <h1>WorldLink Communications</h1>
-      <p class="sub">Staff Rate Overview · Retail &amp; BIZ 24</p>
+      <p class="sub">Region 7 · NBU-6 · Retail &amp; BIZ 24</p>
     </div>
     <div class="staff-actions">
       <button type="button" class="utility" id="shareBtn">Share link</button>
       <button type="button" class="utility" id="printBtn">Print</button>
+      <button type="button" class="utility pri" id="pdfBtn">Quotation PDF</button>
     </div>
   </header>
 
-<p class="staff-note">Use this calculator to prepare package quotations. All amounts are in NPR (Rs.). Rental charges include VAT where specified. Refundable deposits are shown separately.</p>
+<p class="staff-note">Choose a plan and package to prepare a quotation. All amounts are in NPR (Rs.). Rental charges include VAT where specified. Refundable deposits are shown separately.</p>
 
   <div class="block">
     <h2>Service</h2>
@@ -141,6 +155,23 @@ button.utility:hover{border-color:var(--accent)}
       <p class="hint" id="atvhint"></p>
     </div>
   </div>
+
+  <section class="discount-panel" aria-label="Package discount">
+    <div class="discount-head"><strong>Package discount <small>up to 10%</small></strong><span class="discount-value" id="discountValue">0%</span></div>
+    <div class="discount-controls"><input id="discountSlider" type="range" min="0" max="10" step="0.5" value="0" aria-label="Discount percentage, up to 10 percent"><input id="discountInput" type="number" min="0" max="10" step="0.5" value="0" inputmode="decimal" aria-label="Discount percentage"></div>
+    <p class="hint">Applies to the package charge only. Rentals, drop-wire, TV, Beacon, AP charges and refundable deposits are not discounted.</p>
+  </section>
+
+  <section class="quote-details" aria-label="Quotation details">
+    <h2>Quotation for</h2>
+    <div class="quote-fields">
+      <div><label for="qOrg">Organisation name</label><input id="qOrg" type="text" maxlength="100" placeholder="e.g. Saino Hotel"></div>
+      <div><label for="qPerson">Contact person</label><input id="qPerson" type="text" maxlength="80" placeholder="Person's name"></div>
+      <div><label for="qLoc">Location</label><input id="qLoc" type="text" maxlength="100" placeholder="e.g. Amargadhi-5, Dadeldhura"></div>
+      <div><label for="qPhone">Contact number</label><input id="qPhone" type="tel" maxlength="30" placeholder="Phone number"></div>
+    </div>
+    <div class="qbtns"><button type="button" class="utility pri" id="pdfBtn2">Download quotation PDF</button><span class="hint" id="pdfMsg"></span></div>
+  </section>
 
   <section class="bill">
     <div class="hd" id="billhd"></div>
@@ -212,7 +243,8 @@ const el = id => document.getElementById(id);
 // ---- selections --------------------------------------------------------
 let service = "retail";                  // retail | biz
 let ont = "5G", bw = 100, tvQty = 0, box = "STB", beaconQty = 0, ti = 3;
-let bizId = BIZ[0].id, apQty = 0, atvQty = 0;
+let bizId = BIZ[0].id, apQty = 0, atvQty = 0, discountPct = 0;
+const discLine = fee => discountPct > 0 ? [{k:"Package discount (" + discountPct + "%)", s:"on the package charge only", v:-Math.round(fee * discountPct / 100), disc:true}] : [];
 
 const packKey = () => tvQty === 0 ? "net" : "tv" + tvQty;
 const sold = (n, o, b) => !!(PKG["tv" + n] && PKG["tv" + n][o] && PKG["tv" + n][o][b]);
@@ -230,6 +262,7 @@ function quote(i){
   const o = ONT[ont];
   const lines = [
     {k:"Package charge", s:TERMS[i].k + " subscription", v:PKG[packKey()][ont][bw][i]},
+    ...discLine(PKG[packKey()][ont][bw][i]),
     {k:"ONT rental", s:o.name + ", incl. VAT", v:o.rental[i]},
     {k:"Drop-wire", s:"installation cable", v:o.drop[i]},
     {k:"ONT deposit", s:"", v:o.deposit[i], refund:true}
@@ -250,6 +283,7 @@ function quote(i){
   return lines;
 }
 const total = ls => ls.reduce((s, l) => s + l.v, 0);
+let CUR = [];
 
 function opt(host, id, label, on, click, cls, off){
   const b = document.createElement("button");
@@ -269,6 +303,7 @@ function bizQuote(){
   const p = bizPlan();
   const lines = [
     {k:"Package charge", s:"yearly, 365 days, VAT incl.", v:p.fee},
+    ...discLine(p.fee),
     {k:"ONU deposit", s:"", v:BIZ_DEPOSIT, refund:true},
     {k:"Router deposit", s:"", v:BIZ_DEPOSIT, refund:true}
   ];
@@ -288,7 +323,7 @@ function renderBiz(){
   const host = el("bizplans");
   host.textContent = "";
   BIZ.forEach(p => {
-    opt(host, "bz-" + p.id, p.tier + " " + p.bw + ' <span class="ont">' + rs(p.fee) + "</span>",
+    opt(host, "bz-" + p.id, p.tier + " " + p.bw + ' <span class="ont">' + rs(p.fee - Math.round(p.fee * discountPct / 100)) + (discountPct > 0 ? " net" : "") + "</span>",
         p.id === bizId, () => {
           bizId = p.id;
           if (apQty > p.aps) apQty = p.aps;
@@ -324,15 +359,19 @@ function renderBiz(){
 
 // writes the itemised lines, grand total and the refundable split
 function paint(lines){
+  CUR = lines;
+  el("discountValue").textContent = discountPct + "%";
+  el("discountSlider").value = String(discountPct);
+  if (document.activeElement !== el("discountInput")) el("discountInput").value = String(discountPct);
   const sum = total(lines);
   const refundable = lines.filter(l => l.refund).reduce((s, l) => s + l.v, 0);
   const items = el("items");
   items.textContent = "";
   lines.forEach(l => {
     const row = document.createElement("div");
-    row.className = "it";
+    row.className = "it" + (l.disc ? " disc" : "");
     row.innerHTML = '<span class="k">' + l.k + (l.refund ? '<span class="tag">refundable</span>' : '') +
-      (l.s ? '<small>' + l.s + '</small>' : '') + '</span><span class="v">' + rs(l.v) + '</span>';
+      (l.s ? '<small>' + l.s + '</small>' : '') + '</span><span class="v">' + (l.v < 0 ? "− " + rs(-l.v) : rs(l.v)) + '</span>';
     items.appendChild(row);
   });
   const g = document.createElement("div");
@@ -423,9 +462,50 @@ render();
 
 
 
+
+function setDiscount(v){const n=Number(v);discountPct=Number.isFinite(n)?Math.max(0,Math.min(10,Math.round(n*2)/2)):0;render();}
+el("discountSlider").addEventListener("input",e=>setDiscount(e.target.value));
+el("discountInput").addEventListener("input",e=>{if(e.target.value==="")return;setDiscount(e.target.value);});
+el("discountInput").addEventListener("change",()=>{el("discountInput").value=String(discountPct);});
+
+// ---- quotation PDF ------------------------------------------------------
+function loadJsPdf(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=ok;s.onerror=()=>no(new Error("Could not load the PDF maker. Check the internet connection."));document.head.appendChild(s);});}
+const ascii = t => String(t||"").replace(/[–—]/g,"-").replace(/×/g,"x").replace(/[^\x20-\x7E]/g,"").trim();
+function planLabel(){if(service==="biz"){const p=bizPlan();return "BIZ 24 "+p.tier+" "+p.bw+" - 1 year (365 days)"+(apQty?", "+apQty+" AP":"")+(atvQty?", "+atvQty+" ATV":"");}
+  const m=beaconFor(ont,bw);return bw+" Mbps "+ont+" - "+TERMS[ti].k+(tvQty?", "+tvQty+" x "+(box==="ATV"?"ATV":"NetTV STB"):", no IPTV")+(beaconQty?", "+beaconQty+" x "+m:"");}
+async function makePdf(){
+  const msg=el("pdfMsg");msg.textContent="Preparing PDF...";
+  try{await loadJsPdf();}catch(e){msg.textContent=e.message;return;}
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,blue=[11,99,182],ink=[17,24,39],mute=[107,114,128];
+  const org=ascii(el("qOrg").value),person=ascii(el("qPerson").value),loc=ascii(el("qLoc").value),phone=ascii(el("qPhone").value);
+  const now=new Date(),dstr=now.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),qno="NBU6-"+now.toISOString().slice(0,10).replace(/-/g,"")+"-"+String(now.getHours()).padStart(2,"0")+String(now.getMinutes()).padStart(2,"0");
+  doc.setFillColor(...blue);doc.rect(0,0,W,30,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(18);doc.text("PRICE QUOTATION",M,14);
+  doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text("WorldLink Communications Ltd.  |  Region 7  |  NBU-6, Dadeldhura",M,22);
+  doc.setFontSize(9);doc.text("Quotation no. "+qno,W-M,14,{align:"right"});doc.text("Date: "+dstr,W-M,22,{align:"right"});
+  let y=42;doc.setTextColor(...mute);doc.setFontSize(9);doc.setFont("helvetica","bold");doc.text("QUOTATION FOR",M,y);y+=6;
+  doc.setTextColor(...ink);doc.setFontSize(12);doc.text(org||person||"-",M,y);y+=6;doc.setFont("helvetica","normal");doc.setFontSize(10);
+  for(const [k,v] of [["Contact person",org?person:""],["Location",loc],["Contact number",phone]])if(v){doc.setTextColor(...mute);doc.text(k+":",M,y);doc.setTextColor(...ink);doc.text(v,M+32,y);y+=5.5;}
+  y+=3;doc.setFillColor(241,243,246);doc.roundedRect(M,y,W-2*M,11,2,2,"F");doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...ink);doc.text(ascii((service==="biz"?"Plan: ":"Package: ")+planLabel()),M+4,y+7);y+=19;
+  doc.setFontSize(9);doc.setTextColor(...mute);doc.text("ITEM",M,y);doc.text("AMOUNT (RS)",W-M,y,{align:"right"});y+=2;doc.setDrawColor(209,213,219);doc.line(M,y,W-M,y);y+=6;
+  for(const l of CUR){doc.setFont("helvetica",l.disc?"bold":"normal");doc.setFontSize(10);doc.setTextColor(...(l.disc?[194,65,12]:ink));
+    doc.text(ascii(l.k)+(l.refund?"  (refundable)":""),M,y);doc.text((l.v<0?"- ":"")+rs(Math.abs(l.v)),W-M,y,{align:"right"});
+    if(l.s){y+=4.3;doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(...mute);doc.text(ascii(l.s),M,y);}
+    y+=3;doc.setDrawColor(229,231,235);doc.line(M,y,W-M,y);y+=6;}
+  const sum=total(CUR),ref=CUR.filter(l=>l.refund).reduce((s,l)=>s+l.v,0);
+  y+=1;doc.setFillColor(...blue);doc.roundedRect(M,y,W-2*M,13,2,2,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("Total payable",M+4,y+8.5);doc.text("Rs "+rs(sum),W-M-4,y+8.5,{align:"right"});y+=20;
+  doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(...ink);doc.text("Refundable deposit Rs "+rs(ref)+"   |   Non-refundable Rs "+rs(sum-ref),M,y);y+=6;
+  if(discountPct>0){doc.text("Includes a "+discountPct+"% discount on the package charge.",M,y);y+=6;}
+  doc.setTextColor(...mute);doc.setFontSize(8.5);doc.text(doc.splitTextToSize("All amounts are in Nepali Rupees. Rental charges include VAT where stated. Deposits are refundable on surrender of the device; package charge, rental and drop-wire are not.",W-2*M),M,y);
+  doc.setDrawColor(209,213,219);doc.line(M,270,M+60,270);doc.setFontSize(9);doc.setTextColor(...ink);doc.text("Prepared by, WorldLink NBU-6",M,275);
+  const name=(org||person||"Customer").replace(/[^A-Za-z0-9 ._-]/g,"").trim().slice(0,60)||"Customer";
+  doc.save("Quotation "+name+" "+now.toISOString().slice(0,10)+".pdf");msg.textContent="PDF downloaded.";setTimeout(()=>msg.textContent="",3000);
+}
+el("pdfBtn").addEventListener("click",()=>{el("qOrg").focus();el("qOrg").scrollIntoView({behavior:"smooth",block:"center"});});
+el("pdfBtn2").addEventListener("click",makePdf);
+
 el("printBtn").addEventListener("click", () => window.print());
 el("shareBtn").addEventListener("click", async () => {
-  const shareData = {title: "WorldLink Staff Rate Overview", url: window.location.href};
+  const shareData = {title: "WorldLink Plans and Packages", url: window.location.href};
   try {
     if (navigator.share) await navigator.share(shareData);
     else if (navigator.clipboard && window.isSecureContext) {
@@ -433,10 +513,10 @@ el("shareBtn").addEventListener("click", async () => {
       el("shareBtn").textContent = "Link copied";
       setTimeout(() => el("shareBtn").textContent = "Share link", 1800);
     } else {
-      window.prompt("Copy this staff rate overview link:", window.location.href);
+      window.prompt("Copy this plans and packages link:", window.location.href);
     }
   } catch (err) {
-    if (err.name !== "AbortError") window.prompt("Copy this staff rate overview link:", window.location.href);
+    if (err.name !== "AbortError") window.prompt("Copy this plans and packages link:", window.location.href);
   }
 });
 </script>
