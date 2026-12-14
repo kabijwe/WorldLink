@@ -88,7 +88,8 @@ button.utility.pri{background:var(--accent);border-color:var(--accent);color:var
 .it.disc .k,.it.disc .v{color:#c2410c;font-weight:700}
 @media(max-width:520px){.quote-fields{grid-template-columns:1fr}}
 @media print{.discount-panel,.quote-details{display:none}}
-.extra-panel{margin-top:20px;padding:13px 15px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.extra-panel{margin-top:12px;padding:13px 15px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.extra-panel h2 small{font-size:11px;letter-spacing:0;text-transform:none;font-weight:600}
 .extra-panel h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 9px}
 .cab{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
 .cab label{display:block;color:var(--muted);font-size:11.5px;margin-bottom:4px;font-weight:600}
@@ -140,6 +141,15 @@ button.utility.pri{background:var(--accent);border-color:var(--accent);color:var
     <h2><span class="n">3</span>Beacon router</h2>
     <div class="opts" id="beacons"></div>
     <p class="hint" id="bchint"></p>
+  <section class="extra-panel" id="cabBox" aria-label="UTP cable for Beacon" hidden>
+    <h2>UTP 4 pair CAT6 cable <small>for Beacon</small></h2>
+    <div class="cab">
+      <div class="qty"><label for="cabM">Length (metres)</label><div class="step"><button type="button" class="utility" data-cab="-5" aria-label="5 metres less">−5</button><input id="cabM" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><button type="button" class="utility" data-cab="5" aria-label="5 metres more">+5</button></div></div>
+      <div><label for="cabR">Rate per metre (Rs)</label><input id="cabR" type="number" min="0" step="1" inputmode="numeric" value="50"></div>
+      <div class="cabamt"><label>Amount</label><b id="cabAmt">Rs 0</b></div>
+    </div>
+    <div class="opts" id="cabQuick"></div>
+  </section>
   </div>
 
   </div><!-- /retail -->
@@ -160,16 +170,6 @@ button.utility.pri{background:var(--accent);border-color:var(--accent);color:var
       <p class="hint" id="atvhint"></p>
     </div>
   </div>
-
-  <section class="extra-panel" aria-label="UTP cable">
-    <h2>UTP 4 pair CAT6 cable</h2>
-    <div class="cab">
-      <div class="qty"><label for="cabM">Length (metres)</label><div class="step"><button type="button" class="utility" data-cab="-5" aria-label="5 metres less">−5</button><input id="cabM" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><button type="button" class="utility" data-cab="5" aria-label="5 metres more">+5</button></div></div>
-      <div><label for="cabR">Rate per metre (Rs)</label><input id="cabR" type="number" min="0" step="1" inputmode="numeric" value="50"></div>
-      <div class="cabamt"><label>Amount</label><b id="cabAmt">Rs 0</b></div>
-    </div>
-    <div class="opts" id="cabQuick"></div>
-  </section>
 
   <section class="discount-panel" aria-label="Package discount">
     <div class="discount-head"><strong>Package discount <small>up to 10%</small></strong><span class="discount-value" id="discountValue">0%</span></div>
@@ -259,7 +259,8 @@ const el = id => document.getElementById(id);
 let service = "retail";                  // retail | biz
 let ont = "5G", bw = 100, tvQty = 0, box = "STB", beaconQty = 0, ti = 3;
 let bizId = BIZ[0].id, apQty = 0, atvQty = 0, discountPct = 0, cabM = 0, cabRate = 50;
-const cabLine = () => cabM > 0 ? [{k:"UTP 4 pair CAT6 cable", s:rs(cabM) + " m × Rs " + rs(cabRate) + " per metre", v:Math.round(cabM * cabRate)}] : [];
+const cabOn = () => service === "retail" ? beaconQty > 0 && !!beaconFor(ont, bw) : apQty > 0;
+const cabLine = () => cabOn() && cabM > 0 ? [{k:"UTP 4 pair CAT6 cable", s:rs(cabM) + " m × Rs " + rs(cabRate) + " per metre", v:Math.round(cabM * cabRate)}] : [];
 const discLine = fee => discountPct > 0 ? [{k:"Package discount (" + discountPct + "%)", s:"on the package charge only", v:-Math.round(fee * discountPct / 100), disc:true}] : [];
 
 const packKey = () => tvQty === 0 ? "net" : "tv" + tvQty;
@@ -378,6 +379,9 @@ function renderBiz(){
 // writes the itemised lines, grand total and the refundable split
 function paint(lines){
   CUR = lines;
+  { const bx = el("cabBox"), host = el(service === "retail" ? "bchint" : "aphint");
+    if (host.nextElementSibling !== bx) host.after(bx);
+    bx.hidden = !cabOn(); bx.querySelector("h2 small").textContent = service === "retail" ? "for Beacon" : "for access points"; }
   el("cabAmt").textContent = "Rs " + rs(Math.round(cabM * cabRate));
   const cq = el("cabQuick"); cq.textContent = "";
   [0,10,20,30,50,100].forEach(m => opt(cq, "cq-" + m, m ? m + " m" : "None", cabM === m, () => { cabM = m; el("cabM").value = m ? String(m) : ""; render(); }));
