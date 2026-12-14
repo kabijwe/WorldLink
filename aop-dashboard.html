@@ -2070,7 +2070,7 @@ $('#admList').onchange=async e=>{const s=e.target.closest('select[data-me]');if(
 $('#admList').onclick=async e=>{const b=e.target.closest('button[data-mx]');if(!b)return;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap to confirm';return}
   const r=await sb.from('aop_dashboard_members').delete().eq('email',b.dataset.mx);sync(r.error?'Not removed: '+r.error.message:'Access removed',r.error?'err':'');loadMembers()};
 const applyTheme=th=>{if(th)document.documentElement.setAttribute('data-theme',th);const dark=th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches;$('#thmL').textContent=dark?'Light mode':'Dark mode'};
-applyTheme(lsGet('r7theme'));
+applyTheme(lsGet('r7theme')||'light');
 $('#thm').onclick=()=>{const dark=$('#thmL').textContent==='Dark mode',th=dark?'dark':'light';lsSet('r7theme',th);applyTheme(th)};
 $('#recMonth').innerHTML='<option value="">No month</option>'+MN.map((n,i)=>`<option value="${i}"${i===TODAY.m?' selected':''}>${n}</option>`).join('');
 $('#recSave').onclick=()=>recUpload().catch(e=>{$('#recErr').textContent='Could not read that file: '+(e&&e.message||'')});
