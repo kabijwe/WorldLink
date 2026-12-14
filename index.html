@@ -1,193 +1,266 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <title>WorldLink Plans and Packages</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
-/* One screen: three numbered choices down the page, bill underneath. */
 :root{
-  --bg:#eef0f4; --surface:#ffffff; --surface-2:#f4f6f9;
-  --ink:#141b25; --muted:#5f6878; --line:#d5dae2;
-  --accent:#0b63b6; --accent-ink:#ffffff; --refund:#0f766e;
-  --font-ui:"Archivo","Segoe UI",system-ui,sans-serif;
-  --font-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-}
-
-:root[data-theme="dark"]{
-  --bg:#0f141b; --surface:#171e28; --surface-2:#1e2632;
-  --ink:#e7edf5; --muted:#97a3b4; --line:#2b3441;
-  --accent:#5aa9f0; --accent-ink:#061a2e; --refund:#4fd1c5;
-  color-scheme:dark;
+  --bg:#eef0f4;--surface:#fff;--surface-2:#f4f6f9;--ink:#111827;--muted:#6b7280;--line:#e2e6ec;
+  --accent:#0b63b6;--accent-soft:#eaf3fc;--accent-ink:#fff;--refund:#0f766e;--disc:#c2410c;--wa:#15803d;
+  --font:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;--num:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);line-height:1.45}
-.wrap{max-width:820px;margin:0 auto;padding-inline:16px;padding-block:24px 48px}
-h1{font-size:20px;font-weight:700;margin:0;letter-spacing:-.01em}
-.sub{color:var(--muted);font-size:12.5px;margin:3px 0 0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
 
-.block{margin-top:20px}
-.block h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}
-.n{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;
-   background:var(--accent);color:var(--accent-ink);font-family:var(--font-num);font-size:11px;font-weight:600;letter-spacing:0}
-.opts{display:flex;flex-wrap:wrap;gap:7px}
-button.opt{appearance:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);background:var(--surface);
-  border:1px solid var(--line);border-radius:8px;padding:8px 13px;cursor:pointer;white-space:nowrap}
-button.opt:hover{color:var(--ink);border-color:var(--accent)}
-button.opt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-button.opt[disabled]{opacity:.35;cursor:not-allowed}
-button.opt[disabled]:hover{color:var(--muted);border-color:var(--line)}
-button.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-button.opt .ont{font-weight:500;opacity:.75;font-size:12px}
-button.opt.qty{min-width:40px;text-align:center;font-family:var(--font-num);font-size:14px}
-.hint{font-size:11.5px;color:var(--muted);margin:7px 0 0}
+/* top */
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.toprow{display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto}
+.toprow img{height:24px;width:auto;display:block}
+.toprow .kick{font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--accent);text-transform:uppercase;border-left:1px solid var(--line);padding-left:10px;line-height:1.2}
+.toprow .sp{flex:1}
+.iconbtn{appearance:none;border:1px solid var(--line);background:var(--surface);border-radius:10px;height:38px;min-width:38px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:13px}
+.iconbtn:hover{border-color:var(--accent)}
+.badge{background:var(--accent);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;line-height:18px}
+.segs{max-width:1100px;margin:10px auto 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px}
+.seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:3px}
+.seg button{appearance:none;flex:1;border:0;background:none;border-radius:8px;padding:8px 0;font-weight:700;font-size:13px;color:var(--muted);min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(17,24,39,.15)}
+.seg .fixed{flex:1;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:var(--ink)}
 
-.bill{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:24px;overflow:hidden}
-.bill .hd{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface-2);
-  font-size:12.5px;font-weight:600;color:var(--muted)}
-.bill .hd b{color:var(--ink)}
-.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:12px 16px 0}
-.strip button{appearance:none;font:inherit;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;
-  padding:8px 4px;cursor:pointer;color:var(--muted);display:flex;flex-direction:column;gap:1px;align-items:center;min-width:0}
-.strip button:hover{color:var(--ink)}
-.strip button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--surface));color:var(--ink)}
-.strip .t{font-size:10.5px;font-weight:700;letter-spacing:.07em}
-.strip .v{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:13px;font-weight:600}
-.items{padding:10px 16px 0}
-.it{display:flex;justify-content:space-between;gap:14px;padding:6px 0;font-size:13.5px;border-bottom:1px dashed var(--line)}
-.it .k{min-width:0}
-.it .k small{display:block;font-size:11px;color:var(--muted)}
-.it .v{font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
-.it.grand{background:var(--surface-2);margin:10px -16px 0;padding:14px 16px;font-size:16px;font-weight:700;
-  border-bottom:0;border-top:1px solid var(--line)}
-.it.grand .v{font-size:21px}
-.tag{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--refund);
-  border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-left:7px;vertical-align:1px}
-.split{padding:9px 16px 13px;font-size:11.5px;color:var(--muted)}
-footer{margin-top:20px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:11.5px}
-.staff-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.staff-kicker{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--accent);margin:12px 0 0}
-h1.brand{margin:0;line-height:0}h1.brand img{height:34px;width:auto;display:block}:root[data-theme=dark] h1.brand img{filter:brightness(0) invert(1)}
-.staff-actions{display:flex;gap:7px;flex-wrap:wrap}
-button.utility{appearance:none;font:inherit;font-size:12px;font-weight:700;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
-button.utility:hover{border-color:var(--accent)}
-.staff-note{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0;color:var(--muted);font-size:12px}
-@media(max-width:520px){.staff-head{display:block}.staff-actions{margin-top:12px}}
-@media (max-width:420px){.it.grand .v{font-size:18px}}
+/* layout */
+.wrap{max-width:1100px;margin:0 auto;padding:12px 14px 210px}
+.grid{display:block}
+h2{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:16px 2px 8px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+h2 small{letter-spacing:0;text-transform:none;font-weight:600}
 
-/* Fixed administrator shortcut */
-.admin-side-button{position:fixed;right:0;top:45%;z-index:50;writing-mode:vertical-rl;transform:rotate(180deg);text-decoration:none;background:#d71920;color:#fff;font-weight:700;font-size:12px;letter-spacing:.08em;padding:14px 10px;border-radius:0 9px 9px 0;box-shadow:0 4px 18px #0003}
-.admin-side-button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-@media print{.admin-side-button{display:none}}
-.discount-panel,.quote-details{margin-top:20px;padding:13px 15px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
-.discount-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.discount-head strong{font-size:13px}.discount-head small{font-weight:500;color:var(--muted)}
-.discount-value{font:700 20px var(--font-num);color:var(--accent)}
-.discount-controls{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:center;margin-top:8px}
-.discount-controls input[type=range]{width:100%;accent-color:var(--accent)}
-.discount-controls input[type=number],.quote-fields input{width:100%;min-width:0;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:600 14px var(--font-ui)}
-.quote-details h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 9px}
-.quote-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.quote-fields label{display:block;color:var(--muted);font-size:11.5px;margin-bottom:4px;font-weight:600}
-.qbtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.qbtns .hint{margin:0}
-button.utility.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.it.disc .k,.it.disc .v{color:#c2410c;font-weight:700}
-@media(max-width:520px){.quote-fields{grid-template-columns:1fr}}
-@media print{.discount-panel,.quote-details{display:none}}
-.cabrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:8px;padding:7px 10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:12.5px}
-.cabrow .cl{font-weight:700;color:var(--ink);flex:1 1 150px;min-width:0}
-.cabrow .stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface-2)}
-.cabrow .stp button{appearance:none;border:0;background:none;color:var(--ink);font:700 14px var(--font-num);width:30px;height:30px;cursor:pointer}
-.cabrow .stp button:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
-.cabrow input{border:0;background:transparent;color:var(--ink);font:600 13.5px var(--font-num);text-align:center;width:46px;height:30px;padding:0;-moz-appearance:textfield}
-.cabrow input::-webkit-inner-spin-button{-webkit-appearance:none}
-.cabrow .rt{display:flex;align-items:center;gap:3px;color:var(--muted)}.cabrow .rt input{width:40px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);height:28px}
-.cabrow .u{color:var(--muted)}.cabrow .amt{font:700 13.5px var(--font-num);color:var(--accent);min-width:74px;text-align:right;margin-left:auto}
-@media print{.cabrow{display:none}}
+/* plan cards */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pl{appearance:none;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:1px;min-height:74px}
+.pl b{font-size:15px}
+.pl small{font-size:11.5px;color:var(--muted)}
+.pl i{font-style:normal;font-weight:700;font-size:13.5px;margin-top:3px}
+.pl[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);padding:9px 11px}
+.pl[aria-pressed="true"] i{color:var(--accent)}
+.pl .ex{font-size:11px;color:var(--muted);font-family:var(--num)}
+.pl s{color:var(--muted);font-weight:500;font-size:11.5px;margin-left:4px}
+
+/* add-ons */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.ar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--surface-2);min-height:58px}
+.ar:last-child{border-bottom:0}
+.ar .l{flex:1;min-width:0}
+.ar .l b{font-weight:600;font-size:14px;display:block}
+.ar .l small{display:block;color:var(--muted);font-size:11.5px}
+.ar.off{opacity:.5}
+.ar.sub{background:var(--surface-2);padding-left:22px}
+.ar.sub:last-child{border-radius:0 0 12px 12px}
+.st{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);flex:none}
+.st button{appearance:none;border:0;background:none;width:38px;height:38px;font-size:18px;font-weight:700;color:var(--accent);border-radius:9px}
+.st button:disabled{color:var(--line);cursor:default}
+.st button:not(:disabled):active{background:var(--accent-soft)}
+.st output,.st input{width:40px;text-align:center;font:700 15px var(--num);border:0;background:transparent;padding:0;height:38px;line-height:38px;display:block}
+@media(max-width:420px){.toprow .kick{display:none}}
+.st input{width:52px;-moz-appearance:textfield}.st input::-webkit-inner-spin-button{-webkit-appearance:none}
+.st .u{font-size:11px;color:var(--muted);margin-right:6px}
+.rate{display:inline-flex;align-items:center;gap:3px;margin-top:2px}
+.rate input{width:46px;height:24px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);text-align:center;font:600 12px var(--num);padding:0}
+.mini{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:2px;flex:none}
+.mini button{appearance:none;border:0;background:none;border-radius:7px;padding:6px 10px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.mini button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 2px rgba(17,24,39,.15)}
+
+/* discount */
+.chips{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.chip{appearance:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;color:var(--ink);min-height:38px}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chips .other{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 10px;min-height:38px;font-size:12.5px;color:var(--muted)}
+.chips .other input{width:44px;border:0;background:transparent;font:700 13px var(--num);text-align:right;padding:0}
+.note{font-size:11.5px;color:var(--muted);margin:7px 2px 0}
+
+/* bill (sheet on phone, side panel on computer) */
+.bill .hd{font-weight:700;font-size:14.5px;margin-bottom:8px}
+.items{display:grid}
+.it{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.it .k small{display:block;color:var(--muted);font-size:11px}
+.it .v{font-family:var(--num);white-space:nowrap}
+.it.disc .k,.it.disc .v{color:var(--disc);font-weight:700}
+.tag{font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--refund);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:1px}
+.it.grand{border:0;border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:800;font-size:16px}
+.it.grand .v{font-size:18px}
+.split{font-size:12px;color:var(--muted);margin:8px 0 0}
+
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(17,24,39,.08);padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+.bar .in{max-width:1100px;margin:0 auto}
+.bar .sum{appearance:none;border:0;background:none;padding:0;width:100%;text-align:left;display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:baseline}
+.bar .what{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .more{font-size:12px;color:var(--accent);font-weight:700}
+.bar .tot{font:800 24px var(--font)}
+.bar .ref{font-size:11.5px;color:var(--muted);text-align:right}
+.acts{display:grid;grid-template-columns:1fr 1fr 48px;gap:8px;margin-top:9px}
+.btn{appearance:none;border:1px solid transparent;border-radius:11px;min-height:44px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
+.btn.pri{background:var(--accent);color:#fff}
+.btn.sec{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+.btn.wa{background:var(--wa);color:#fff}
+.btn.ghost{background:none;border-color:var(--line)}
+.btn.sm{min-height:34px;font-size:12.5px;border-radius:9px;padding:0 10px}
+
+/* sheets */
+.dim{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--surface);border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:10px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+.sheet .grab{width:42px;height:4px;background:var(--line);border-radius:9px;margin:0 auto 10px}
+.sheet .sh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sheet .sh b{flex:1;font-size:16px}
+.fields{display:grid;gap:9px}
+.fields label{display:grid;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
+.fields input{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:0 12px;font-size:15px;color:var(--ink)}
+.recent{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.recent button{appearance:none;border:0;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.msg{font-size:12.5px;color:var(--muted);min-height:1.3em;margin-top:8px}
+.ql{display:grid;gap:8px}
+.qi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.qi .r1{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.qi small{color:var(--muted);font-size:12px}
+.qi .r3{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.menu{position:absolute;right:14px;top:calc(100% - 4px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:6px;display:grid;min-width:190px;z-index:30}
+.menu button,.menu a{appearance:none;border:0;background:none;text-align:left;padding:10px 12px;border-radius:8px;font-weight:600;font-size:13.5px;color:var(--ink);text-decoration:none}
+.menu button:hover,.menu a:hover{background:var(--surface-2)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:170px;background:#111827;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.side{display:none}
+footer{font-size:11.5px;color:var(--muted);margin:18px 2px 0}
+
+/* computer: choices left, bill right */
+@media(min-width:900px){
+  .wrap{padding-bottom:40px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+  .plans{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .side{display:block;position:sticky;top:132px}
+  .side .card{padding:14px 16px}
+  .side .tot{font:800 26px var(--font);display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
+  .side .acts{grid-template-columns:1fr 1fr}
+  .side .acts .wa{grid-column:1/-1}
+  .bar{display:none}
+  .sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(520px,94vw);border-radius:18px}
+  .sheet .grab{display:none}
+  .toast{bottom:30px}
+}
+@media print{
+  .top,.bar,.dim,.sheet,.wrap>.grid>.choose,footer{display:none!important}
+  .side{display:block!important}
+}
 </style>
-
-<a class="admin-side-button" id="adminSideButton" href="./admin.html" aria-label="Open administrator dashboard">ADMIN</a>
-
-<div class="wrap">
-  <header class="staff-head">
-    <div>
-      <h1 class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMjcwIDQ1MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJXb3JsZExpbmsiPjxwYXRoIGZpbGw9IiMwMDY2YjMiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTIwMSw0MDVDMTc1LDM5OSAxNjksMzk4IDE1OCwzOTNDMTQ1LDM4NyAxMjYsMzc3IDExNywzNzBDMTA5LDM2MyA4NiwzNDAgODEsMzMzQzY1LDMxMSA1MywyODMgNTAsMjYyQzQ5LDI1NiA0NywyNDcgNDYsMjQyQzQ0LDIyOSA0NSwyMTUgNDgsMTk4QzQ5LDE5MiA1MCwxODQgNTEsMTgwQzUyLDE3NiA1NCwxNzAgNTYsMTY2QzU3LDE2MSA2MCwxNTUgNjEsMTUzQzYxLDE1MSA2NSwxNDQgNjgsMTM4Qzg1LDEwNyAxMDYsODYgMTM2LDY4QzE0NSw2MyAxNDksNjEgMTY3LDUzQzE4MSw0OCAxOTQsNDggMTk2LDU1QzE5Nyw1NyAxOTcsODYgMTk4LDE1MUMxOTgsMjU1IDE5NywyNDkgMjA0LDI1M0MyMDcsMjU0IDIxNCwyNTUgMzAyLDI1NUMzOTUsMjU1IDM5NiwyNTYgMzk5LDI1OEM0MDMsMjYxIDQwNCwyNjQgNDAxLDI3N0MzODcsMzMyIDMzMCwzODggMjcyLDQwMUMyNjYsNDAyIDI1Nyw0MDQgMjUyLDQwNUMyNDAsNDA4IDIxMyw0MDggMjAxLDQwNVpNNTY4LDM1MUM1NjEsMzQ5IDU1NSwzMzYgNTUwLDMxM0M1NDksMzA3IDU0NywyOTggNTQ1LDI5NEM1NDQsMjkwIDU0MiwyODEgNTQwLDI3NEM1MzksMjY4IDUzNywyNTkgNTM2LDI1NkM1MzQsMjUyIDUzMiwyNDUgNTMxLDIzOEM1MzAsMjMyIDUyNywyMjMgNTI1LDIxN0M1MjQsMjExIDUyMSwyMDMgNTIxLDE5OEM1MjAsMTkzIDUxOCwxODUgNTE2LDE4MEM1MTQsMTc2IDUxMiwxNjcgNTExLDE2MkM1MTAsMTU2IDUwNywxNDcgNTA2LDE0MUM1MDEsMTI2IDQ5OCwxMDggNDk5LDEwNEM1MDIsOTkgNTA1LDk4IDUzMCw5OEM1NTIsOTggNTU0LDk5IDU1NywxMDFDNTY0LDEwNSA1NjYsMTEwIDU2OSwxMjhDNTY5LDEzNCA1NzIsMTQ3IDU3NCwxNTZDNTc2LDE2NCA1NzksMTc2IDU4MCwxODJDNTgwLDE4NyA1ODMsMTk4IDU4NSwyMDZDNTg2LDIxMyA1ODksMjI1IDU4OSwyMzFDNTkxLDI0NCA1OTMsMjQ4IDU5NSwyNDhDNjAwLDI0OCA2MDcsMjI5IDYxMSwyMDlDNjExLDIwMyA2MTQsMTkzIDYxNiwxODdDNjE4LDE4MSA2MjAsMTcxIDYyMSwxNjdDNjIyLDE2MiA2MjQsMTUzIDYyNSwxNDhDNjI3LDE0MiA2MzAsMTMzIDYzMCwxMjhDNjM1LDEwMSA2MzksOTggNjY4LDk4QzY5Myw5OSA2OTUsMTAxIDY5OSwxMjJDNzAwLDEyOSA3MDMsMTM5IDcwNSwxNDRDNzA2LDE1MCA3MDksMTU5IDcwOSwxNjVDNzEwLDE3MSA3MTMsMTgwIDcxNCwxODZDNzE2LDE5MiA3MTksMjAxIDcxOSwyMDZDNzIyLDIyMyA3MzAsMjQ4IDczMywyNDlDNzM3LDI1MSA3MzksMjQ2IDc0MSwyMzJDNzQyLDIyMiA3NDMsMjE4IDc0NywyMDVDNzQ4LDIwMCA3NTAsMTkwIDc1MSwxODNDNzUyLDE3NiA3NTQsMTY1IDc1NiwxNTlDNzU4LDE1MyA3NjAsMTQzIDc2MCwxMzdDNzYyLDEyMyA3NjYsMTEwIDc2OCwxMDZDNzczLDk5IDc3NSw5OCA4MDAsOThDODM1LDk4IDgzNCw5OCA4MzAsMTIzQzgyOCwxMzAgODI2LDEzOSA4MjQsMTQ0QzgyMiwxNDggODIwLDE1NiA4MTksMTYxQzgxOSwxNjYgODE2LDE3NSA4MTQsMTgxQzgxMywxODcgODEwLDE5NiA4MDksMjAxQzgwOSwyMDUgODA2LDIxNCA4MDQsMjIwQzgwMywyMjYgODAwLDIzNSA3OTksMjQxQzc5OCwyNDYgNzk2LDI1NSA3OTQsMjU5Qzc5MywyNjQgNzkwLDI3MiA3ODksMjc3Qzc4OCwyODIgNzg2LDI5MSA3ODQsMjk2Qzc4MiwzMDIgNzgwLDMxMCA3NzksMzE1Qzc3OCwzMjYgNzc0LDMzOCA3NzAsMzQ0Qzc2NiwzNTIgNzYzLDM1MiA3MzYsMzUyQzcwNSwzNTEgNzA0LDM1MSA3MDAsMzMxQzY5OSwzMjYgNjk3LDMxOCA2OTUsMzEzQzY5MywzMDggNjkxLDMwMCA2OTAsMjk2QzY5MCwyOTEgNjg3LDI4MyA2ODYsMjc3QzY4NCwyNzEgNjgxLDI2MiA2ODEsMjU4QzY4MCwyNTMgNjc4LDI0NSA2NzYsMjQwQzY3NCwyMzUgNjcyLDIyOCA2NzIsMjI0QzY2OCwyMDggNjYyLDIwOSA2NTksMjI2QzY1OCwyMzAgNjU2LDIzOCA2NTQsMjQzQzY1MiwyNDcgNjUwLDI1NSA2NDksMjYwQzY0OSwyNjUgNjQ2LDI3NCA2NDQsMjgwQzY0MywyODYgNjQwLDI5NCA2MzksMjk5QzYzOSwzMDMgNjM2LDMxMiA2MzUsMzE3QzYzMywzMjMgNjMxLDMzMCA2MzAsMzM0QzYyOSwzNDIgNjI2LDM0NyA2MjEsMzUwQzYxNywzNTIgNTc0LDM1MyA1NjgsMzUxWk05MTgsMzUxQzkwMSwzNDkgOTAwLDM0OCA4ODYsMzQyQzg2OSwzMzQgODU4LDMyMiA4NDksMzA2Qzg0MiwyOTMgODQyLDI5MiA4MzksMjc0QzgzMywyMzMgODQxLDIwMiA4NjQsMTc5Qzg3NywxNjUgOTAyLDE1NCA5MjQsMTUyQzk2MywxNDggMTAwMSwxNjUgMTAxOSwxOTZDMTAyOSwyMTIgMTAzMiwyMjYgMTAzMiwyNTJDMTAzMiwyNzcgMTAzMCwyODcgMTAyMiwzMDNDMTAxMywzMjIgMTAwNCwzMzIgOTg0LDM0MUM5NjksMzQ5IDk3MCwzNDkgOTUxLDM1MUM5MzQsMzUyIDkzMywzNTIgOTE4LDM1MVpNMTA2OSwzNTFDMTA2NywzNTAgMTA2NSwzNDggMTA2NCwzNDZDMTA2MiwzNDMgMTA2MiwzNDEgMTA2MiwyNTlDMTA2MiwxODEgMTA2MiwxNzUgMTA2MywxNzNDMTA2NywxNjcgMTA2OCwxNjYgMTA5MiwxNjZMMTExNSwxNjZMMTEyMiwxNzBDMTEzMCwxNzQgMTEzMywxNzMgMTE0MSwxNjdDMTE1MywxNTcgMTE3MSwxNTQgMTE4MSwxNjBDMTE4NiwxNjMgMTE4NiwxNjYgMTE4NiwxODVDMTE4NiwyMDkgMTE4NSwyMTAgMTE2NSwyMTBDMTE1MiwyMTAgMTE0NiwyMTIgMTEzOCwyMTlDMTEyNywyMjggMTEyNywyMzAgMTEyNiwyOTNMMTEyNiwzNDVMMTEyMywzNDdDMTEyMiwzNDkgMTExOSwzNTAgMTExNiwzNTFDMTExMCwzNTIgMTA3NCwzNTIgMTA2OSwzNTFaTTEyMjMsMzUxQzEyMjIsMzUwIDEyMTksMzQ5IDEyMTcsMzQ3TDEyMTQsMzQ0TDEyMTQsMjI1TDEyMTQsMTA2TDEyMTgsMTAzQzEyMjIsOTkgMTIyOSw5OCAxMjUxLDk4QzEyNzIsOTkgMTI3NSw5OSAxMjc3LDEwNUMxMjc5LDExMCAxMjc5LDM0MCAxMjc3LDM0NUMxMjc1LDM1MSAxMjcyLDM1MSAxMjQ4LDM1MkMxMjM2LDM1MiAxMjI1LDM1MSAxMjIzLDM1MVpNMTM3MywzNTFDMTM1OSwzNDkgMTM1NSwzNDggMTM0NiwzNDJDMTMzMiwzMzMgMTMyNiwzMjYgMTMxNywzMDhDMTMwMywyODAgMTMwNCwyMjMgMTMxOCwxOTRDMTMzMiwxNjUgMTM2MiwxNDggMTM5MSwxNTJDMTQwMiwxNTMgMTQxNywxNjAgMTQyNiwxNjhDMTQzMCwxNzIgMTQzMywxNzQgMTQzNSwxNzRDMTQ0MCwxNzQgMTQ0MSwxNzIgMTQ0MSwxMzhDMTQ0MiwxMDUgMTQ0MiwxMDQgMTQ0NywxMDBDMTQ1MCw5OSAxNDUzLDk4IDE0NjksOThDMTQ5MSw5OCAxNDk4LDk5IDE1MDIsMTAzTDE1MDYsMTA2TDE1MDYsMjI0QzE1MDYsMzUzIDE1MDYsMzQ1IDE1MDAsMzQ5QzE0OTcsMzUwIDE0OTQsMzUwIDE0NzMsMzUwQzE0NDYsMzUwIDE0NDUsMzUwIDE0NDIsMzQyQzE0MzgsMzI4IDE0MzYsMzI4IDE0MjQsMzM5QzE0MTIsMzQ5IDEzOTMsMzUzIDEzNzMsMzUxWk0xNTQyLDM1MUMxNTM3LDM0OSAxNTM0LDM0NiAxNTMzLDM0MkMxNTMzLDM0MCAxNTMzLDI4NiAxNTMzLDIyMkMxNTMzLDEwOCAxNTM0LDEwNiAxNTM1LDEwNEMxNTQwLDk5IDE1NDIsOTggMTU2Nyw5OEMxNTkzLDk4IDE1OTQsOTkgMTU5OCwxMDVDMTU5OSwxMDcgMTYwMCwxMTQgMTYwMCwyMDBDMTYwMCwyNzIgMTYwMSwyOTMgMTYwMiwyOTVDMTYwNCwyOTkgMTYwNSwyOTkgMTY1MSwzMDBDMTcwOCwzMDEgMTcwNCwyOTkgMTcwNCwzMjVDMTcwNCwzNDMgMTcwNCwzNDYgMTY5OCwzNTBDMTY5MywzNTIgMTU0OCwzNTMgMTU0MiwzNTFaTTE3NDEsMzUxQzE3MzYsMzQ5IDE3MzMsMzQ2IDE3MzIsMzQyQzE3MzIsMzQwIDE3MzIsMzAyIDE3MzIsMjU3QzE3MzIsMTc2IDE3MzMsMTc1IDE3MzUsMTcyQzE3MzgsMTY3IDE3NDEsMTY3IDE3NjEsMTY2QzE3OTAsMTY2IDE3OTUsMTY3IDE3OTcsMTc5QzE3OTgsMTgzIDE3OTgsMjEyIDE3OTgsMjY0QzE3OTgsMzQyIDE3OTcsMzQzIDE3OTUsMzQ2QzE3OTEsMzUxIDE3ODksMzUxIDE3NjYsMzUyQzE3NDksMzUyIDE3NDQsMzUyIDE3NDEsMzUxWk0xODM0LDM1MEMxODI5LDM0OSAxODI2LDM0NiAxODI1LDM0MkMxODI1LDM0MCAxODI1LDMwMiAxODI1LDI1N0MxODI1LDE3NiAxODI2LDE3NSAxODI4LDE3MkMxODMyLDE2NyAxODMzLDE2NiAxODU4LDE2NkMxODgzLDE2NiAxODgzLDE2NyAxODg4LDE3NEMxODkzLDE4MCAxODk2LDE4MCAxOTA1LDE3MkMxOTE2LDE2MSAxOTI5LDE1NyAxOTQ4LDE1N0MxOTgzLDE1NyAyMDA0LDE3MyAyMDExLDIwNkwyMDEzLDIxOEwyMDEzLDI4MUMyMDE0LDM1OSAyMDE3LDM1MSAxOTgyLDM1MkMxOTU4LDM1MiAxOTU1LDM1MiAxOTUyLDM0NkMxOTUxLDM0MyAxOTUwLDMzOCAxOTUwLDI4NkwxOTUwLDIzMEwxOTQ3LDIyNEMxOTQwLDIxMyAxOTM1LDIxMCAxOTIwLDIxMEMxOTA4LDIxMCAxOTA0LDIxMSAxODk4LDIxOEMxODg5LDIyOCAxODg5LDIzMCAxODg5LDI5MUMxODg5LDM0OCAxODg5LDM0NyAxODgyLDM1MEMxODc3LDM1MyAxODQwLDM1MyAxODM0LDM1MFpNMjA1MCwzNTFDMjA0OSwzNTAgMjA0NiwzNDkgMjA0NSwzNDdMMjA0MiwzNDVMMjA0MiwyMjZDMjA0Miw5NiAyMDQyLDEwNCAyMDQ4LDEwMEMyMDUzLDk4IDIwOTIsOTggMjA5OCwxMDBDMjEwNiwxMDMgMjEwNiwxMDEgMjEwNiwxNjBDMjEwNiwyMTQgMjEwNiwyMTcgMjExMCwyMTlDMjExNCwyMjEgMjExOCwyMTggMjEyOCwyMDRDMjE0NiwxNzggMjE1OSwxNjMgMjE2NSwxNjFDMjE3MSwxNjAgMjIxMSwxNTkgMjIxNywxNjFDMjIyNSwxNjMgMjIyNSwxNjggMjIxOCwxNzdDMjIxNCwxODEgMjE4NCwyMTggMjE3MywyMzJDMjE2OSwyMzYgMjE2OSwyMzggMjE2OCwyNDJDMjE2OCwyNDkgMjE2NSwyNDQgMjE5OCwyOTRDMjIyNywzMzkgMjIyOCwzNDAgMjIyOCwzNDVDMjIyOCwzNTEgMjIyNiwzNTEgMjIwMCwzNTJDMjE4NiwzNTIgMjE3NCwzNTIgMjE3MSwzNTJDMjE2MywzNTAgMjE1NiwzNDQgMjE0NiwzMjhDMjEzNiwzMTEgMjEyMywyOTEgMjEyMCwyODlDMjExNiwyODYgMjExMSwyODcgMjEwOCwyOTJDMjEwNywyOTUgMjEwNiwyOTkgMjEwNiwzMjBDMjEwNSwzNDggMjEwNSwzNDkgMjA5NiwzNTFDMjA5MSwzNTIgMjA1NSwzNTIgMjA1MCwzNTFaTTk0OCwzMDBDOTYwLDI5NCA5NjksMjc1IDk2OSwyNTJDOTY5LDIwMSA5MjcsMTgxIDkwNywyMjJDOTAxLDIzNCA5MDAsMjQyIDkwMCwyNTZDOTAxLDI3MSA5MDcsMjg3IDkxNCwyOTRDOTIxLDMwMiA5MzYsMzA1IDk0OCwzMDBaTTE0MTgsMjk4QzE0MjMsMjk1IDE0MzIsMjg4IDE0MzYsMjgxQzE0NDIsMjcyIDE0NDMsMjM4IDE0MzcsMjI1QzE0MjgsMjA4IDE0MDksMjAwIDEzOTMsMjA4QzEzNzYsMjE2IDEzNjcsMjQwIDEzNzEsMjY0QzEzNzMsMjc3IDEzODUsMjk0IDEzOTQsMjk4QzE0MDEsMzAxIDE0MTIsMzAxIDE0MTgsMjk4Wk0yMzQsMjI1QzIzMCwyMjMgMjI4LDIyMCAyMjcsMjE2QzIyNiwyMTAgMjI2LDE4MiAyMjcsMTc3QzIyOSwxNjkgMjM2LDE2NyAyNDgsMTcxQzI3MSwxNzggMjkzLDIxNSAyNzksMjI0QzI3NiwyMjYgMjM5LDIyNyAyMzQsMjI1Wk0zMjIsMjI0QzMxNywyMjEgMzE1LDIxOCAzMTIsMjA2QzMwNywxODEgMjkxLDE2MCAyNjcsMTQ3QzI1NywxNDIgMjU1LDE0MSAyNDcsMTM5QzI0MiwxMzkgMjM3LDEzOCAyMzYsMTM3QzIyNiwxMzUgMjIzLDExOCAyMzAsMTEwQzIzNCwxMDUgMjM3LDEwNSAyNTQsMTA4QzI5NywxMTggMzI5LDE0OSAzNDIsMTkzQzM0OCwyMTQgMzQ3LDIyMSAzMzgsMjI1QzMzNCwyMjcgMzI2LDIyNiAzMjIsMjI0Wk0zODQsMjI0QzM3OSwyMjIgMzc3LDIxNyAzNzMsMTk2QzM3MCwxODAgMzY4LDE3NSAzNjQsMTY1QzM1NSwxNDUgMzM5LDEyNCAzMjMsMTExQzMxNSwxMDQgMjk5LDkzIDI5NCw5MUMyNzAsODEgMjcwLDgxIDI1Myw3OUMyMzYsNzYgMjMyLDc1IDIyOSw3MEMyMjMsNTkgMjI3LDQ1IDIzOCw0M0MyNDIsNDMgMjc3LDUwIDI4Nyw1NEMzMTEsNjMgMzE4LDY3IDMzNCw3OUMzNjcsMTA0IDM5MiwxMzkgNDAxLDE3NEM0MDksMjA0IDQwOSwyMTEgNDA3LDIxOUM0MDQsMjI1IDM5MiwyMjggMzg0LDIyNFpNMTc0MywxNDNDMTczNCwxNDEgMTczMiwxMzYgMTczMiwxMjBDMTczMiw5OSAxNzMzLDk4IDE3NjQsOThDMTc5Nyw5OCAxNzk3LDk5IDE3OTcsMTIwQzE3OTcsMTQzIDE3OTYsMTQzIDE3NjcsMTQ0QzE3NTYsMTQ0IDE3NDUsMTQzIDE3NDMsMTQzWiIvPjwvc3ZnPg==" alt="WorldLink Communications" width="170" height="34"></h1>
-      <div class="staff-kicker">PLANS AND PACKAGES</div>
-      <p class="sub">Region 7 · NBU-6 · Retail &amp; BIZ 24</p>
-    </div>
-    <div class="staff-actions">
-      <button type="button" class="utility" id="shareBtn">Share link</button>
-      <button type="button" class="utility" id="printBtn">Print</button>
-      <button type="button" class="utility pri" id="pdfBtn">Quotation PDF</button>
-    </div>
-  </header>
-
-<p class="staff-note">Choose a plan and package to prepare a quotation. All amounts are in NPR (Rs.). Rental charges include VAT where specified. Refundable deposits are shown separately.</p>
-
-  <div class="block">
-    <h2>Service</h2>
-    <div class="opts" id="kinds"></div>
-  </div>
-
-  <div id="retail">
-  <div class="block">
-    <h2><span class="n">1</span>Package</h2>
-    <div class="opts" id="plans"></div>
-  </div>
-
-  <div class="block">
-    <h2><span class="n">2</span>IPTV</h2>
-    <div class="opts" id="tvs"></div>
-    <div class="opts" id="boxes" style="margin-top:7px"></div>
-    <p class="hint" id="tvhint"></p>
-  </div>
-
-  <div class="block">
-    <h2><span class="n">3</span>Beacon router</h2>
-    <div class="opts" id="beacons"></div>
-    <p class="hint" id="bchint"></p>
-  </div>
-
-  </div><!-- /retail -->
-
-  <div id="biz" hidden>
-    <div class="block">
-      <h2><span class="n">1</span>BIZ 24 plan</h2>
-      <div class="opts" id="bizplans"></div>
-    </div>
-    <div class="block">
-      <h2><span class="n">2</span>Access points</h2>
-      <div class="opts" id="aps"></div>
-      <p class="hint" id="aphint"></p>
-    </div>
-    <div class="block">
-      <h2><span class="n">3</span>ATV</h2>
-      <div class="opts" id="batv"></div>
-      <p class="hint" id="atvhint"></p>
+</head>
+<body>
+<header class="top">
+  <div class="toprow" style="position:relative">
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMjcwIDQ1MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJXb3JsZExpbmsiPjxwYXRoIGZpbGw9IiMwMDY2YjMiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTIwMSw0MDVDMTc1LDM5OSAxNjksMzk4IDE1OCwzOTNDMTQ1LDM4NyAxMjYsMzc3IDExNywzNzBDMTA5LDM2MyA4NiwzNDAgODEsMzMzQzY1LDMxMSA1MywyODMgNTAsMjYyQzQ5LDI1NiA0NywyNDcgNDYsMjQyQzQ0LDIyOSA0NSwyMTUgNDgsMTk4QzQ5LDE5MiA1MCwxODQgNTEsMTgwQzUyLDE3NiA1NCwxNzAgNTYsMTY2QzU3LDE2MSA2MCwxNTUgNjEsMTUzQzYxLDE1MSA2NSwxNDQgNjgsMTM4Qzg1LDEwNyAxMDYsODYgMTM2LDY4QzE0NSw2MyAxNDksNjEgMTY3LDUzQzE4MSw0OCAxOTQsNDggMTk2LDU1QzE5Nyw1NyAxOTcsODYgMTk4LDE1MUMxOTgsMjU1IDE5NywyNDkgMjA0LDI1M0MyMDcsMjU0IDIxNCwyNTUgMzAyLDI1NUMzOTUsMjU1IDM5NiwyNTYgMzk5LDI1OEM0MDMsMjYxIDQwNCwyNjQgNDAxLDI3N0MzODcsMzMyIDMzMCwzODggMjcyLDQwMUMyNjYsNDAyIDI1Nyw0MDQgMjUyLDQwNUMyNDAsNDA4IDIxMyw0MDggMjAxLDQwNVpNNTY4LDM1MUM1NjEsMzQ5IDU1NSwzMzYgNTUwLDMxM0M1NDksMzA3IDU0NywyOTggNTQ1LDI5NEM1NDQsMjkwIDU0MiwyODEgNTQwLDI3NEM1MzksMjY4IDUzNywyNTkgNTM2LDI1NkM1MzQsMjUyIDUzMiwyNDUgNTMxLDIzOEM1MzAsMjMyIDUyNywyMjMgNTI1LDIxN0M1MjQsMjExIDUyMSwyMDMgNTIxLDE5OEM1MjAsMTkzIDUxOCwxODUgNTE2LDE4MEM1MTQsMTc2IDUxMiwxNjcgNTExLDE2MkM1MTAsMTU2IDUwNywxNDcgNTA2LDE0MUM1MDEsMTI2IDQ5OCwxMDggNDk5LDEwNEM1MDIsOTkgNTA1LDk4IDUzMCw5OEM1NTIsOTggNTU0LDk5IDU1NywxMDFDNTY0LDEwNSA1NjYsMTEwIDU2OSwxMjhDNTY5LDEzNCA1NzIsMTQ3IDU3NCwxNTZDNTc2LDE2NCA1NzksMTc2IDU4MCwxODJDNTgwLDE4NyA1ODMsMTk4IDU4NSwyMDZDNTg2LDIxMyA1ODksMjI1IDU4OSwyMzFDNTkxLDI0NCA1OTMsMjQ4IDU5NSwyNDhDNjAwLDI0OCA2MDcsMjI5IDYxMSwyMDlDNjExLDIwMyA2MTQsMTkzIDYxNiwxODdDNjE4LDE4MSA2MjAsMTcxIDYyMSwxNjdDNjIyLDE2MiA2MjQsMTUzIDYyNSwxNDhDNjI3LDE0MiA2MzAsMTMzIDYzMCwxMjhDNjM1LDEwMSA2MzksOTggNjY4LDk4QzY5Myw5OSA2OTUsMTAxIDY5OSwxMjJDNzAwLDEyOSA3MDMsMTM5IDcwNSwxNDRDNzA2LDE1MCA3MDksMTU5IDcwOSwxNjVDNzEwLDE3MSA3MTMsMTgwIDcxNCwxODZDNzE2LDE5MiA3MTksMjAxIDcxOSwyMDZDNzIyLDIyMyA3MzAsMjQ4IDczMywyNDlDNzM3LDI1MSA3MzksMjQ2IDc0MSwyMzJDNzQyLDIyMiA3NDMsMjE4IDc0NywyMDVDNzQ4LDIwMCA3NTAsMTkwIDc1MSwxODNDNzUyLDE3NiA3NTQsMTY1IDc1NiwxNTlDNzU4LDE1MyA3NjAsMTQzIDc2MCwxMzdDNzYyLDEyMyA3NjYsMTEwIDc2OCwxMDZDNzczLDk5IDc3NSw5OCA4MDAsOThDODM1LDk4IDgzNCw5OCA4MzAsMTIzQzgyOCwxMzAgODI2LDEzOSA4MjQsMTQ0QzgyMiwxNDggODIwLDE1NiA4MTksMTYxQzgxOSwxNjYgODE2LDE3NSA4MTQsMTgxQzgxMywxODcgODEwLDE5NiA4MDksMjAxQzgwOSwyMDUgODA2LDIxNCA4MDQsMjIwQzgwMywyMjYgODAwLDIzNSA3OTksMjQxQzc5OCwyNDYgNzk2LDI1NSA3OTQsMjU5Qzc5MywyNjQgNzkwLDI3MiA3ODksMjc3Qzc4OCwyODIgNzg2LDI5MSA3ODQsMjk2Qzc4MiwzMDIgNzgwLDMxMCA3NzksMzE1Qzc3OCwzMjYgNzc0LDMzOCA3NzAsMzQ0Qzc2NiwzNTIgNzYzLDM1MiA3MzYsMzUyQzcwNSwzNTEgNzA0LDM1MSA3MDAsMzMxQzY5OSwzMjYgNjk3LDMxOCA2OTUsMzEzQzY5MywzMDggNjkxLDMwMCA2OTAsMjk2QzY5MCwyOTEgNjg3LDI4MyA2ODYsMjc3QzY4NCwyNzEgNjgxLDI2MiA2ODEsMjU4QzY4MCwyNTMgNjc4LDI0NSA2NzYsMjQwQzY3NCwyMzUgNjcyLDIyOCA2NzIsMjI0QzY2OCwyMDggNjYyLDIwOSA2NTksMjI2QzY1OCwyMzAgNjU2LDIzOCA2NTQsMjQzQzY1MiwyNDcgNjUwLDI1NSA2NDksMjYwQzY0OSwyNjUgNjQ2LDI3NCA2NDQsMjgwQzY0MywyODYgNjQwLDI5NCA2MzksMjk5QzYzOSwzMDMgNjM2LDMxMiA2MzUsMzE3QzYzMywzMjMgNjMxLDMzMCA2MzAsMzM0QzYyOSwzNDIgNjI2LDM0NyA2MjEsMzUwQzYxNywzNTIgNTc0LDM1MyA1NjgsMzUxWk05MTgsMzUxQzkwMSwzNDkgOTAwLDM0OCA4ODYsMzQyQzg2OSwzMzQgODU4LDMyMiA4NDksMzA2Qzg0MiwyOTMgODQyLDI5MiA4MzksMjc0QzgzMywyMzMgODQxLDIwMiA4NjQsMTc5Qzg3NywxNjUgOTAyLDE1NCA5MjQsMTUyQzk2MywxNDggMTAwMSwxNjUgMTAxOSwxOTZDMTAyOSwyMTIgMTAzMiwyMjYgMTAzMiwyNTJDMTAzMiwyNzcgMTAzMCwyODcgMTAyMiwzMDNDMTAxMywzMjIgMTAwNCwzMzIgOTg0LDM0MUM5NjksMzQ5IDk3MCwzNDkgOTUxLDM1MUM5MzQsMzUyIDkzMywzNTIgOTE4LDM1MVpNMTA2OSwzNTFDMTA2NywzNTAgMTA2NSwzNDggMTA2NCwzNDZDMTA2MiwzNDMgMTA2MiwzNDEgMTA2MiwyNTlDMTA2MiwxODEgMTA2MiwxNzUgMTA2MywxNzNDMTA2NywxNjcgMTA2OCwxNjYgMTA5MiwxNjZMMTExNSwxNjZMMTEyMiwxNzBDMTEzMCwxNzQgMTEzMywxNzMgMTE0MSwxNjdDMTE1MywxNTcgMTE3MSwxNTQgMTE4MSwxNjBDMTE4NiwxNjMgMTE4NiwxNjYgMTE4NiwxODVDMTE4NiwyMDkgMTE4NSwyMTAgMTE2NSwyMTBDMTE1MiwyMTAgMTE0NiwyMTIgMTEzOCwyMTlDMTEyNywyMjggMTEyNywyMzAgMTEyNiwyOTNMMTEyNiwzNDVMMTEyMywzNDdDMTEyMiwzNDkgMTExOSwzNTAgMTExNiwzNTFDMTExMCwzNTIgMTA3NCwzNTIgMTA2OSwzNTFaTTEyMjMsMzUxQzEyMjIsMzUwIDEyMTksMzQ5IDEyMTcsMzQ3TDEyMTQsMzQ0TDEyMTQsMjI1TDEyMTQsMTA2TDEyMTgsMTAzQzEyMjIsOTkgMTIyOSw5OCAxMjUxLDk4QzEyNzIsOTkgMTI3NSw5OSAxMjc3LDEwNUMxMjc5LDExMCAxMjc5LDM0MCAxMjc3LDM0NUMxMjc1LDM1MSAxMjcyLDM1MSAxMjQ4LDM1MkMxMjM2LDM1MiAxMjI1LDM1MSAxMjIzLDM1MVpNMTM3MywzNTFDMTM1OSwzNDkgMTM1NSwzNDggMTM0NiwzNDJDMTMzMiwzMzMgMTMyNiwzMjYgMTMxNywzMDhDMTMwMywyODAgMTMwNCwyMjMgMTMxOCwxOTRDMTMzMiwxNjUgMTM2MiwxNDggMTM5MSwxNTJDMTQwMiwxNTMgMTQxNywxNjAgMTQyNiwxNjhDMTQzMCwxNzIgMTQzMywxNzQgMTQzNSwxNzRDMTQ0MCwxNzQgMTQ0MSwxNzIgMTQ0MSwxMzhDMTQ0MiwxMDUgMTQ0MiwxMDQgMTQ0NywxMDBDMTQ1MCw5OSAxNDUzLDk4IDE0NjksOThDMTQ5MSw5OCAxNDk4LDk5IDE1MDIsMTAzTDE1MDYsMTA2TDE1MDYsMjI0QzE1MDYsMzUzIDE1MDYsMzQ1IDE1MDAsMzQ5QzE0OTcsMzUwIDE0OTQsMzUwIDE0NzMsMzUwQzE0NDYsMzUwIDE0NDUsMzUwIDE0NDIsMzQyQzE0MzgsMzI4IDE0MzYsMzI4IDE0MjQsMzM5QzE0MTIsMzQ5IDEzOTMsMzUzIDEzNzMsMzUxWk0xNTQyLDM1MUMxNTM3LDM0OSAxNTM0LDM0NiAxNTMzLDM0MkMxNTMzLDM0MCAxNTMzLDI4NiAxNTMzLDIyMkMxNTMzLDEwOCAxNTM0LDEwNiAxNTM1LDEwNEMxNTQwLDk5IDE1NDIsOTggMTU2Nyw5OEMxNTkzLDk4IDE1OTQsOTkgMTU5OCwxMDVDMTU5OSwxMDcgMTYwMCwxMTQgMTYwMCwyMDBDMTYwMCwyNzIgMTYwMSwyOTMgMTYwMiwyOTVDMTYwNCwyOTkgMTYwNSwyOTkgMTY1MSwzMDBDMTcwOCwzMDEgMTcwNCwyOTkgMTcwNCwzMjVDMTcwNCwzNDMgMTcwNCwzNDYgMTY5OCwzNTBDMTY5MywzNTIgMTU0OCwzNTMgMTU0MiwzNTFaTTE3NDEsMzUxQzE3MzYsMzQ5IDE3MzMsMzQ2IDE3MzIsMzQyQzE3MzIsMzQwIDE3MzIsMzAyIDE3MzIsMjU3QzE3MzIsMTc2IDE3MzMsMTc1IDE3MzUsMTcyQzE3MzgsMTY3IDE3NDEsMTY3IDE3NjEsMTY2QzE3OTAsMTY2IDE3OTUsMTY3IDE3OTcsMTc5QzE3OTgsMTgzIDE3OTgsMjEyIDE3OTgsMjY0QzE3OTgsMzQyIDE3OTcsMzQzIDE3OTUsMzQ2QzE3OTEsMzUxIDE3ODksMzUxIDE3NjYsMzUyQzE3NDksMzUyIDE3NDQsMzUyIDE3NDEsMzUxWk0xODM0LDM1MEMxODI5LDM0OSAxODI2LDM0NiAxODI1LDM0MkMxODI1LDM0MCAxODI1LDMwMiAxODI1LDI1N0MxODI1LDE3NiAxODI2LDE3NSAxODI4LDE3MkMxODMyLDE2NyAxODMzLDE2NiAxODU4LDE2NkMxODgzLDE2NiAxODgzLDE2NyAxODg4LDE3NEMxODkzLDE4MCAxODk2LDE4MCAxOTA1LDE3MkMxOTE2LDE2MSAxOTI5LDE1NyAxOTQ4LDE1N0MxOTgzLDE1NyAyMDA0LDE3MyAyMDExLDIwNkwyMDEzLDIxOEwyMDEzLDI4MUMyMDE0LDM1OSAyMDE3LDM1MSAxOTgyLDM1MkMxOTU4LDM1MiAxOTU1LDM1MiAxOTUyLDM0NkMxOTUxLDM0MyAxOTUwLDMzOCAxOTUwLDI4NkwxOTUwLDIzMEwxOTQ3LDIyNEMxOTQwLDIxMyAxOTM1LDIxMCAxOTIwLDIxMEMxOTA4LDIxMCAxOTA0LDIxMSAxODk4LDIxOEMxODg5LDIyOCAxODg5LDIzMCAxODg5LDI5MUMxODg5LDM0OCAxODg5LDM0NyAxODgyLDM1MEMxODc3LDM1MyAxODQwLDM1MyAxODM0LDM1MFpNMjA1MCwzNTFDMjA0OSwzNTAgMjA0NiwzNDkgMjA0NSwzNDdMMjA0MiwzNDVMMjA0MiwyMjZDMjA0Miw5NiAyMDQyLDEwNCAyMDQ4LDEwMEMyMDUzLDk4IDIwOTIsOTggMjA5OCwxMDBDMjEwNiwxMDMgMjEwNiwxMDEgMjEwNiwxNjBDMjEwNiwyMTQgMjEwNiwyMTcgMjExMCwyMTlDMjExNCwyMjEgMjExOCwyMTggMjEyOCwyMDRDMjE0NiwxNzggMjE1OSwxNjMgMjE2NSwxNjFDMjE3MSwxNjAgMjIxMSwxNTkgMjIxNywxNjFDMjIyNSwxNjMgMjIyNSwxNjggMjIxOCwxNzdDMjIxNCwxODEgMjE4NCwyMTggMjE3MywyMzJDMjE2OSwyMzYgMjE2OSwyMzggMjE2OCwyNDJDMjE2OCwyNDkgMjE2NSwyNDQgMjE5OCwyOTRDMjIyNywzMzkgMjIyOCwzNDAgMjIyOCwzNDVDMjIyOCwzNTEgMjIyNiwzNTEgMjIwMCwzNTJDMjE4NiwzNTIgMjE3NCwzNTIgMjE3MSwzNTJDMjE2MywzNTAgMjE1NiwzNDQgMjE0NiwzMjhDMjEzNiwzMTEgMjEyMywyOTEgMjEyMCwyODlDMjExNiwyODYgMjExMSwyODcgMjEwOCwyOTJDMjEwNywyOTUgMjEwNiwyOTkgMjEwNiwzMjBDMjEwNSwzNDggMjEwNSwzNDkgMjA5NiwzNTFDMjA5MSwzNTIgMjA1NSwzNTIgMjA1MCwzNTFaTTk0OCwzMDBDOTYwLDI5NCA5NjksMjc1IDk2OSwyNTJDOTY5LDIwMSA5MjcsMTgxIDkwNywyMjJDOTAxLDIzNCA5MDAsMjQyIDkwMCwyNTZDOTAxLDI3MSA5MDcsMjg3IDkxNCwyOTRDOTIxLDMwMiA5MzYsMzA1IDk0OCwzMDBaTTE0MTgsMjk4QzE0MjMsMjk1IDE0MzIsMjg4IDE0MzYsMjgxQzE0NDIsMjcyIDE0NDMsMjM4IDE0MzcsMjI1QzE0MjgsMjA4IDE0MDksMjAwIDEzOTMsMjA4QzEzNzYsMjE2IDEzNjcsMjQwIDEzNzEsMjY0QzEzNzMsMjc3IDEzODUsMjk0IDEzOTQsMjk4QzE0MDEsMzAxIDE0MTIsMzAxIDE0MTgsMjk4Wk0yMzQsMjI1QzIzMCwyMjMgMjI4LDIyMCAyMjcsMjE2QzIyNiwyMTAgMjI2LDE4MiAyMjcsMTc3QzIyOSwxNjkgMjM2LDE2NyAyNDgsMTcxQzI3MSwxNzggMjkzLDIxNSAyNzksMjI0QzI3NiwyMjYgMjM5LDIyNyAyMzQsMjI1Wk0zMjIsMjI0QzMxNywyMjEgMzE1LDIxOCAzMTIsMjA2QzMwNywxODEgMjkxLDE2MCAyNjcsMTQ3QzI1NywxNDIgMjU1LDE0MSAyNDcsMTM5QzI0MiwxMzkgMjM3LDEzOCAyMzYsMTM3QzIyNiwxMzUgMjIzLDExOCAyMzAsMTEwQzIzNCwxMDUgMjM3LDEwNSAyNTQsMTA4QzI5NywxMTggMzI5LDE0OSAzNDIsMTkzQzM0OCwyMTQgMzQ3LDIyMSAzMzgsMjI1QzMzNCwyMjcgMzI2LDIyNiAzMjIsMjI0Wk0zODQsMjI0QzM3OSwyMjIgMzc3LDIxNyAzNzMsMTk2QzM3MCwxODAgMzY4LDE3NSAzNjQsMTY1QzM1NSwxNDUgMzM5LDEyNCAzMjMsMTExQzMxNSwxMDQgMjk5LDkzIDI5NCw5MUMyNzAsODEgMjcwLDgxIDI1Myw3OUMyMzYsNzYgMjMyLDc1IDIyOSw3MEMyMjMsNTkgMjI3LDQ1IDIzOCw0M0MyNDIsNDMgMjc3LDUwIDI4Nyw1NEMzMTEsNjMgMzE4LDY3IDMzNCw3OUMzNjcsMTA0IDM5MiwxMzkgNDAxLDE3NEM0MDksMjA0IDQwOSwyMTEgNDA3LDIxOUM0MDQsMjI1IDM5MiwyMjggMzg0LDIyNFpNMTc0MywxNDNDMTczNCwxNDEgMTczMiwxMzYgMTczMiwxMjBDMTczMiw5OSAxNzMzLDk4IDE3NjQsOThDMTc5Nyw5OCAxNzk3LDk5IDE3OTcsMTIwQzE3OTcsMTQzIDE3OTYsMTQzIDE3NjcsMTQ0QzE3NTYsMTQ0IDE3NDUsMTQzIDE3NDMsMTQzWiIvPjwvc3ZnPg==" alt="WorldLink" width="120" height="24">
+    <span class="kick">Plans and<br>packages</span>
+    <span class="sp"></span>
+    <button type="button" class="iconbtn" id="savedBtn" aria-label="Saved quotes">Saved <span class="badge" id="savedN" hidden></span></button>
+    <button type="button" class="iconbtn" id="menuBtn" aria-label="More options" aria-expanded="false">⋯</button>
+    <div class="menu" id="menu" hidden>
+      <button type="button" id="mShare">Share this page</button>
+      <button type="button" id="mPrint">Print</button>
+      <button type="button" id="mReset">Start a new quote</button>
+      <a href="./admin.html">Admin</a>
     </div>
   </div>
+  <div class="segs">
+    <div class="seg" id="svc" role="group" aria-label="Service"></div>
+    <div class="seg" id="terms" role="group" aria-label="Subscription term"></div>
+  </div>
+</header>
 
-  <section class="discount-panel" aria-label="Package discount">
-    <div class="discount-head"><strong>Package discount <small>up to 10%</small></strong><span class="discount-value" id="discountValue">0%</span></div>
-    <div class="discount-controls"><input id="discountSlider" type="range" min="0" max="10" step="0.5" value="0" aria-label="Discount percentage, up to 10 percent"><input id="discountInput" type="number" min="0" max="10" step="0.5" value="0" inputmode="decimal" aria-label="Discount percentage"></div>
-    <p class="hint">Applies to the package charge only. Rentals, drop-wire, TV, Beacon, AP charges and refundable deposits are not discounted.</p>
-  </section>
+<main class="wrap">
+  <div class="grid">
+    <div class="choose">
+      <h2><span id="planH">Plan</span><small id="planS"></small></h2>
+      <div class="plans" id="plans"></div>
 
-  <section class="quote-details" aria-label="Quotation details">
-    <h2>Quotation for</h2>
-    <div class="quote-fields">
-      <div><label for="qOrg">Organisation name</label><input id="qOrg" type="text" maxlength="100" placeholder="e.g. Saino Hotel"></div>
-      <div><label for="qPerson">Contact person</label><input id="qPerson" type="text" maxlength="80" placeholder="Person's name"></div>
-      <div><label for="qLoc">Location</label><input id="qLoc" type="text" maxlength="100" placeholder="e.g. Amargadhi-5, Dadeldhura"></div>
-      <div><label for="qPhone">Contact number</label><input id="qPhone" type="tel" maxlength="30" placeholder="Phone number"></div>
+      <h2><span>Add-ons</span></h2>
+      <div class="card" id="addons"></div>
+      <p class="note" id="addNote"></p>
+
+      <h2><span>Discount on package</span><small>up to 10%</small></h2>
+      <div class="chips" id="disc"></div>
+      <p class="note">Applies to the package charge only. Rentals, drop-wire, TV, Beacon, AP, cable charges and refundable deposits are not discounted.</p>
+
+      <footer>The refundable deposit is returned to the customer once the device is returned to the company in working condition. Package charge, rentals, drop-wire and cable charges are not refundable. All amounts in Nepali Rupees and include 13% VAT; package prices before VAT match the WorldLink website.</footer>
     </div>
-    <div class="qbtns"><button type="button" class="utility pri" id="pdfBtn2">Download quotation PDF</button><span class="hint" id="pdfMsg"></span></div>
-  </section>
 
-  <section class="bill">
-    <div class="hd" id="billhd"></div>
-    <div class="strip" id="strip"></div>
-    <div class="items" id="items"></div>
-    <p class="split" id="split"></p>
-  </section>
+    <aside class="side" aria-label="Bill">
+      <div class="card bill">
+        <div class="hd" id="sHd"></div>
+        <div class="items" id="sItems"></div>
+        <p class="split" id="sSplit"></p>
+        <div class="acts" style="margin-top:12px">
+          <button type="button" class="btn pri" data-act="pdf">Quotation PDF</button>
+          <button type="button" class="btn sec" data-act="save">Save quote</button>
+          <button type="button" class="btn wa" data-act="wa">Send on WhatsApp</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
 
-  <footer>The refundable deposit is returned to the customer once the device is returned to the company in working condition. Package charge, rentals, drop-wire and cable charges are not refundable.</footer>
+<div class="bar" id="bar">
+  <div class="in">
+    <button type="button" class="sum" id="sumBtn" aria-label="See the full breakdown">
+      <span class="what" id="bWhat"></span><span class="more">See breakdown ▴</span>
+      <span class="tot num" id="bTot"></span><span class="ref" id="bRef"></span>
+    </button>
+    <div class="acts">
+      <button type="button" class="btn pri" data-act="pdf">Quotation PDF</button>
+      <button type="button" class="btn sec" data-act="save">Save quote</button>
+      <button type="button" class="btn wa" data-act="wa" aria-label="Send on WhatsApp">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2s.2-1.1.1-1.2l-.4-.2z"/></svg>
+      </button>
+    </div>
+  </div>
 </div>
+
+<div class="dim" id="dim" hidden></div>
+
+<section class="sheet" id="shBill" hidden role="dialog" aria-label="Breakdown">
+  <div class="grab"></div>
+  <div class="sh"><b id="bHd"></b><button type="button" class="btn ghost sm" data-close>Close</button></div>
+  <div class="items" id="bItems"></div>
+  <p class="split" id="bSplit"></p>
+</section>
+
+<section class="sheet" id="shQuote" hidden role="dialog" aria-label="Quotation for">
+  <div class="grab"></div>
+  <div class="sh"><b>Quotation for</b><button type="button" class="btn ghost sm" data-close>Close</button></div>
+  <div class="recent" id="recent"></div>
+  <div class="fields">
+    <label>Organisation name<input id="qOrg" maxlength="100" placeholder="e.g. Saino Hotel" autocomplete="organization"></label>
+    <label>Contact person<input id="qPerson" maxlength="80" placeholder="Person's name" autocomplete="name"></label>
+    <label>Location<input id="qLoc" maxlength="100" placeholder="e.g. Amargadhi-5, Dadeldhura"></label>
+    <label>Contact number<input id="qPhone" type="tel" maxlength="20" placeholder="98XXXXXXXX" autocomplete="tel"></label>
+  </div>
+  <div class="two">
+    <button type="button" class="btn pri" id="qPdf">Download PDF</button>
+    <button type="button" class="btn wa" id="qWa">Send on WhatsApp</button>
+  </div>
+  <p class="msg" id="qMsg" role="status"></p>
+</section>
+
+<section class="sheet" id="shSaved" hidden role="dialog" aria-label="Saved quotes">
+  <div class="grab"></div>
+  <div class="sh"><b>Saved quotes</b><button type="button" class="btn ghost sm" data-close>Close</button></div>
+  <p class="note" style="margin:0 0 10px">Saved on this phone or computer only.</p>
+  <div class="ql" id="qList"></div>
+</section>
+
+<div class="toast" id="toast" hidden role="status"></div>
 
 <script>
 const TERMS = [{k:"1M",m:1},{k:"3M",m:3},{k:"6M",m:6},{k:"12M",m:12}];
@@ -244,318 +317,348 @@ const BIZ = [
 ];
 
 const rs = n => n.toLocaleString("en-IN");
-const el = id => document.getElementById(id);
 
-// ---- selections --------------------------------------------------------
-let service = "retail";                  // retail | biz
-let ont = "5G", bw = 100, tvQty = 0, box = "STB", beaconQty = 0, ti = 3;
-let bizId = BIZ[0].id, apQty = 0, atvQty = 0, discountPct = 0;
-const CABLES = {
-  cat6:{l:"UTP 4 pair CAT6 cable", rate:50, m:0, on:() => service === "retail" ? beaconQty > 0 && !!beaconFor(ont, bw) : apQty > 0, host:() => service === "retail" ? "bchint" : "aphint"},
-  utp2:{l:"UTP 2 pair cable", rate:25, m:0, on:() => service === "retail" ? tvQty > 0 : atvQty > 0, host:() => service === "retail" ? "tvhint" : "atvhint"}
-};
-const cabLine = () => Object.values(CABLES).filter(c => c.on() && c.m > 0).map(c => ({k:c.l, s:rs(c.m) + " m × Rs " + rs(c.rate) + " per metre", v:Math.round(c.m * c.rate)}));
-function cabRows(){
-  for (const [k, c] of Object.entries(CABLES)){
-    let r = el("cr-" + k);
-    if (!r){
-      r = document.createElement("div"); r.className = "cabrow"; r.id = "cr-" + k;
-      r.innerHTML = '<span class="cl">' + c.l + '</span><span class="stp"><button type="button" data-d="-5" aria-label="5 metres less">−</button><input type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="' + c.l + ' length in metres"><button type="button" data-d="5" aria-label="5 metres more">+</button></span><span class="u">m</span><span class="rt">× Rs<input class="rate" type="number" min="0" step="1" inputmode="numeric" aria-label="Rate per metre"></span><b class="amt"></b>';
-      const mi = r.querySelector(".stp input"), ri = r.querySelector(".rate");
-      mi.addEventListener("input", () => { const n = Number(mi.value); c.m = Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0; render(); });
-      r.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => { c.m = Math.max(0, c.m + Number(b.dataset.d)); render(); }));
-      ri.addEventListener("input", () => { const n = Number(ri.value); c.rate = Number.isFinite(n) && n >= 0 ? n : 0; render(); });
-      ri.addEventListener("change", () => { if (ri.value === "") { c.rate = k === "cat6" ? 50 : 25; render(); } });
-    }
-    const host = el(c.host()); if (host.nextElementSibling !== r) host.after(r);
-    r.hidden = !c.on();
-    const mi = r.querySelector(".stp input"), ri = r.querySelector(".rate");
-    if (document.activeElement !== mi) mi.value = c.m ? String(c.m) : "";
-    if (document.activeElement !== ri) ri.value = String(c.rate);
-    r.querySelector(".amt").textContent = "Rs " + rs(Math.round(c.m * c.rate));
-  }
-}
-const discLine = fee => discountPct > 0 ? [{k:"Package discount (" + discountPct + "%)", s:"on the package charge only", v:-Math.round(fee * discountPct / 100), disc:true}] : [];
 
-const packKey = () => tvQty === 0 ? "net" : "tv" + tvQty;
+// ---- state -----------------------------------------------------------
+const DEF = {service:"retail", ont:"5G", bw:100, ti:3, tvQty:0, box:"STB", beaconQty:0, bizId:BIZ[0].id, apQty:0, atvQty:0, disc:0,
+  cab:{cat6:{m:0, rate:50}, utp2:{m:0, rate:25}}};
+const LS = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S = Object.assign(structuredClone(DEF), LS.get("pp-state") || {});
+S.cab = Object.assign(structuredClone(DEF.cab), S.cab || {});
+if (!PKG.net[S.ont] || !PKG.net[S.ont][S.bw]) { S.ont = DEF.ont; S.bw = DEF.bw; }
+if (!BIZ.find(p => p.id === S.bizId)) S.bizId = DEF.bizId;
+const save = () => LS.set("pp-state", S);
+
+const packKey = () => S.tvQty === 0 ? "net" : "tv" + S.tvQty;
 const sold = (n, o, b) => !!(PKG["tv" + n] && PKG["tv" + n][o] && PKG["tv" + n][o][b]);
+const bizPlan = () => BIZ.find(p => p.id === S.bizId);
+const discOf = fee => Math.round(fee * S.disc / 100);
+const VAT = 0.13, exVat = v => Math.round(v / (1 + VAT));
+const CABLES = {
+  cat6:{l:"UTP 4 pair CAT6 cable", on:() => S.service === "retail" ? S.beaconQty > 0 && !!beaconFor(S.ont, S.bw) : S.apQty > 0},
+  utp2:{l:"UTP 2 pair cable", on:() => S.service === "retail" ? S.tvQty > 0 : S.atvQty > 0}
+};
+const cabLines = () => Object.entries(CABLES).filter(([k, c]) => c.on() && S.cab[k].m > 0)
+  .map(([k, c]) => ({k:c.l, s:rs(S.cab[k].m) + " m × Rs " + rs(S.cab[k].rate) + " per metre", v:Math.round(S.cab[k].m * S.cab[k].rate)}));
+const discLine = fee => S.disc > 0 ? [{k:"Package discount (" + S.disc + "%)", s:"on the package charge only", v:-discOf(fee), disc:true}] : [];
 
-// every bandwidth sold, each carrying its ONT type
 function allPlans(){
   const out = [];
-  Object.keys(PKG.net).forEach(o =>
-    Object.keys(PKG.net[o]).map(Number).forEach(b => out.push([o, b])));
+  Object.keys(PKG.net).forEach(o => Object.keys(PKG.net[o]).map(Number).forEach(b => out.push([o, b])));
   return out.sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1));
 }
 
-// ---- the bill ----------------------------------------------------------
+// ---- the bill (same rules as before) -------------------------------------
 function quote(i){
-  const o = ONT[ont];
+  const o = ONT[S.ont], fee = PKG[packKey()][S.ont][S.bw][i];
   const lines = [
-    {k:"Package charge", s:TERMS[i].k + " subscription", v:PKG[packKey()][ont][bw][i]},
-    ...discLine(PKG[packKey()][ont][bw][i]),
+    {k:"Package charge", s:TERMS[i].k + " · Rs " + rs(exVat(fee)) + " + 13% VAT Rs " + rs(fee - exVat(fee)), v:fee},
+    ...discLine(fee),
     {k:"ONT rental", s:o.name + ", incl. VAT", v:o.rental[i]},
     {k:"Drop-wire", s:"installation cable", v:o.drop[i]},
     {k:"ONT deposit", s:"", v:o.deposit[i], refund:true}
   ];
-  if (tvQty > 0){
-    const d = DEVS[box], dn = box === "ATV" ? "ATV (Android STB)" : "NetTV STB";
+  if (S.tvQty > 0){
+    const d = DEVS[S.box], dn = S.box === "ATV" ? "ATV (Android STB)" : "NetTV STB";
     lines.push({k:dn + " rental — 1st box", s:"incl. VAT", v:d.primary[i]});
-    if (tvQty > 1) lines.push({k:dn + " rental — additional × " + (tvQty - 1), s:"incl. VAT", v:d.secondary[i] * (tvQty - 1)});
-    lines.push({k:dn + " deposit × " + tvQty, s:"", v:d.deposit[i] * tvQty, refund:true});
+    if (S.tvQty > 1) lines.push({k:dn + " rental — additional × " + (S.tvQty - 1), s:"incl. VAT", v:d.secondary[i] * (S.tvQty - 1)});
+    lines.push({k:dn + " deposit × " + S.tvQty, s:"", v:d.deposit[i] * S.tvQty, refund:true});
   }
-  const model = beaconFor(ont, bw);
-  if (beaconQty > 0 && model){
+  const model = beaconFor(S.ont, S.bw);
+  if (S.beaconQty > 0 && model){
     const bd = DEVS[model];
     lines.push({k:model + " rental — 1st unit", s:"incl. VAT", v:bd.primary[i]});
-    if (beaconQty > 1) lines.push({k:model + " rental — additional × " + (beaconQty - 1), s:"incl. VAT", v:bd.secondary[i] * (beaconQty - 1)});
-    lines.push({k:model + " deposit × " + beaconQty, s:"", v:bd.deposit[i] * beaconQty, refund:true});
+    if (S.beaconQty > 1) lines.push({k:model + " rental — additional × " + (S.beaconQty - 1), s:"incl. VAT", v:bd.secondary[i] * (S.beaconQty - 1)});
+    lines.push({k:model + " deposit × " + S.beaconQty, s:"", v:bd.deposit[i] * S.beaconQty, refund:true});
   }
-  lines.push(...cabLine());
+  lines.push(...cabLines());
   return lines;
 }
-const total = ls => ls.reduce((s, l) => s + l.v, 0);
-let CUR = [];
-
-function opt(host, id, label, on, click, cls, off){
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "opt" + (cls ? " " + cls : "");
-  b.id = id;
-  b.innerHTML = label;
-  b.setAttribute("aria-pressed", String(on));
-  if (off){ b.disabled = true; } else { b.addEventListener("click", click); }
-  host.appendChild(b);
-  return b;
-}
-
-const bizPlan = () => BIZ.find(p => p.id === bizId);
-
 function bizQuote(){
   const p = bizPlan();
   const lines = [
-    {k:"Package charge", s:"yearly, 365 days, VAT incl.", v:p.fee},
+    {k:"Package charge", s:"1 year · Rs " + rs(exVat(p.fee)) + " + 13% VAT Rs " + rs(p.fee - exVat(p.fee)), v:p.fee},
     ...discLine(p.fee),
     {k:"ONU deposit", s:"", v:BIZ_DEPOSIT, refund:true},
     {k:"Router deposit", s:"", v:BIZ_DEPOSIT, refund:true}
   ];
-  for (let i = 1; i <= apQty; i++)
-    lines.push({k:"AP" + i + " deposit", s:"", v:BIZ_DEPOSIT, refund:true});
-  if (atvQty > 0){
-    lines.push({k:"ATV rental × " + atvQty, s:rs(BIZ_ATV.rental) + " per STB, yearly", v:BIZ_ATV.rental * atvQty});
-    lines.push({k:"ATV deposit × " + atvQty, s:rs(BIZ_ATV.deposit) + " per STB", v:BIZ_ATV.deposit * atvQty, refund:true});
+  for (let i = 1; i <= S.apQty; i++) lines.push({k:"AP" + i + " deposit", s:"", v:BIZ_DEPOSIT, refund:true});
+  if (S.atvQty > 0){
+    lines.push({k:"ATV rental × " + S.atvQty, s:rs(BIZ_ATV.rental) + " per STB, yearly", v:BIZ_ATV.rental * S.atvQty});
+    lines.push({k:"ATV deposit × " + S.atvQty, s:rs(BIZ_ATV.deposit) + " per STB", v:BIZ_ATV.deposit * S.atvQty, refund:true});
   }
-  lines.push(...cabLine());
+  lines.push(...cabLines());
   return lines;
 }
-
-function renderBiz(){
-  el("retail").hidden = true;
-  el("biz").hidden = false;
-
-  const host = el("bizplans");
-  host.textContent = "";
-  BIZ.forEach(p => {
-    opt(host, "bz-" + p.id, p.tier + " " + p.bw + ' <span class="ont">' + rs(p.fee - Math.round(p.fee * discountPct / 100)) + (discountPct > 0 ? " net" : "") + "</span>",
-        p.id === bizId, () => {
-          bizId = p.id;
-          if (apQty > p.aps) apQty = p.aps;
-          render();
-        });
-  });
-
-  const max = bizPlan().aps;
-  const ah = el("aps");
-  ah.textContent = "";
-  opt(ah, "ap-0", "None", apQty === 0, () => { apQty = 0; render(); });
-  for (let q = 1; q <= 4; q++)
-    opt(ah, "ap-" + q, String(q), apQty === q, () => { apQty = q; render(); }, "qty", q > max);
-  el("aphint").textContent = "BIZ 24 " + bizPlan().tier + " supports up to " + max +
-    " access points. Each AP carries a Rs " + rs(BIZ_DEPOSIT) + " refundable deposit.";
-
-  const th = el("batv");
-  th.textContent = "";
-  opt(th, "atv-0", "None", atvQty === 0, () => { atvQty = 0; render(); });
-  for (let q = 1; q <= BIZ_ATV.max; q++)
-    opt(th, "atv-" + q, String(q), atvQty === q, () => { atvQty = q; render(); }, "qty");
-  el("atvhint").textContent = "ATV is the only set-top box on BIZ 24, up to " + BIZ_ATV.max +
-    " per connection. Rental Rs " + rs(BIZ_ATV.rental) + " per STB yearly, deposit Rs " +
-    rs(BIZ_ATV.deposit) + " per STB refundable. Replacement costs Rs " + rs(BIZ_ATV.replacement) + " per STB.";
-
-  const p = bizPlan();
-  el("billhd").innerHTML = "<b>BIZ 24 " + p.tier + " " + p.bw + "</b> · " +
-    (apQty ? apQty + (apQty === 1 ? " AP" : " APs") : "no AP") +
-    (atvQty ? " · " + atvQty + " ATV" : "") + " · 1 year · ID " + p.id;
-  el("strip").textContent = "";
-  paint(bizQuote());
+const total = ls => ls.reduce((s, l) => s + l.v, 0);
+const lines = () => S.service === "biz" ? bizQuote() : quote(S.ti);
+function summary(){
+  if (S.service === "biz"){const p = bizPlan();return "BIZ 24 " + p.tier + " " + p.bw + (S.apQty ? " · " + S.apQty + " AP" : "") + (S.atvQty ? " · " + S.atvQty + " ATV" : "") + " · 1 year";}
+  const m = beaconFor(S.ont, S.bw);
+  return S.bw + " Mbps " + S.ont + (S.tvQty ? " · " + S.tvQty + " × " + (S.box === "ATV" ? "ATV" : "NetTV") : "") + (S.beaconQty && m ? " · " + S.beaconQty + " × " + m : "") + " · " + TERMS[S.ti].k;
 }
 
-// writes the itemised lines, grand total and the refundable split
-function paint(lines){
-  CUR = lines;
-  cabRows();
-  el("discountValue").textContent = discountPct + "%";
-  el("discountSlider").value = String(discountPct);
-  if (document.activeElement !== el("discountInput")) el("discountInput").value = String(discountPct);
-  const sum = total(lines);
-  const refundable = lines.filter(l => l.refund).reduce((s, l) => s + l.v, 0);
-  const items = el("items");
-  items.textContent = "";
-  lines.forEach(l => {
-    const row = document.createElement("div");
-    row.className = "it" + (l.disc ? " disc" : "");
-    row.innerHTML = '<span class="k">' + l.k + (l.refund ? '<span class="tag">refundable</span>' : '') +
-      (l.s ? '<small>' + l.s + '</small>' : '') + '</span><span class="v">' + (l.v < 0 ? "− " + rs(-l.v) : rs(l.v)) + '</span>';
-    items.appendChild(row);
-  });
-  const g = document.createElement("div");
-  g.className = "it grand";
-  g.innerHTML = '<span class="k">Total payable</span><span class="v">Rs ' + rs(sum) + '</span>';
-  items.appendChild(g);
-  el("split").textContent = "Refundable deposit Rs " + rs(refundable) +
-    " (returned when the working device is returned) · non-refundable Rs " + rs(sum - refundable) + ".";
+// ---- drawing -----------------------------------------------------------------
+const el = id => document.getElementById(id);
+function btn(host, label, on, click, cls, off){
+  const b = document.createElement("button"); b.type = "button"; if (cls) b.className = cls;
+  b.innerHTML = label; b.setAttribute("aria-pressed", String(!!on));
+  if (off) b.disabled = true; else b.addEventListener("click", click);
+  host.appendChild(b); return b;
+}
+function stepper(val, min, max, set, opts = {}){
+  const w = document.createElement("span"); w.className = "st";
+  const dn = document.createElement("button"); dn.type = "button"; dn.textContent = "−"; dn.setAttribute("aria-label", "Less " + (opts.name || ""));
+  const up = document.createElement("button"); up.type = "button"; up.textContent = "+"; up.setAttribute("aria-label", "More " + (opts.name || ""));
+  const stepv = opts.step || 1;
+  dn.disabled = val <= min; up.disabled = val >= max;
+  dn.onclick = () => set(Math.max(min, val - stepv)); up.onclick = () => set(Math.min(max, val + stepv));
+  let mid;
+  if (opts.input){
+    mid = document.createElement("input"); mid.type = "number"; mid.inputMode = "numeric"; mid.min = "0"; mid.value = val ? String(val) : ""; mid.placeholder = "0";
+    mid.setAttribute("aria-label", (opts.name || "") + " in metres"); mid.dataset.keep = opts.key;
+    mid.oninput = () => { const n = Number(mid.value); set(Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0, true); };
+  } else { mid = document.createElement("output"); mid.textContent = String(val); }
+  w.append(dn, mid); if (opts.unit){const u = document.createElement("span"); u.className = "u"; u.textContent = opts.unit; w.append(u);} w.append(up);
+  return w;
+}
+function row(host, label, sub, ctrl, cls){
+  const r = document.createElement("div"); r.className = "ar" + (cls ? " " + cls : "");
+  const l = document.createElement("span"); l.className = "l"; l.innerHTML = "<b>" + label + "</b>" + (sub ? "<small>" + sub + "</small>" : "");
+  r.append(l); if (ctrl) r.append(ctrl); host.append(r); return {r, l};
+}
+function cableRow(host, k){
+  const c = CABLES[k], v = S.cab[k];
+  const {l} = row(host, c.l, "", stepper(v.m, 0, 9999, (n, typed) => { v.m = n; update(typed); }, {name:c.l, step:5, input:true, unit:"m", key:"cab-" + k}), "sub");
+  const sm = l.querySelector("small") || l.appendChild(document.createElement("small"));
+  sm.innerHTML = '<span class="rate">Rs <input type="number" min="0" inputmode="numeric" aria-label="Rate per metre" data-keep="rate-' + k + '" value="' + v.rate + '"> per m · <b class="num">Rs ' + rs(Math.round(v.m * v.rate)) + '</b></span>';
+  const ri = sm.querySelector("input");
+  ri.oninput = () => { const n = Number(ri.value); v.rate = Number.isFinite(n) && n >= 0 ? n : 0; update(true); };
+  ri.onchange = () => { if (ri.value === "") { v.rate = k === "cat6" ? 50 : 25; update(); } };
 }
 
 function render(){
-  const kinds = el("kinds");
-  kinds.textContent = "";
-  opt(kinds, "sv-retail", "Retail", service === "retail", () => { service = "retail"; render(); });
-  opt(kinds, "sv-biz", "BIZ 24", service === "biz", () => { service = "biz"; render(); });
-  if (service === "biz") return renderBiz();
-  el("retail").hidden = false;
-  el("biz").hidden = true;
+  // service + term
+  const svc = el("svc"); svc.textContent = "";
+  btn(svc, "Retail", S.service === "retail", () => { S.service = "retail"; update(); });
+  btn(svc, "BIZ 24", S.service === "biz", () => { S.service = "biz"; update(); });
+  const tm = el("terms"); tm.textContent = "";
+  if (S.service === "retail") TERMS.forEach((t, j) => btn(tm, t.k, j === S.ti, () => { S.ti = j; update(); }));
+  else { const f = document.createElement("span"); f.className = "fixed"; f.textContent = "1 year (365 days)"; tm.append(f); }
 
-  // 1 — package
-  const plans = el("plans");
-  plans.textContent = "";
-  allPlans().forEach(([o, b]) => {
-    opt(plans, "pl-" + o + b, b + ' Mbps <span class="ont">' + o + "</span>", o === ont && b === bw, () => {
-      ont = o; bw = b;
-      if (tvQty > 0 && !sold(tvQty, o, b)) tvQty = sold(1, o, b) ? 1 : 0;
-      const m = beaconFor(o, b);
-      if (!m) beaconQty = 0;
-      else if (beaconQty > BEACON_MAX[m]) beaconQty = BEACON_MAX[m];
-      render();
+  // plans
+  const pl = el("plans"); pl.textContent = "";
+  if (S.service === "retail"){
+    el("planH").textContent = "Plan"; el("planS").textContent = "incl. 13% VAT · " + TERMS[S.ti].k + (S.tvQty ? " · with " + S.tvQty + " TV" : "");
+    allPlans().forEach(([o, b]) => {
+      const key = S.tvQty && sold(S.tvQty, o, b) ? packKey() : "net", fee = PKG[key][o][b][S.ti], net = fee - discOf(fee);
+      btn(pl, "<b>" + b + " Mbps</b><small>" + o + (key === "net" && S.tvQty ? " · no " + S.tvQty + " TV option" : "") + "</small><i class='num'>Rs " + rs(net) + (S.disc ? "<s>" + rs(fee) + "</s>" : "") + "</i><small class='ex'>Rs " + rs(exVat(net)) + " + VAT</small>",
+        o === S.ont && b === S.bw, () => {
+          S.ont = o; S.bw = b;
+          if (S.tvQty > 0 && !sold(S.tvQty, o, b)) S.tvQty = sold(1, o, b) ? 1 : 0;
+          const m = beaconFor(o, b);
+          if (!m) S.beaconQty = 0; else if (S.beaconQty > BEACON_MAX[m]) S.beaconQty = BEACON_MAX[m];
+          update();
+        }, "pl");
     });
-  });
-
-  // 2 — IPTV count, then the box type once a TV is chosen
-  const tvs = el("tvs");
-  tvs.textContent = "";
-  opt(tvs, "tv-0", "None", tvQty === 0, () => { tvQty = 0; render(); });
-  [1,2,3].forEach(n => {
-    const ok = sold(n, ont, bw);
-    opt(tvs, "tv-" + n, n + (n === 1 ? " TV" : " TVs"), tvQty === n,
-        () => { tvQty = n; render(); }, null, !ok);
-  });
-
-  const boxes = el("boxes");
-  boxes.textContent = "";
-  if (tvQty > 0){
-    opt(boxes, "bx-stb", "NetTV STB", box === "STB", () => { box = "STB"; render(); });
-    opt(boxes, "bx-atv", "ATV (Android STB)", box === "ATV", () => { box = "ATV"; render(); });
+  } else {
+    el("planH").textContent = "BIZ 24 plan"; el("planS").textContent = "incl. 13% VAT · 1 year";
+    BIZ.forEach(p => {
+      const net = p.fee - discOf(p.fee);
+      btn(pl, "<b>" + p.tier + " " + p.bw + "</b><small>up to " + p.aps + " AP · ID " + p.id + "</small><i class='num'>Rs " + rs(net) + (S.disc ? "<s>" + rs(p.fee) + "</s>" : "") + "</i><small class='ex'>Rs " + rs(exVat(net)) + " + VAT</small>",
+        p.id === S.bizId, () => { S.bizId = p.id; if (S.apQty > p.aps) S.apQty = p.aps; update(); }, "pl");
+    });
   }
-  el("tvhint").textContent = (ont === "5G" && tvQty <= 1)
-    ? "2 TVs and 3 TVs are sold on 6G plans only."
-    : "";
 
-  // 3 — Beacon
-  const model = beaconFor(ont, bw);
-  const bcs = el("beacons");
-  bcs.textContent = "";
-  opt(bcs, "bc-0", "None", beaconQty === 0, () => { beaconQty = 0; render(); }, null, !model);
-  if (model){
-    for (let q = 1; q <= BEACON_MAX[model]; q++){
-      opt(bcs, "bc-" + q, String(q), beaconQty === q, () => { beaconQty = q; render(); }, "qty");
+  // add-ons
+  const ad = el("addons"); ad.textContent = ""; let note = "";
+  if (S.service === "retail"){
+    const maxTv = [3,2,1].find(n => sold(n, S.ont, S.bw)) || 0;
+    const tvSub = S.tvQty ? (S.box === "ATV" ? "ATV (Android STB)" : "NetTV STB") + " · rental Rs " + rs(DEVS[S.box].primary[S.ti]) + " for the 1st box" : (maxTv ? "up to " + maxTv + " on this plan" : "not sold on this plan");
+    row(ad, "TV", tvSub, stepper(S.tvQty, 0, maxTv, n => { S.tvQty = n; update(); }, {name:"TVs"}), maxTv ? "" : "off");
+    if (S.tvQty > 0){
+      const mini = document.createElement("span"); mini.className = "mini";
+      btn(mini, "NetTV STB", S.box === "STB", () => { S.box = "STB"; update(); });
+      btn(mini, "ATV", S.box === "ATV", () => { S.box = "ATV"; update(); });
+      row(ad, "Set-top box", "", mini, "sub");
+      cableRow(ad, "utp2");
     }
+    const m = beaconFor(S.ont, S.bw), mx = m ? BEACON_MAX[m] : 0;
+    row(ad, m || "Beacon router", m ? "rental Rs " + rs(DEVS[m].primary[S.ti]) + " + Rs " + rs(DEVS[m].deposit[S.ti]) + " deposit · up to " + mx : "needs a 6G plan, or 5G of 100 Mbps or more",
+      stepper(S.beaconQty, 0, mx, n => { S.beaconQty = n; update(); }, {name:"Beacons"}), m ? "" : "off");
+    if (S.beaconQty > 0 && m) cableRow(ad, "cat6");
+    if (S.ont === "5G" && maxTv <= 1) note = "2 TVs and 3 TVs are sold on 6G plans only.";
+  } else {
+    const p = bizPlan();
+    row(ad, "Access points", "Rs " + rs(BIZ_DEPOSIT) + " refundable deposit each · up to " + p.aps + " on " + p.tier, stepper(S.apQty, 0, p.aps, n => { S.apQty = n; update(); }, {name:"access points"}));
+    if (S.apQty > 0) cableRow(ad, "cat6");
+    row(ad, "ATV", "Rs " + rs(BIZ_ATV.rental) + " yearly + Rs " + rs(BIZ_ATV.deposit) + " deposit each · up to " + BIZ_ATV.max, stepper(S.atvQty, 0, BIZ_ATV.max, n => { S.atvQty = n; update(); }, {name:"ATVs"}));
+    if (S.atvQty > 0) cableRow(ad, "utp2");
+    note = "ATV is the only set-top box on BIZ 24. Replacement costs Rs " + rs(BIZ_ATV.replacement) + " per STB.";
   }
-  el("bchint").textContent = model
-    ? model + " on this plan · up to " + BEACON_MAX[model] + " units"
-    : "Beacon needs a 6G plan, or a 5G plan of 100 Mbps or more.";
+  el("addNote").textContent = note;
 
-  // bill
-  el("billhd").innerHTML = "<b>" + bw + " Mbps</b> " + ont + " · " +
-    (tvQty ? tvQty + " × " + (box === "ATV" ? "ATV" : "NetTV") : "no IPTV") +
-    (beaconQty ? " · " + beaconQty + " × " + model : "") + " · " + TERMS[ti].k;
+  // discount
+  const dc = el("disc"); dc.textContent = "";
+  [0, 2.5, 5, 7.5, 10].forEach(v => btn(dc, v + "%", S.disc === v, () => { S.disc = v; update(); }, "chip"));
+  const ot = document.createElement("label"); ot.className = "other";
+  ot.innerHTML = 'Other <input type="number" min="0" max="10" step="0.5" inputmode="decimal" data-keep="disc" aria-label="Other discount percentage" value="' + ([0,2.5,5,7.5,10].includes(S.disc) ? "" : S.disc) + '">%';
+  const oi = ot.querySelector("input");
+  oi.oninput = () => { if (oi.value === "") return; const n = Number(oi.value); S.disc = Number.isFinite(n) ? Math.max(0, Math.min(10, Math.round(n * 2) / 2)) : 0; update(true); };
+  oi.onchange = () => { oi.value = [0,2.5,5,7.5,10].includes(S.disc) ? "" : String(S.disc); };
+  dc.append(ot);
 
-  const strip = el("strip");
-  strip.textContent = "";
-  TERMS.forEach((t, j) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.id = "tn-" + t.k;
-    b.setAttribute("aria-pressed", String(j === ti));
-    b.innerHTML = '<span class="t">' + t.k + '</span><span class="v">' + rs(total(quote(j))) + '</span>';
-    b.addEventListener("click", () => { ti = j; render(); });
-    strip.appendChild(b);
-  });
-
-  paint(quote(ti));
+  paintBill();
+}
+function paintBill(){
+  const L = lines(), sum = total(L), ref = L.filter(l => l.refund).reduce((s, l) => s + l.v, 0);
+  const html = L.map(l => '<div class="it' + (l.disc ? " disc" : "") + '"><span class="k">' + l.k + (l.refund ? '<span class="tag">refundable</span>' : "") + (l.s ? "<small>" + l.s + "</small>" : "") + '</span><span class="v">' + (l.v < 0 ? "− " + rs(-l.v) : rs(l.v)) + "</span></div>").join("") +
+    '<div class="it grand"><span class="k">Total payable</span><span class="v">Rs ' + rs(sum) + "</span></div>";
+  const split = "Refundable deposit Rs " + rs(ref) + " (returned when the working device is returned) · non-refundable Rs " + rs(sum - ref) + ".";
+  for (const p of ["s", "b"]){ el(p + "Items").innerHTML = html; el(p + "Split").textContent = split; el(p + "Hd").textContent = summary(); }
+  el("bWhat").textContent = summary(); el("bTot").textContent = "Rs " + rs(sum); el("bRef").textContent = "incl. Rs " + rs(ref) + " refundable";
+}
+function update(typed){
+  save();
+  if (typed){ // keep the focused box while typing
+    const a = document.activeElement, key = a && a.dataset && a.dataset.keep, pos = a && a.selectionStart;
+    render();
+    if (key){ const n = document.querySelector('[data-keep="' + key + '"]'); if (n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} } }
+  } else render();
 }
 
-render();
+// ---- sheets, menu, toast ------------------------------------------------------
+let openSheet = null, lastFocus = null;
+function showSheet(id){ closeSheet(); lastFocus = document.activeElement; openSheet = el(id); el("dim").hidden = false; openSheet.hidden = false; const f = openSheet.querySelector("input,button"); if (f) f.focus(); }
+function closeSheet(){ if (!openSheet) return; openSheet.hidden = true; el("dim").hidden = true; openSheet = null; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+el("dim").onclick = closeSheet;
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape"){ closeSheet(); el("menu").hidden = true; el("menuBtn").setAttribute("aria-expanded", "false"); } });
+el("sumBtn").onclick = () => showSheet("shBill");
+el("menuBtn").onclick = e => { e.stopPropagation(); const m = el("menu"); m.hidden = !m.hidden; el("menuBtn").setAttribute("aria-expanded", String(!m.hidden)); };
+document.addEventListener("click", e => { if (!e.target.closest("#menu")) { el("menu").hidden = true; el("menuBtn").setAttribute("aria-expanded", "false"); } });
+let tT; function toast(t){ const x = el("toast"); x.textContent = t; x.hidden = false; clearTimeout(tT); tT = setTimeout(() => x.hidden = true, 2600); }
 
+// ---- customer + saved quotes ---------------------------------------------------
+const Q = ["qOrg", "qPerson", "qLoc", "qPhone"];
+const cust = () => ({org:el("qOrg").value.trim(), person:el("qPerson").value.trim(), loc:el("qLoc").value.trim(), phone:el("qPhone").value.trim()});
+const setCust = c => { el("qOrg").value = c.org || ""; el("qPerson").value = c.person || ""; el("qLoc").value = c.loc || ""; el("qPhone").value = c.phone || ""; };
+const quotes = () => LS.get("pp-quotes") || [];
+function nextNo(){ const n = (LS.get("pp-seq") || 0) + 1; LS.set("pp-seq", n); const d = new Date(); return "NBU6-" + String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(n).padStart(4, "0"); }
+let curNo = null;
+function saveQuote(silent){
+  const L = lines(), c = cust(), now = new Date().toISOString();
+  const list = quotes(); let q = curNo && list.find(x => x.no === curNo);
+  if (!q){ q = {no:nextNo(), created:now}; list.unshift(q); curNo = q.no; }
+  Object.assign(q, {updated:now, state:structuredClone(S), cust:c, what:summary(), total:total(L)});
+  LS.set("pp-quotes", list.slice(0, 200)); renderSavedN();
+  if (!silent) toast("Saved as " + q.no + (c.org || c.person ? " · " + (c.org || c.person) : ""));
+  return q;
+}
+function renderSavedN(){ const n = quotes().length; el("savedN").hidden = !n; el("savedN").textContent = n; }
+function renderRecent(){
+  const seen = new Set(), r = el("recent"); r.textContent = "";
+  for (const q of quotes()){ const c = q.cust || {}, k = (c.org || "") + "|" + (c.person || ""); if (!(c.org || c.person) || seen.has(k)) continue; seen.add(k);
+    const b = document.createElement("button"); b.type = "button"; b.textContent = c.org || c.person; b.onclick = () => setCust(c); r.append(b); if (seen.size >= 5) break; }
+  if (seen.size){ const s = document.createElement("span"); s.className = "note"; s.style.margin = "4px 0 0"; s.textContent = "Recent"; r.prepend(s); }
+}
+function renderSaved(){
+  const L = quotes(), h = el("qList"); h.textContent = "";
+  if (!L.length){ h.innerHTML = '<p class="note">No saved quotes yet. Press Save quote or make a PDF and it is kept here.</p>'; return; }
+  for (const q of L){
+    const c = q.cust || {}, d = new Date(q.updated || q.created);
+    const it = document.createElement("div"); it.className = "qi";
+    it.innerHTML = '<div class="r1"><span></span><span class="num">Rs ' + rs(q.total) + '</span></div><small></small><small></small><div class="r3"></div>';
+    it.querySelector(".r1 span").textContent = c.org || c.person || "No name";
+    const sm = it.querySelectorAll("small"); sm[0].textContent = q.what; sm[1].textContent = q.no + " · " + d.toLocaleDateString("en-GB", {day:"numeric", month:"short"}) + " " + d.toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"}) + (c.loc ? " · " + c.loc : "");
+    const r3 = it.querySelector(".r3");
+    const mk = (t, cls, f) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn sm " + cls; b.textContent = t; b.onclick = f; r3.append(b); };
+    mk("Open", "sec", () => { loadQuote(q); closeSheet(); toast("Opened " + q.no); });
+    mk("PDF", "pri", () => { loadQuote(q); makePdf(q); });
+    mk("Delete", "ghost", () => { if (!confirm("Delete quote " + q.no + "?")) return; LS.set("pp-quotes", quotes().filter(x => x.no !== q.no)); if (curNo === q.no) curNo = null; renderSaved(); renderSavedN(); });
+    h.append(it);
+  }
+}
+function loadQuote(q){ S = Object.assign(structuredClone(DEF), structuredClone(q.state)); S.cab = Object.assign(structuredClone(DEF.cab), S.cab || {}); setCust(q.cust || {}); curNo = q.no; update(); }
 
-
-
-
-function setDiscount(v){const n=Number(v);discountPct=Number.isFinite(n)?Math.max(0,Math.min(10,Math.round(n*2)/2)):0;render();}
-el("discountSlider").addEventListener("input",e=>setDiscount(e.target.value));
-el("discountInput").addEventListener("input",e=>{if(e.target.value==="")return;setDiscount(e.target.value);});
-el("discountInput").addEventListener("change",()=>{el("discountInput").value=String(discountPct);});
-
-// ---- quotation PDF ------------------------------------------------------
+// ---- PDF -----------------------------------------------------------------
 const LOGO_W="data:image/png;base64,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";
-function loadJsPdf(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=ok;s.onerror=()=>no(new Error("Could not load the PDF maker. Check the internet connection."));document.head.appendChild(s);});}
-const ascii = t => String(t||"").replace(/[–—]/g,"-").replace(/×/g,"x").replace(/[^\x20-\x7E]/g,"").trim();
-function planLabel(){if(service==="biz"){const p=bizPlan();return "BIZ 24 "+p.tier+" "+p.bw+" - 1 year (365 days)"+(apQty?", "+apQty+" AP":"")+(atvQty?", "+atvQty+" ATV":"");}
-  const m=beaconFor(ont,bw);return bw+" Mbps "+ont+" - "+TERMS[ti].k+(tvQty?", "+tvQty+" x "+(box==="ATV"?"ATV":"NetTV STB"):", no IPTV")+(beaconQty?", "+beaconQty+" x "+m:"");}
-async function makePdf(){
-  const msg=el("pdfMsg");msg.textContent="Preparing PDF...";
-  try{await loadJsPdf();}catch(e){msg.textContent=e.message;return;}
-  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,blue=[11,99,182],ink=[17,24,39],mute=[107,114,128];
-  const org=ascii(el("qOrg").value),person=ascii(el("qPerson").value),loc=ascii(el("qLoc").value),phone=ascii(el("qPhone").value);
-  const now=new Date(),dstr=now.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),qno="NBU6-"+now.toISOString().slice(0,10).replace(/-/g,"")+"-"+String(now.getHours()).padStart(2,"0")+String(now.getMinutes()).padStart(2,"0");
-  doc.setFillColor(...blue);doc.rect(0,0,W,30,"F");try{doc.addImage(LOGO_W,"PNG",M,8.5,50,9.9);}catch(e){}
-  doc.setTextColor(255,255,255);doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.text("WorldLink Communications Ltd.  |  Region 7  |  NBU-6, Dadeldhura",M,24.5);
-  doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text("PRICE QUOTATION",W-M,14,{align:"right"});
-  doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.text("Quotation no. "+qno+"  |  "+dstr,W-M,24.5,{align:"right"});
-  let y=42;doc.setTextColor(...mute);doc.setFontSize(9);doc.setFont("helvetica","bold");doc.text("QUOTATION FOR",M,y);y+=6;
-  doc.setTextColor(...ink);doc.setFontSize(12);doc.text(org||person||"-",M,y);y+=6;doc.setFont("helvetica","normal");doc.setFontSize(10);
-  for(const [k,v] of [["Contact person",org?person:""],["Location",loc],["Contact number",phone]])if(v){doc.setTextColor(...mute);doc.text(k+":",M,y);doc.setTextColor(...ink);doc.text(v,M+32,y);y+=5.5;}
-  y+=3;doc.setFillColor(241,243,246);doc.roundedRect(M,y,W-2*M,11,2,2,"F");doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...ink);doc.text(ascii((service==="biz"?"Plan: ":"Package: ")+planLabel()),M+4,y+7);y+=19;
-  doc.setFontSize(9);doc.setTextColor(...mute);doc.text("ITEM",M,y);doc.text("AMOUNT (RS)",W-M,y,{align:"right"});y+=2;doc.setDrawColor(209,213,219);doc.line(M,y,W-M,y);y+=6;
-  for(const l of CUR){doc.setFont("helvetica",l.disc?"bold":"normal");doc.setFontSize(10);doc.setTextColor(...(l.disc?[194,65,12]:ink));
-    doc.text(ascii(l.k)+(l.refund?"  (refundable)":""),M,y);doc.text((l.v<0?"- ":"")+rs(Math.abs(l.v)),W-M,y,{align:"right"});
-    if(l.s){y+=4.3;doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(...mute);doc.text(ascii(l.s),M,y);}
-    y+=3;doc.setDrawColor(229,231,235);doc.line(M,y,W-M,y);y+=6;}
-  const sum=total(CUR),ref=CUR.filter(l=>l.refund).reduce((s,l)=>s+l.v,0);
-  y+=1;doc.setFillColor(...blue);doc.roundedRect(M,y,W-2*M,13,2,2,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("Total payable",M+4,y+8.5);doc.text("Rs "+rs(sum),W-M-4,y+8.5,{align:"right"});y+=20;
-  doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(...ink);doc.text("Refundable deposit Rs "+rs(ref)+"   |   Non-refundable Rs "+rs(sum-ref),M,y);y+=6;
-  if(discountPct>0){doc.text("Includes a "+discountPct+"% discount on the package charge.",M,y);y+=6;}
-  doc.setTextColor(...mute);doc.setFontSize(8.5);doc.text(doc.splitTextToSize("All amounts are in Nepali Rupees. Rental charges include VAT where stated. The refundable deposit is returned to the customer once the device is returned to the company in working condition. Package charge, rentals, drop-wire and cable charges are not refundable.",W-2*M),M,y);
-  doc.setDrawColor(209,213,219);doc.line(M,270,M+60,270);doc.setFontSize(9);doc.setTextColor(...ink);doc.text("Prepared by, WorldLink NBU-6",M,275);
-  const name=(org||person||"Customer").replace(/[^A-Za-z0-9 ._-]/g,"").trim().slice(0,60)||"Customer";
-  doc.save("Quotation "+name+" "+now.toISOString().slice(0,10)+".pdf");msg.textContent="PDF downloaded.";setTimeout(()=>msg.textContent="",3000);
+function loadJsPdf(){ return window.jspdf ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; s.onload = ok; s.onerror = () => no(new Error("Could not load the PDF maker. Check the internet connection.")); document.head.appendChild(s); }); }
+const ascii = t => String(t || "").replace(/ · /g, ", ").replace(/·/g, ",").replace(/[–—−]/g, "-").replace(/×/g, "x").replace(/[^\x20-\x7E]/g, "").trim();
+async function buildPdf(q){
+  await loadJsPdf();
+  const {jsPDF} = window.jspdf, doc = new jsPDF({unit:"mm", format:"a4"}), W = 210, M = 16, blue = [11,99,182], ink = [17,24,39], mute = [107,114,128];
+  const c = q.cust || {}, org = ascii(c.org), person = ascii(c.person), loc = ascii(c.loc), phone = ascii(c.phone);
+  const d = new Date(q.created), dstr = d.toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"});
+  doc.setFillColor(...blue); doc.rect(0, 0, W, 30, "F"); try{ doc.addImage(LOGO_W, "PNG", M, 8.5, 50, 9.9); }catch(e){}
+  doc.setTextColor(255,255,255); doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.text("WorldLink Communications Ltd.  |  Region 7  |  NBU-6, Dadeldhura", M, 24.5);
+  doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.text("PRICE QUOTATION", W - M, 14, {align:"right"});
+  doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.text("Quotation no. " + q.no + "  |  " + dstr, W - M, 24.5, {align:"right"});
+  let y = 42; doc.setTextColor(...mute); doc.setFontSize(9); doc.setFont("helvetica","bold"); doc.text("QUOTATION FOR", M, y); y += 6;
+  doc.setTextColor(...ink); doc.setFontSize(12); doc.text(org || person || "-", M, y); y += 6; doc.setFont("helvetica","normal"); doc.setFontSize(10);
+  for (const [k, v] of [["Contact person", org ? person : ""], ["Location", loc], ["Contact number", phone]]) if (v){ doc.setTextColor(...mute); doc.text(k + ":", M, y); doc.setTextColor(...ink); doc.text(v, M + 32, y); y += 5.5; }
+  y += 3; doc.setFillColor(241,243,246); doc.roundedRect(M, y, W - 2 * M, 11, 2, 2, "F"); doc.setFont("helvetica","bold"); doc.setFontSize(10.5); doc.setTextColor(...ink);
+  doc.text(ascii((q.state.service === "biz" ? "Plan: " : "Package: ") + q.what), M + 4, y + 7); y += 19;
+  doc.setFontSize(9); doc.setTextColor(...mute); doc.text("ITEM", M, y); doc.text("AMOUNT (RS)", W - M, y, {align:"right"}); y += 2; doc.setDrawColor(209,213,219); doc.line(M, y, W - M, y); y += 6;
+  const L = q.lines;
+  for (const l of L){ doc.setFont("helvetica", l.disc ? "bold" : "normal"); doc.setFontSize(10); doc.setTextColor(...(l.disc ? [194,65,12] : ink));
+    doc.text(ascii(l.k) + (l.refund ? "  (refundable)" : ""), M, y); doc.text((l.v < 0 ? "- " : "") + rs(Math.abs(l.v)), W - M, y, {align:"right"});
+    if (l.s){ y += 4.3; doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(...mute); doc.text(ascii(l.s), M, y); }
+    y += 3; doc.setDrawColor(229,231,235); doc.line(M, y, W - M, y); y += 6; }
+  const sum = total(L), ref = L.filter(l => l.refund).reduce((s, l) => s + l.v, 0);
+  y += 1; doc.setFillColor(...blue); doc.roundedRect(M, y, W - 2 * M, 13, 2, 2, "F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.text("Total payable", M + 4, y + 8.5); doc.text("Rs " + rs(sum), W - M - 4, y + 8.5, {align:"right"}); y += 20;
+  doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(...ink); doc.text("Refundable deposit Rs " + rs(ref) + "   |   Non-refundable Rs " + rs(sum - ref), M, y); y += 6;
+  if (q.state.disc > 0){ doc.text("Includes a " + q.state.disc + "% discount on the package charge.", M, y); y += 6; }
+  doc.setTextColor(...mute); doc.setFontSize(8.5); doc.text(doc.splitTextToSize("All amounts are in Nepali Rupees. Rental charges include VAT where stated. The refundable deposit is returned to the customer once the device is returned to the company in working condition. Package charge, rentals, drop-wire and cable charges are not refundable.", W - 2 * M), M, y);
+  doc.setDrawColor(209,213,219); doc.line(M, 270, M + 60, 270); doc.setFontSize(9); doc.setTextColor(...ink); doc.text("Prepared by, WorldLink NBU-6", M, 275);
+  const name = (org || person || "Customer").replace(/[^A-Za-z0-9 ._-]/g, "").trim().slice(0, 60) || "Customer";
+  return {doc, file:"Quotation " + name + " " + new Date(q.created).toISOString().slice(0, 10) + ".pdf"};
 }
-el("pdfBtn").addEventListener("click",()=>{el("qOrg").focus();el("qOrg").scrollIntoView({behavior:"smooth",block:"center"});});
-el("pdfBtn2").addEventListener("click",makePdf);
+async function makePdf(q){
+  q = q || Object.assign(saveQuote(true), {});
+  q.lines = q.lines || lines();
+  const m = el("qMsg"); m.textContent = "Preparing PDF…";
+  try{ const {doc, file} = await buildPdf(q); doc.save(file); m.textContent = "PDF downloaded · saved as " + q.no; toast("PDF downloaded"); }
+  catch(e){ m.textContent = e.message; toast(e.message); }
+}
+function waText(q){
+  const c = q.cust || {}, L = q.lines, sum = total(L), ref = L.filter(l => l.refund).reduce((s, l) => s + l.v, 0);
+  return "WorldLink quotation " + q.no + (c.org || c.person ? " for " + (c.org || c.person) : "") + "\n" + q.what + "\n\n" +
+    L.map(l => "• " + l.k + ": " + (l.v < 0 ? "− Rs " + rs(-l.v) : "Rs " + rs(l.v)) + (l.refund ? " (refundable)" : "")).join("\n") +
+    "\n\nTotal payable: Rs " + rs(sum) + "\nRefundable deposit Rs " + rs(ref) + ", returned when the working device is returned.\n— WorldLink NBU-6, Dadeldhura";
+}
+async function sendWa(){
+  const q = saveQuote(true); q.lines = lines();
+  const m = el("qMsg"); m.textContent = "Preparing…";
+  try{
+    const {doc, file} = await buildPdf(q), blob = doc.output("blob"), f = new File([blob], file, {type:"application/pdf"});
+    if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], text:waText(q)}); m.textContent = "Shared · saved as " + q.no; return; }
+  }catch(e){ if (e && e.name === "AbortError"){ m.textContent = ""; return; } }
+  let ph = (cust().phone || "").replace(/\D/g, ""); if (ph.length === 10 && ph.startsWith("9")) ph = "977" + ph;
+  window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(waText(q)), "_blank", "noopener");
+  m.textContent = "Opened WhatsApp with the quote text · saved as " + q.no;
+}
+function act(a){
+  if (a === "pdf"){ renderRecent(); el("qMsg").textContent = ""; el("qPdf").hidden = false; el("qWa").textContent = "Send on WhatsApp"; showSheet("shQuote"); }
+  else if (a === "save"){ saveQuote(); }
+  else if (a === "wa"){ renderRecent(); el("qMsg").textContent = "Add the contact number, then send."; showSheet("shQuote"); el("qPhone").focus(); }
+}
+document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => act(b.dataset.act));
+el("qPdf").onclick = () => makePdf();
+el("qWa").onclick = sendWa;
+Q.forEach(id => el(id).addEventListener("input", () => LS.set("pp-cust", cust())));
+el("savedBtn").onclick = () => { renderSaved(); showSheet("shSaved"); };
+el("mPrint").onclick = () => window.print();
+el("mReset").onclick = () => { S = structuredClone(DEF); curNo = null; setCust({}); LS.set("pp-cust", {}); update(); toast("New quote started"); };
+el("mShare").onclick = async () => {
+  const u = location.href.split("#")[0];
+  try{ if (navigator.share) await navigator.share({title:"WorldLink Plans and Packages", url:u}); else { await navigator.clipboard.writeText(u); toast("Link copied"); } }
+  catch(e){ if (e.name !== "AbortError") prompt("Copy this link:", u); }
+};
 
-el("printBtn").addEventListener("click", () => window.print());
-el("shareBtn").addEventListener("click", async () => {
-  const shareData = {title: "WorldLink Plans and Packages", url: window.location.href};
-  try {
-    if (navigator.share) await navigator.share(shareData);
-    else if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(window.location.href);
-      el("shareBtn").textContent = "Link copied";
-      setTimeout(() => el("shareBtn").textContent = "Share link", 1800);
-    } else {
-      window.prompt("Copy this plans and packages link:", window.location.href);
-    }
-  } catch (err) {
-    if (err.name !== "AbortError") window.prompt("Copy this plans and packages link:", window.location.href);
-  }
-});
+setCust(LS.get("pp-cust") || {});
+render(); renderSavedN();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./pp-sw.js", {scope:"./"}).catch(() => {});
 </script>
-
-</body></html>
+</body>
+</html>
