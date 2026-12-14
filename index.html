@@ -89,17 +89,16 @@ button.utility.pri{background:var(--accent);border-color:var(--accent);color:var
 .it.disc .k,.it.disc .v{color:#c2410c;font-weight:700}
 @media(max-width:520px){.quote-fields{grid-template-columns:1fr}}
 @media print{.discount-panel,.quote-details{display:none}}
-.extra-panel{margin-top:12px;padding:13px 15px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
-.extra-panel h2 small{font-size:11px;letter-spacing:0;text-transform:none;font-weight:600}
-.extra-panel h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 9px}
-.cab{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
-.cab label{display:block;color:var(--muted);font-size:11.5px;margin-bottom:4px;font-weight:600}
-.cab input{width:100%;min-width:0;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:600 15px var(--font-num)}
-.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}.step input{text-align:center}.step .utility{padding:8px 0;font-size:13px}
-.cabamt b{display:block;font:700 18px var(--font-num);color:var(--accent);padding:7px 0}
-#cabQuick{margin-top:10px}#cabQuick .opt{padding:6px 11px;font-size:12.5px}
-@media(max-width:520px){.cab{grid-template-columns:1fr 1fr}.cab .qty{grid-column:1/-1}}
-@media print{.extra-panel{display:none}}
+.cabrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:8px;padding:7px 10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:12.5px}
+.cabrow .cl{font-weight:700;color:var(--ink);flex:1 1 150px;min-width:0}
+.cabrow .stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface-2)}
+.cabrow .stp button{appearance:none;border:0;background:none;color:var(--ink);font:700 14px var(--font-num);width:30px;height:30px;cursor:pointer}
+.cabrow .stp button:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.cabrow input{border:0;background:transparent;color:var(--ink);font:600 13.5px var(--font-num);text-align:center;width:46px;height:30px;padding:0;-moz-appearance:textfield}
+.cabrow input::-webkit-inner-spin-button{-webkit-appearance:none}
+.cabrow .rt{display:flex;align-items:center;gap:3px;color:var(--muted)}.cabrow .rt input{width:40px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);height:28px}
+.cabrow .u{color:var(--muted)}.cabrow .amt{font:700 13.5px var(--font-num);color:var(--accent);min-width:74px;text-align:right;margin-left:auto}
+@media print{.cabrow{display:none}}
 </style>
 
 <a class="admin-side-button" id="adminSideButton" href="./admin.html" aria-label="Open administrator dashboard">ADMIN</a>
@@ -142,15 +141,6 @@ button.utility.pri{background:var(--accent);border-color:var(--accent);color:var
     <h2><span class="n">3</span>Beacon router</h2>
     <div class="opts" id="beacons"></div>
     <p class="hint" id="bchint"></p>
-  <section class="extra-panel" id="cabBox" aria-label="UTP cable for Beacon" hidden>
-    <h2>UTP 4 pair CAT6 cable <small>for Beacon</small></h2>
-    <div class="cab">
-      <div class="qty"><label for="cabM">Length (metres)</label><div class="step"><button type="button" class="utility" data-cab="-5" aria-label="5 metres less">−5</button><input id="cabM" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><button type="button" class="utility" data-cab="5" aria-label="5 metres more">+5</button></div></div>
-      <div><label for="cabR">Rate per metre (Rs)</label><input id="cabR" type="number" min="0" step="1" inputmode="numeric" value="50"></div>
-      <div class="cabamt"><label>Amount</label><b id="cabAmt">Rs 0</b></div>
-    </div>
-    <div class="opts" id="cabQuick"></div>
-  </section>
   </div>
 
   </div><!-- /retail -->
@@ -259,9 +249,32 @@ const el = id => document.getElementById(id);
 // ---- selections --------------------------------------------------------
 let service = "retail";                  // retail | biz
 let ont = "5G", bw = 100, tvQty = 0, box = "STB", beaconQty = 0, ti = 3;
-let bizId = BIZ[0].id, apQty = 0, atvQty = 0, discountPct = 0, cabM = 0, cabRate = 50;
-const cabOn = () => service === "retail" ? beaconQty > 0 && !!beaconFor(ont, bw) : apQty > 0;
-const cabLine = () => cabOn() && cabM > 0 ? [{k:"UTP 4 pair CAT6 cable", s:rs(cabM) + " m × Rs " + rs(cabRate) + " per metre", v:Math.round(cabM * cabRate)}] : [];
+let bizId = BIZ[0].id, apQty = 0, atvQty = 0, discountPct = 0;
+const CABLES = {
+  cat6:{l:"UTP 4 pair CAT6 cable", rate:50, m:0, on:() => service === "retail" ? beaconQty > 0 && !!beaconFor(ont, bw) : apQty > 0, host:() => service === "retail" ? "bchint" : "aphint"},
+  utp2:{l:"UTP 2 pair cable", rate:25, m:0, on:() => service === "retail" ? tvQty > 0 : atvQty > 0, host:() => service === "retail" ? "tvhint" : "atvhint"}
+};
+const cabLine = () => Object.values(CABLES).filter(c => c.on() && c.m > 0).map(c => ({k:c.l, s:rs(c.m) + " m × Rs " + rs(c.rate) + " per metre", v:Math.round(c.m * c.rate)}));
+function cabRows(){
+  for (const [k, c] of Object.entries(CABLES)){
+    let r = el("cr-" + k);
+    if (!r){
+      r = document.createElement("div"); r.className = "cabrow"; r.id = "cr-" + k;
+      r.innerHTML = '<span class="cl">' + c.l + '</span><span class="stp"><button type="button" data-d="-5" aria-label="5 metres less">−</button><input type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="' + c.l + ' length in metres"><button type="button" data-d="5" aria-label="5 metres more">+</button></span><span class="u">m</span><span class="rt">× Rs<input class="rate" type="number" min="0" step="1" inputmode="numeric" aria-label="Rate per metre"></span><b class="amt"></b>';
+      const mi = r.querySelector(".stp input"), ri = r.querySelector(".rate");
+      mi.addEventListener("input", () => { const n = Number(mi.value); c.m = Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0; render(); });
+      r.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => { c.m = Math.max(0, c.m + Number(b.dataset.d)); render(); }));
+      ri.addEventListener("input", () => { const n = Number(ri.value); c.rate = Number.isFinite(n) && n >= 0 ? n : 0; render(); });
+      ri.addEventListener("change", () => { if (ri.value === "") { c.rate = k === "cat6" ? 50 : 25; render(); } });
+    }
+    const host = el(c.host()); if (host.nextElementSibling !== r) host.after(r);
+    r.hidden = !c.on();
+    const mi = r.querySelector(".stp input"), ri = r.querySelector(".rate");
+    if (document.activeElement !== mi) mi.value = c.m ? String(c.m) : "";
+    if (document.activeElement !== ri) ri.value = String(c.rate);
+    r.querySelector(".amt").textContent = "Rs " + rs(Math.round(c.m * c.rate));
+  }
+}
 const discLine = fee => discountPct > 0 ? [{k:"Package discount (" + discountPct + "%)", s:"on the package charge only", v:-Math.round(fee * discountPct / 100), disc:true}] : [];
 
 const packKey = () => tvQty === 0 ? "net" : "tv" + tvQty;
@@ -380,12 +393,7 @@ function renderBiz(){
 // writes the itemised lines, grand total and the refundable split
 function paint(lines){
   CUR = lines;
-  { const bx = el("cabBox"), host = el(service === "retail" ? "bchint" : "aphint");
-    if (host.nextElementSibling !== bx) host.after(bx);
-    bx.hidden = !cabOn(); bx.querySelector("h2 small").textContent = service === "retail" ? "for Beacon" : "for access points"; }
-  el("cabAmt").textContent = "Rs " + rs(Math.round(cabM * cabRate));
-  const cq = el("cabQuick"); cq.textContent = "";
-  [0,10,20,30,50,100].forEach(m => opt(cq, "cq-" + m, m ? m + " m" : "None", cabM === m, () => { cabM = m; el("cabM").value = m ? String(m) : ""; render(); }));
+  cabRows();
   el("discountValue").textContent = discountPct + "%";
   el("discountSlider").value = String(discountPct);
   if (document.activeElement !== el("discountInput")) el("discountInput").value = String(discountPct);
@@ -489,11 +497,6 @@ render();
 
 
 
-const cabSet = v => { const n = Number(v); cabM = Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0; render(); };
-el("cabM").addEventListener("input", e => cabSet(e.target.value));
-el("cabR").addEventListener("input", e => { const n = Number(e.target.value); cabRate = Number.isFinite(n) && n >= 0 ? n : 0; render(); });
-el("cabR").addEventListener("change", () => { if (el("cabR").value === "") { el("cabR").value = "50"; cabRate = 50; render(); } });
-document.querySelectorAll("[data-cab]").forEach(b => b.addEventListener("click", () => { cabM = Math.max(0, cabM + Number(b.dataset.cab)); el("cabM").value = cabM ? String(cabM) : ""; render(); }));
 
 function setDiscount(v){const n=Number(v);discountPct=Number.isFinite(n)?Math.max(0,Math.min(10,Math.round(n*2)/2)):0;render();}
 el("discountSlider").addEventListener("input",e=>setDiscount(e.target.value));
