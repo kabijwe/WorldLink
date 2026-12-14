@@ -842,7 +842,8 @@ function agg(K,ms){
 }
 function kT(K,m){const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.t?.[K.k]:null)??ST.kpis[mid(m)]?.t?.[K.k];if(o!=null)return o;return K.aop?mT({k:K.aop},m):null}
 function kTsrc(K,m){return((isTechK(K)?ST.kpis['tech-'+mid(m)]?.t?.[K.k]:null)??ST.kpis[mid(m)]?.t?.[K.k])!=null?'set for this month':K.aop?'AOP target':'not set'}
-function kA(K,m){const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.a?.[K.k]:null)??ST.kpis[mid(m)]?.a?.[K.k];if(o!=null)return[o,'manual'];if(K.aopA&&!(K.skip||[]).includes(m)){const[v,s]=mA({k:K.aopA},m);if(v!=null)return[v,s==='file'?'AOP file':'AOP entry']}if(K.sum){const v=dsum(K.sum,[m]);if(v!=null)return[v,'daily total']}if(K.avg){const v=davg(K.avg,[m]);if(v!=null)return[v,'daily average']}return[null,'']}
+function liveGC(m){if(m!==YEST.m)return null;const op=openOf(m);if(op==null||!lastAct(m,YEST.d))return null;const g=actOn(m,YEST.d)-op,i=dsum('inst',[m],YEST);return{g,c:i!=null?i-g:null}}
+function kA(K,m){if(K&&(K.k==='growth'||K.k==='churn')){const L=liveGC(m);if(L){const v=K.k==='growth'?L.g:L.c;if(v!=null)return[v,K.k==='growth'?'active customers − opening':'installations − growth']}}const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.a?.[K.k]:null)??ST.kpis[mid(m)]?.a?.[K.k];if(o!=null)return[o,'manual'];if(K.aopA&&!(K.skip||[]).includes(m)){const[v,s]=mA({k:K.aopA},m);if(v!=null)return[v,s==='file'?'AOP file':'AOP entry']}if(K.sum){const v=dsum(K.sum,[m]);if(v!=null)return[v,'daily total']}if(K.avg){const v=davg(K.avg,[m]);if(v!=null)return[v,'daily average']}return[null,'']}
 const logsList=()=>Object.entries(ST.logs).map(([id,v])=>({id,...v})).filter(x=>x&&x.cat).sort((a,b)=>(b.m-a.m)||(b.d-a.d)||(b.ts-a.ts));
 const site=c=>({name:'',stage:'Planning',pct:0,hp:null,subs:null,go:'',owner:'',...(ST.sites[c]||{})});
 
@@ -1557,7 +1558,7 @@ function renderOverview(){
   const Y=YEST,D=day(Y.m,Y.d),T=day(TODAY.m,TODAY.d);
   $('#ovKicker').textContent=`Branch overview · REGION7-NBU6`;
   const entered=BASE_OPS.some(o=>has(D[o.k]));
-  const mi=dsum('inst',[Y.m],Y),mtg=mT(AKP('New Addition'),Y.m),mg=dsum('grow',[Y.m],Y);
+  const mi=dsum('inst',[Y.m],Y),mtg=mT(AKP('New Addition'),Y.m),mg=kA(KP.find(x=>x.k==='growth'),Y.m)[0]??dsum('grow',[Y.m],Y);
   $('#ovHead').textContent=entered?`Yesterday ${N(has(D.inst)?+D.inst:0)} installations${has(D.grow)?`, growth ${(+D.grow>0?'+':'')+N(+D.grow)}`:''}`:`Yesterday (${MN[Y.m]} ${Y.d}) isn't entered yet`;
   $('#ovSub').textContent=`${MN[Y.m]} so far: ${N(mi)} of ${N(mtg)} installations${mg!=null?`, net growth ${(mg>0?'+':'')+N(mg)}`:''}`;
   renderCal();
