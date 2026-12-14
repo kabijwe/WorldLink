@@ -249,6 +249,7 @@ table.cal td.sat{color:var(--bad)}table.cal td.today{background:#0b63b6;color:#f
 .hdc td{padding:3px 5px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.hdc td:first-child{font-weight:600;white-space:normal}.hdc tr:last-child td{border-bottom:0}
 .hds{font-size:10.5px;font-weight:400;color:var(--mute)}.hdp{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:7px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);white-space:nowrap}
 .hdcard .hdn{margin-top:8px;gap:8px}.hdcard .hdn textarea{font-size:13px;padding:6px 8px}.hdcard .hdbp{margin-top:8px;padding:8px 10px}.hdcard .hdbp li{padding:3px 0;font-size:13px}.hdcard .hdact{margin-top:8px}.hdcard .hdh h2{font-size:16px}
+.mkro{display:inline-block;min-width:90px;text-align:right;padding:6px 10px;color:var(--ink);font-variant-numeric:tabular-nums}
 .chklab{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:40px}.chklab input{width:18px;height:18px}
 .pptbrand{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin-bottom:14px}@media(max-width:900px){.pptbrand{grid-template-columns:minmax(0,1fr)}}.pbx{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
 .pbrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.plogo{width:110px;height:46px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}.plogo img{max-width:100%;max-height:100%}
@@ -1713,7 +1714,7 @@ function buildDaily(){
     renderTargets();renderDaily(true)};
   $('#tgTools').addEventListener('click',tgClick);$('#tgBody').addEventListener('click',tgClick);
   $('#mkTable').addEventListener('change',e=>{const i=e.target;if(!i.dataset.k)return;const v=i.value.trim()===''?null:+i.value.replace(/,|%/g,'');if(v!=null&&isNaN(v))return;
-    const K=KP.find(x=>x.k===i.dataset.k),id=kdoc(K,sel.m),o=clone(ST.kpis[id]);o.t=o.t||{};o.a=o.a||{};if(v==null)delete o[i.dataset.f][i.dataset.k];else o[i.dataset.f][i.dataset.k]=v;if(i.dataset.f==='a'&&ADDK[i.dataset.k]){o.asof=o.asof||{};o.asof[i.dataset.k]=sel.m===YEST.m?YEST.d:DY[sel.m]}put('kpis',id,o);i.blur();renderMonthly()});
+    const K=KP.find(x=>x.k===i.dataset.k),id=K?kdoc(K,sel.m):mid(sel.m),o=clone(ST.kpis[id]);o.t=o.t||{};o.a=o.a||{};if(v==null)delete o[i.dataset.f][i.dataset.k];else o[i.dataset.f][i.dataset.k]=v;if(i.dataset.f==='a'&&ADDK[i.dataset.k]){o.asof=o.asof||{};o.asof[i.dataset.k]=sel.m===YEST.m?YEST.d:DY[sel.m]}put('kpis',id,o);i.blur();renderMonthly()});
   $('#mkCopy').onclick=()=>{const m=sel.m;if(m===0){sync('Shrawan is the first month','err');return}const prev=ST.kpis[mid(m-1)]?.t||{};if(!Object.keys(prev).length){sync('No targets set for '+MN[m-1],'err');return}
     const id=mid(m),o=clone(ST.kpis[id]);o.a=o.a||{};o.t={...prev,...(o.t||{})};put('kpis',id,o);renderMonthly();sync('Copied '+MN[m-1]+' targets into '+MN[m])};
 }
@@ -1748,6 +1749,9 @@ function renderMonthly(){
     h+=`<tr><td>${esc(K.l)} <span class="src">${K.u==='npr'?'(Rs)':K.u==='h'?'(hours)':K.u==='%'?'(%)':''}${K.d==='down'?' · lower is better':''}</span></td>
     <td><input data-k="${esc(k)}" data-f="t" inputmode="decimal" value="${ot??''}" placeholder="${t==null?'':esc(t)}" aria-label="${esc(K.l)} target"${dis}></td>
     <td><input data-k="${esc(k)}" data-f="a" inputmode="decimal" value="${oa??''}" placeholder="${a==null?'':esc(Math.round(a*1000)/1000)}" aria-label="${esc(K.l)} achieved"${dis}></td><td>${chip(s,a)}</td></tr>`}
+  {const upto=m===YEST.m?YEST:null,ed=canEdit()?'':' disabled';h+=`<tr class="grp"><td colspan="4">Daily work · month totals</td></tr>`;
+   for(const[k,l]of[['bill','Billing numbers'],['dis','Disable numbers'],['dcu','Drop cable uninstalled'],['dcs','Drop cable spliced'],['dcr','Drop cable replaced']]){const ot=ST.kpis[mid(m)]?.t?.[k],a=dsum(k,[m],upto),tt=ot!=null&&ot!==''?+ot:null,s=a==null||tt==null?'na':a>=tt?'ok':a>=tt*(upto?upto.d/DY[m]:1)?'pace':'bad';
+    h+=`<tr><td>${esc(l)} <span class="src">· from daily entries</span></td><td><input data-k="${k}" data-f="t" data-w="1" inputmode="decimal" value="${ot??''}" aria-label="${esc(l)} monthly target"${ed}></td><td><span class="mkro">${a==null?'–':N(a)}</span></td><td>${tt!=null&&a!=null?`<span class="gtag ${s}">${Math.round(a/tt*100)}%</span>`:''}</td></tr>`}}
   $('#mkTable').innerHTML=h+'</tbody>';
   renderCustom();
 }
