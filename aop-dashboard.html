@@ -250,6 +250,14 @@ table.cal td.sat{color:var(--bad)}table.cal td.today{background:#0b63b6;color:#f
 .hds{font-size:10.5px;font-weight:400;color:var(--mute)}.hdp{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:7px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);white-space:nowrap}
 .hdcard .hdn{margin-top:8px;gap:8px}.hdcard .hdn textarea{font-size:13px;padding:6px 8px}.hdcard .hdbp{margin-top:8px;padding:8px 10px}.hdcard .hdbp li{padding:3px 0;font-size:13px}.hdcard .hdact{margin-top:8px}.hdcard .hdh h2{font-size:16px}
 .mkro{display:inline-block;min-width:90px;text-align:right;padding:6px 10px;color:var(--ink);font-variant-numeric:tabular-nums}
+@media(max-width:760px){.ovtop{padding:14px}.ovtop .ovrow{flex-direction:column;align-items:stretch;gap:12px}.ovtxt{width:100%}.ovtop h1{font-size:22px}
+ .ovtop .hdr-r{margin-left:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;justify-content:stretch}
+ .ovtop .hdr-r .actbox{grid-column:1/-1;width:100%}
+ .ovtop .hdr-r .calchip{width:100%;justify-content:flex-start;grid-column:1;grid-row:2}.hdr-r .bell{grid-column:2;grid-row:2;height:100%;min-height:52px}
+ .ph{align-items:flex-start}.ph>div:first-child{width:100%}.ph p{font-size:13.5px}
+ .hdcard .hdh{flex-direction:column;align-items:stretch}.hdcard .hdh .tools{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px}
+ .tstrip{padding:10px}
+}
 .chklab{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:40px}.chklab input{width:18px;height:18px}
 .pptbrand{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin-bottom:14px}@media(max-width:900px){.pptbrand{grid-template-columns:minmax(0,1fr)}}.pbx{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
 .pbrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.plogo{width:110px;height:46px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}.plogo img{max-width:100%;max-height:100%}
@@ -1738,6 +1746,7 @@ function renderTargets(){
     `<div class="tgadd">${left.length?`<select class="ctl" id="tgAdd" aria-label="KPI to add">${left.map(o=>`<option value="${o.k}">${esc(o.l)}</option>`).join('')}</select><button class="btn" id="tgAddBtn">+ Add KPI</button>`:''}</div>
     <div class="tools" style="margin-top:12px"><button class="btn pri" data-t="save">Save targets</button><button class="btn" data-t="cancel">Cancel</button></div>`;
 }
+const fmtIn=(v,u)=>{if(v==null||v==='')return'';const n=+v;if(isNaN(n))return esc(v);return u==='npr'?n.toLocaleString('en-IN',{maximumFractionDigits:2}):String(Math.round(n*1000)/1000)};
 function renderMonthly(){
   const m=sel.m;$('#mkTitle').textContent=`Monthly KPIs · ${MN[m]}`;
   if($('#mkTable').contains(document.activeElement))return;
@@ -1747,8 +1756,8 @@ function renderMonthly(){
     if(CATN[c]!==g){g=CATN[c];h+=`<tr class="grp"><td colspan="4">${esc(g)}</td></tr>`}
     const dk=kdoc(K,m),ot=ST.kpis[dk]?.t?.[k]??ST.kpis[mid(m)]?.t?.[k],oa=ST.kpis[dk]?.a?.[k]??ST.kpis[mid(m)]?.a?.[k],t=kT(K,m),[a]=kA(K,m),s=kstat(K,a,t),dis=canEdit()||(ROLE==='technical'&&isTechK(K))?'':' disabled';
     h+=`<tr><td>${esc(K.l)} <span class="src">${K.u==='npr'?'(Rs)':K.u==='h'?'(hours)':K.u==='%'?'(%)':''}${K.d==='down'?' · lower is better':''}</span></td>
-    <td><input data-k="${esc(k)}" data-f="t" inputmode="decimal" value="${ot??''}" placeholder="${t==null?'':esc(t)}" aria-label="${esc(K.l)} target"${dis}></td>
-    <td><input data-k="${esc(k)}" data-f="a" inputmode="decimal" value="${oa??''}" placeholder="${a==null?'':esc(Math.round(a*1000)/1000)}" aria-label="${esc(K.l)} achieved"${dis}></td><td>${chip(s,a)}</td></tr>`}
+    <td><input data-k="${esc(k)}" data-f="t" inputmode="decimal" value="${fmtIn(ot,K.u)}" placeholder="${t==null?'':fmtIn(t,K.u)}" aria-label="${esc(K.l)} target"${dis}></td>
+    <td><input data-k="${esc(k)}" data-f="a" inputmode="decimal" value="${fmtIn(oa,K.u)}" placeholder="${a==null?'':fmtIn(a,K.u)}" aria-label="${esc(K.l)} achieved"${dis}></td><td>${chip(s,a)}</td></tr>`}
   {const upto=m===YEST.m?YEST:null,ed=canEdit()?'':' disabled';h+=`<tr class="grp"><td colspan="4">Daily work · month totals</td></tr>`;
    for(const[k,l]of[['bill','Billing numbers'],['dis','Disable numbers'],['dcu','Drop cable uninstalled'],['dcs','Drop cable spliced'],['dcr','Drop cable replaced']]){const ot=ST.kpis[mid(m)]?.t?.[k],a=dsum(k,[m],upto),tt=ot!=null&&ot!==''?+ot:null,s=a==null||tt==null?'na':a>=tt?'ok':a>=tt*(upto?upto.d/DY[m]:1)?'pace':'bad';
     h+=`<tr><td>${esc(l)} <span class="src">· from daily entries</span></td><td><input data-k="${k}" data-f="t" data-w="1" inputmode="decimal" value="${ot??''}" aria-label="${esc(l)} monthly target"${ed}></td><td><span class="mkro">${a==null?'–':N(a)}</span></td><td>${tt!=null&&a!=null?`<span class="gtag ${s}">${Math.round(a/tt*100)}%</span>`:''}</td></tr>`}}
