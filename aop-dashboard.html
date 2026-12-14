@@ -1170,8 +1170,9 @@ function renderDrill(G){const el=$('#ovDrill');if(!el)return;const Y=YEST,cm=Y.m
   const o=goalInfo(g,cm,Y),fmt=o.fmt,dd=Y.d,pv=cm>0?g.m(cm-1):null;
   const st=[['Average per day',o.a!=null&&dd?fmt(o.a/dd):'–'],
     [g.d==='down'?'Allowed per day':'Needed per day',o.t==null||o.a==null||!o.left?'–':g.d==='down'?(o.a>=o.t?'0':fmt((o.t-o.a)/o.left)):o.t<=0?'–':o.a>=o.t?'Done':fmt((o.t-o.a)/o.left)],
-    ['Projected month end',o.a!=null&&dd?fmt(o.a/dd*DY[cm]):'–'],
-    [`Last month (${MN[cm-1]||'–'})`,pv&&pv.a!=null?fmt(pv.a)+(pv.t!=null?' / '+fmt(pv.t):''):'–']];
+    [g.d==='down'?'Left before limit':'Shortfall (still to collect)',o.t==null||o.a==null?'–':g.d==='down'?(o.a<=o.t?fmt(o.t-o.a):'Over by '+fmt(o.a-o.t)):o.a>=o.t?'None · beat by '+fmt(o.a-o.t):fmt(o.t-o.a)],
+    (()=>{const q=Math.floor(cm/3),ms=[q*3,q*3+1,q*3+2];let qt=0,qa=0,ht=false,ha=false;for(const mm of ms){const r=g.m(mm);if(r.t!=null){qt+=+r.t;ht=true}if(mm<=cm&&r.a!=null){qa+=+r.a;ha=true}}
+      return [`Q${q+1} target vs achieved (${MN[ms[0]]}–${MN[ms[2]]})`,ha||ht?(ha?fmt(qa):'–')+' / '+(ht?fmt(qt):'–')+(ht&&ha&&qt>0?` · ${Math.round(qa/qt*100)}%`:''):'–']})()];
   let h=`<div class="dhead"><h3>${esc(g.l)} · ${MN[cm]}</h3><button class="btn sm" data-goal="${g.id}">Close</button></div><div class="dstats">${st.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>`;
   /* running total */
   let cum=[],run=0,any=false;if(g.dk)for(let d=1;d<=dd;d++){const v=day(cm,d)[g.dk];if(has(v)){run+=+v;any=true}cum.push(run)}
