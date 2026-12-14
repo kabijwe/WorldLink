@@ -88,6 +88,16 @@ button.utility.pri{background:var(--accent);border-color:var(--accent);color:var
 .it.disc .k,.it.disc .v{color:#c2410c;font-weight:700}
 @media(max-width:520px){.quote-fields{grid-template-columns:1fr}}
 @media print{.discount-panel,.quote-details{display:none}}
+.extra-panel{margin-top:20px;padding:13px 15px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.extra-panel h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 9px}
+.cab{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+.cab label{display:block;color:var(--muted);font-size:11.5px;margin-bottom:4px;font-weight:600}
+.cab input{width:100%;min-width:0;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:600 15px var(--font-num)}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}.step input{text-align:center}.step .utility{padding:8px 0;font-size:13px}
+.cabamt b{display:block;font:700 18px var(--font-num);color:var(--accent);padding:7px 0}
+#cabQuick{margin-top:10px}#cabQuick .opt{padding:6px 11px;font-size:12.5px}
+@media(max-width:520px){.cab{grid-template-columns:1fr 1fr}.cab .qty{grid-column:1/-1}}
+@media print{.extra-panel{display:none}}
 </style>
 
 <a class="admin-side-button" id="adminSideButton" href="./admin.html" aria-label="Open administrator dashboard">ADMIN</a>
@@ -150,6 +160,16 @@ button.utility.pri{background:var(--accent);border-color:var(--accent);color:var
       <p class="hint" id="atvhint"></p>
     </div>
   </div>
+
+  <section class="extra-panel" aria-label="UTP cable">
+    <h2>UTP 4 pair CAT6 cable</h2>
+    <div class="cab">
+      <div class="qty"><label for="cabM">Length (metres)</label><div class="step"><button type="button" class="utility" data-cab="-5" aria-label="5 metres less">−5</button><input id="cabM" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><button type="button" class="utility" data-cab="5" aria-label="5 metres more">+5</button></div></div>
+      <div><label for="cabR">Rate per metre (Rs)</label><input id="cabR" type="number" min="0" step="1" inputmode="numeric" value="50"></div>
+      <div class="cabamt"><label>Amount</label><b id="cabAmt">Rs 0</b></div>
+    </div>
+    <div class="opts" id="cabQuick"></div>
+  </section>
 
   <section class="discount-panel" aria-label="Package discount">
     <div class="discount-head"><strong>Package discount <small>up to 10%</small></strong><span class="discount-value" id="discountValue">0%</span></div>
@@ -238,7 +258,8 @@ const el = id => document.getElementById(id);
 // ---- selections --------------------------------------------------------
 let service = "retail";                  // retail | biz
 let ont = "5G", bw = 100, tvQty = 0, box = "STB", beaconQty = 0, ti = 3;
-let bizId = BIZ[0].id, apQty = 0, atvQty = 0, discountPct = 0;
+let bizId = BIZ[0].id, apQty = 0, atvQty = 0, discountPct = 0, cabM = 0, cabRate = 50;
+const cabLine = () => cabM > 0 ? [{k:"UTP 4 pair CAT6 cable", s:rs(cabM) + " m × Rs " + rs(cabRate) + " per metre", v:Math.round(cabM * cabRate)}] : [];
 const discLine = fee => discountPct > 0 ? [{k:"Package discount (" + discountPct + "%)", s:"on the package charge only", v:-Math.round(fee * discountPct / 100), disc:true}] : [];
 
 const packKey = () => tvQty === 0 ? "net" : "tv" + tvQty;
@@ -275,6 +296,7 @@ function quote(i){
     if (beaconQty > 1) lines.push({k:model + " rental — additional × " + (beaconQty - 1), s:"incl. VAT", v:bd.secondary[i] * (beaconQty - 1)});
     lines.push({k:model + " deposit × " + beaconQty, s:"", v:bd.deposit[i] * beaconQty, refund:true});
   }
+  lines.push(...cabLine());
   return lines;
 }
 const total = ls => ls.reduce((s, l) => s + l.v, 0);
@@ -308,6 +330,7 @@ function bizQuote(){
     lines.push({k:"ATV rental × " + atvQty, s:rs(BIZ_ATV.rental) + " per STB, yearly", v:BIZ_ATV.rental * atvQty});
     lines.push({k:"ATV deposit × " + atvQty, s:rs(BIZ_ATV.deposit) + " per STB", v:BIZ_ATV.deposit * atvQty, refund:true});
   }
+  lines.push(...cabLine());
   return lines;
 }
 
@@ -355,6 +378,9 @@ function renderBiz(){
 // writes the itemised lines, grand total and the refundable split
 function paint(lines){
   CUR = lines;
+  el("cabAmt").textContent = "Rs " + rs(Math.round(cabM * cabRate));
+  const cq = el("cabQuick"); cq.textContent = "";
+  [0,10,20,30,50,100].forEach(m => opt(cq, "cq-" + m, m ? m + " m" : "None", cabM === m, () => { cabM = m; el("cabM").value = m ? String(m) : ""; render(); }));
   el("discountValue").textContent = discountPct + "%";
   el("discountSlider").value = String(discountPct);
   if (document.activeElement !== el("discountInput")) el("discountInput").value = String(discountPct);
@@ -457,6 +483,12 @@ render();
 
 
 
+
+const cabSet = v => { const n = Number(v); cabM = Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0; render(); };
+el("cabM").addEventListener("input", e => cabSet(e.target.value));
+el("cabR").addEventListener("input", e => { const n = Number(e.target.value); cabRate = Number.isFinite(n) && n >= 0 ? n : 0; render(); });
+el("cabR").addEventListener("change", () => { if (el("cabR").value === "") { el("cabR").value = "50"; cabRate = 50; render(); } });
+document.querySelectorAll("[data-cab]").forEach(b => b.addEventListener("click", () => { cabM = Math.max(0, cabM + Number(b.dataset.cab)); el("cabM").value = cabM ? String(cabM) : ""; render(); }));
 
 function setDiscount(v){const n=Number(v);discountPct=Number.isFinite(n)?Math.max(0,Math.min(10,Math.round(n*2)/2)):0;render();}
 el("discountSlider").addEventListener("input",e=>setDiscount(e.target.value));
