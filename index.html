@@ -42,15 +42,21 @@ h2{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute
 h2 small{letter-spacing:0;text-transform:none;font-weight:600}
 
 /* plan cards */
-.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.pl{appearance:none;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:1px;min-height:74px}
-.pl b{font-size:15px}
-.pl small{font-size:11.5px;color:var(--muted)}
-.pl i{font-style:normal;font-weight:700;font-size:13.5px;margin-top:3px}
-.pl[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);padding:9px 11px}
-.pl[aria-pressed="true"] i{color:var(--accent)}
-.pl .ex{font-size:11px;color:var(--muted);font-family:var(--num)}
-.pl s{color:var(--muted);font-weight:500;font-size:11.5px;margin-left:4px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pl{appearance:none;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 4px 6px;display:grid;gap:0;min-height:0;line-height:1.25}
+.pl b{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.pl b em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted);margin-left:2px}
+.pl small{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.pl i{font-style:normal;font-weight:700;font-size:12.5px;margin-top:3px;font-family:var(--num)}
+.pl .ex{font-size:9.5px;color:var(--muted);font-family:var(--num)}
+.pl s{display:block;color:var(--muted);font-weight:500;font-size:9.5px;font-family:var(--num)}
+.pl[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);padding:6px 3px 5px}
+.pl[aria-pressed="true"] i,.pl[aria-pressed="true"] b{color:var(--accent)}
+.pl.six small{color:#7c3aed}
+.up{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 10px 9px 12px;border-radius:12px;background:linear-gradient(90deg,#eaf3fc,#f5f9fe);border:1px solid #cfe2f6}
+.up .ic{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800}
+.up .tx{flex:1;min-width:0;font-size:12.5px;line-height:1.35}.up .tx b{font-size:13.5px}.up .tx small{display:block;color:var(--muted);font-size:11px}
+.up .btn{min-height:36px;font-size:13px;flex:none}
 
 /* add-ons */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
@@ -121,6 +127,8 @@ h2 small{letter-spacing:0;text-transform:none;font-weight:600}
 .fields{display:grid;gap:9px}
 .fields label{display:grid;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
 .fields input{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:0 12px;font-size:15px;color:var(--ink)}
+.locrow{display:flex;gap:6px}.locrow input{flex:1;min-width:0}.locrow .btn{flex:none;min-height:44px;font-size:13px;padding:0 11px}
+.gpsline{font-size:11.5px;color:var(--muted);font-weight:500}.gpsline a{color:var(--accent)}
 .recent{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .recent button{appearance:none;border:0;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -137,11 +145,46 @@ h2 small{letter-spacing:0;text-transform:none;font-weight:600}
 .side{display:none}
 footer{font-size:11.5px;color:var(--muted);margin:18px 2px 0}
 
+
+/* phone: everything on one screen */
+@media(max-width:899px){
+  .top{padding:calc(6px + env(safe-area-inset-top)) 10px 7px}
+  .toprow img{height:21px}.iconbtn{height:32px;min-width:32px;font-size:12.5px;border-radius:9px}
+  .segs{grid-template-columns:auto minmax(0,1fr);margin-top:6px;gap:6px}
+  .seg{padding:2px;border-radius:9px}.seg button{min-height:30px;padding:4px 9px;font-size:12.5px;white-space:nowrap}
+  .ar.sub .rate input{height:22px;width:38px}.ar.sub{padding-top:3px;padding-bottom:3px}.ar .l small .rate{margin-top:0}
+  .seg .fixed{padding:0 8px;font-size:12px}
+  .wrap{padding:2px 10px 96px}
+  h2{margin:8px 2px 4px;font-size:10px}
+  .plans{gap:5px}
+  .pl{padding:4px 2px 4px;border-radius:9px}.pl[aria-pressed="true"]{padding:3px 1px 3px}
+  .pl b{font-size:15px}.pl b em{font-size:9.5px}.pl small{font-size:9px}.pl i{font-size:12px;margin-top:1px}.pl .ex{font-size:8.5px}.pl s{font-size:8.5px}
+  .up{margin-top:5px;padding:5px 6px 5px 8px;gap:8px;border-radius:10px}
+  .up .ic{width:24px;height:24px;border-radius:7px;font-size:13px}
+  .up .tx{font-size:12px;line-height:1.25}.up .tx b{font-size:12.5px}.up .tx small{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .up .btn{min-height:30px;font-size:12px;padding:0 10px;border-radius:8px}
+  .ar{min-height:0;padding:5px 8px 5px 11px;gap:8px}
+  .ar .l b{font-size:13px}.ar .l small{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ar.sub{padding-left:18px}
+  .st{border-radius:8px}.st button{width:32px;height:32px;font-size:17px}.st output,.st input{height:32px;line-height:32px;width:32px;font-size:14px}.st input{width:44px}
+  .mini button{padding:4px 8px;font-size:11.5px}
+  .note{margin:4px 2px 0;font-size:10.5px}
+  .chips{gap:5px;flex-wrap:nowrap}.chip{min-height:30px;padding:3px 0;font-size:12px;flex:1}
+  .chips .other{min-height:30px;padding:0 7px;font-size:11.5px;flex:1.3}.chips .other input{width:26px;font-size:12px}
+  .mhide{display:none}
+  .bar{padding:7px 10px calc(8px + env(safe-area-inset-bottom))}
+  .brow{display:flex;align-items:center;gap:8px}
+  .bar .sum{display:grid;grid-template-columns:1fr;gap:0;flex:1;min-width:0}
+  .bar .what{font-size:10.5px}.bar .tot{font-size:20px;line-height:1.1}.bar .more{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar .more span{color:var(--muted);font-weight:500}
+  .bar .acts{display:flex;gap:6px;margin:0}.bar .acts .btn{min-height:40px;padding:0 12px;font-size:13px}.bar .acts .wa{width:42px;padding:0}
+  .toast{bottom:80px}
+}
 /* computer: choices left, bill right */
 @media(min-width:900px){
   .wrap{padding-bottom:40px}
   .grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
-  .plans{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .plans{grid-template-columns:repeat(5,minmax(0,1fr))}
   .side{display:block;position:sticky;top:132px}
   .side .card{padding:14px 16px}
   .side .tot{font:800 26px var(--font);display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
@@ -184,6 +227,7 @@ footer{font-size:11.5px;color:var(--muted);margin:18px 2px 0}
     <div class="choose">
       <h2><span id="planH">Plan</span><small id="planS"></small></h2>
       <div class="plans" id="plans"></div>
+      <div class="up" id="up" hidden></div>
 
       <h2><span>Add-ons</span></h2>
       <div class="card" id="addons"></div>
@@ -191,9 +235,9 @@ footer{font-size:11.5px;color:var(--muted);margin:18px 2px 0}
 
       <h2><span>Discount on package</span><small>up to 10%</small></h2>
       <div class="chips" id="disc"></div>
-      <p class="note">Applies to the package charge only. Rentals, drop-wire, TV, Beacon, AP, cable charges and refundable deposits are not discounted.</p>
+      <p class="note mhide">Applies to the package charge only. Rentals, drop-wire, TV, Beacon, AP, cable charges and refundable deposits are not discounted.</p>
 
-      <footer>The refundable deposit is returned to the customer once the device is returned to the company in working condition. Package charge, rentals, drop-wire and cable charges are not refundable. All amounts in Nepali Rupees and include 13% VAT; package prices before VAT match the WorldLink website.</footer>
+      <footer class="mhide">The refundable deposit is returned to the customer once the device is returned to the company in working condition. Package charge, rentals, drop-wire and cable charges are not refundable. All amounts in Nepali Rupees and include 13% VAT; package prices before VAT match the WorldLink website.</footer>
     </div>
 
     <aside class="side" aria-label="Bill">
@@ -213,16 +257,18 @@ footer{font-size:11.5px;color:var(--muted);margin:18px 2px 0}
 
 <div class="bar" id="bar">
   <div class="in">
+    <div class="brow">
     <button type="button" class="sum" id="sumBtn" aria-label="See the full breakdown">
-      <span class="what" id="bWhat"></span><span class="more">See breakdown ▴</span>
-      <span class="tot num" id="bTot"></span><span class="ref" id="bRef"></span>
+      <span class="what" id="bWhat"></span>
+      <span class="tot num" id="bTot"></span><span class="more">Breakdown ▴ <span id="bRef"></span></span>
     </button>
     <div class="acts">
-      <button type="button" class="btn pri" data-act="pdf">Quotation PDF</button>
-      <button type="button" class="btn sec" data-act="save">Save quote</button>
+      <button type="button" class="btn pri" data-act="pdf">PDF</button>
+      <button type="button" class="btn sec" data-act="save">Save</button>
       <button type="button" class="btn wa" data-act="wa" aria-label="Send on WhatsApp">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2s.2-1.1.1-1.2l-.4-.2z"/></svg>
       </button>
+    </div>
     </div>
   </div>
 </div>
@@ -234,6 +280,7 @@ footer{font-size:11.5px;color:var(--muted);margin:18px 2px 0}
   <div class="sh"><b id="bHd"></b><button type="button" class="btn ghost sm" data-close>Close</button></div>
   <div class="items" id="bItems"></div>
   <p class="split" id="bSplit"></p>
+  <p class="note">Discount applies to the package charge only. The refundable deposit is returned to the customer once the device is returned to the company in working condition. Package charge, rentals, drop-wire and cable charges are not refundable. All amounts include 13% VAT.</p>
 </section>
 
 <section class="sheet" id="shQuote" hidden role="dialog" aria-label="Quotation for">
@@ -243,7 +290,7 @@ footer{font-size:11.5px;color:var(--muted);margin:18px 2px 0}
   <div class="fields">
     <label>Organisation name<input id="qOrg" maxlength="100" placeholder="e.g. Saino Hotel" autocomplete="organization"></label>
     <label>Contact person<input id="qPerson" maxlength="80" placeholder="Person's name" autocomplete="name"></label>
-    <label>Location<input id="qLoc" maxlength="100" placeholder="e.g. Amargadhi-5, Dadeldhura"></label>
+    <label>Location<span class="locrow"><input id="qLoc" maxlength="100" placeholder="e.g. Amargadhi-5, Dadeldhura"><button type="button" class="btn sec" id="qGps" aria-label="Use my current location">📍 Nearby</button></span><small class="gpsline" id="qGpsTxt"></small></label>
     <label>Contact number<input id="qPhone" type="tel" maxlength="20" placeholder="98XXXXXXXX" autocomplete="tel"></label>
   </div>
   <div class="two">
@@ -398,6 +445,31 @@ function summary(){
   return S.bw + " Mbps " + S.ont + (S.tvQty ? " · " + S.tvQty + " × " + (S.box === "ATV" ? "ATV" : "NetTV") : "") + (S.beaconQty && m ? " · " + S.beaconQty + " × " + m : "") + " · " + TERMS[S.ti].k;
 }
 
+
+// next plan up and what it adds to the total
+function totalWith(patch){ const keep = structuredClone(S); Object.assign(S, patch);
+  if (S.service === "retail"){ if (S.tvQty > 0 && !sold(S.tvQty, S.ont, S.bw)) { S = keep; return null; } const m = beaconFor(S.ont, S.bw); if (S.beaconQty > 0 && (!m || S.beaconQty > BEACON_MAX[m])) { S = keep; return null; } }
+  else if (S.apQty > bizPlan().aps) { S = keep; return null; }
+  const t = total(lines()); S = keep; return t; }
+function nextUp(){
+  if (S.service === "retail"){
+    const list = allPlans(), i = list.findIndex(([o, b]) => o === S.ont && b === S.bw);
+    for (const [o, b] of list.slice(i + 1)){ if (b === S.bw) continue; const t = totalWith({ont:o, bw:b}); if (t != null) return {patch:{ont:o, bw:b}, name:b + " Mbps " + o, t, why:o === "6G" && S.ont === "5G" ? "Wi-Fi 6 router, Beacon 3.1 and 2–3 TV options" : "faster speed"}; }
+  } else {
+    const i = BIZ.findIndex(p => p.id === S.bizId);
+    for (const p of BIZ.slice(i + 1)){ const t = totalWith({bizId:p.id}); if (t != null) return {patch:{bizId:p.id}, name:"BIZ 24 " + p.tier + " " + p.bw, t, why:p.aps > bizPlan().aps ? "up to " + p.aps + " access points" : "faster speed"}; }
+  }
+  return null;
+}
+function renderUp(){
+  const u = el("up"), n = nextUp(), cur = total(lines());
+  if (!n){ u.hidden = true; return; }
+  const diff = n.t - cur, per = S.service === "retail" ? Math.round(diff / TERMS[S.ti].m) : Math.round(diff / 12);
+  u.hidden = false;
+  u.innerHTML = '<span class="ic" aria-hidden="true">↑</span><span class="tx"><b>' + n.name + '</b> for <b class="num">+Rs ' + rs(diff) + '</b><small>about Rs ' + rs(per) + ' a month more · ' + n.why + '</small></span><button type="button" class="btn pri">Upgrade</button>';
+  u.querySelector("button").onclick = () => { Object.assign(S, n.patch); update(); toast("Upgraded to " + n.name); };
+}
+
 // ---- drawing -----------------------------------------------------------------
 const el = id => document.getElementById(id);
 function btn(host, label, on, click, cls, off){
@@ -449,26 +521,28 @@ function render(){
   // plans
   const pl = el("plans"); pl.textContent = "";
   if (S.service === "retail"){
-    el("planH").textContent = "Plan"; el("planS").textContent = "incl. 13% VAT · " + TERMS[S.ti].k + (S.tvQty ? " · with " + S.tvQty + " TV" : "");
+    el("planH").textContent = "Plan"; el("planS").textContent = "Rs incl. 13% VAT · " + TERMS[S.ti].k + (S.tvQty ? " · with " + S.tvQty + " TV" : "");
     allPlans().forEach(([o, b]) => {
       const key = S.tvQty && sold(S.tvQty, o, b) ? packKey() : "net", fee = PKG[key][o][b][S.ti], net = fee - discOf(fee);
-      btn(pl, "<b>" + b + " Mbps</b><small>" + o + (key === "net" && S.tvQty ? " · no " + S.tvQty + " TV option" : "") + "</small><i class='num'>Rs " + rs(net) + (S.disc ? "<s>" + rs(fee) + "</s>" : "") + "</i><small class='ex'>Rs " + rs(exVat(net)) + " + VAT</small>",
+      btn(pl, "<b>" + b + "<em>Mbps</em></b><small>" + o + (key === "net" && S.tvQty ? " · NO TV" : "") + "</small><i>" + rs(net) + "</i>" + (S.disc ? "<s>" + rs(fee) + "</s>" : "") + "<span class='ex'>" + rs(exVat(net)) + " +VAT</span>",
         o === S.ont && b === S.bw, () => {
           S.ont = o; S.bw = b;
           if (S.tvQty > 0 && !sold(S.tvQty, o, b)) S.tvQty = sold(1, o, b) ? 1 : 0;
           const m = beaconFor(o, b);
           if (!m) S.beaconQty = 0; else if (S.beaconQty > BEACON_MAX[m]) S.beaconQty = BEACON_MAX[m];
           update();
-        }, "pl");
+        }, "pl" + (o === "6G" ? " six" : ""));
     });
   } else {
-    el("planH").textContent = "BIZ 24 plan"; el("planS").textContent = "incl. 13% VAT · 1 year";
+    el("planH").textContent = "BIZ 24 plan"; el("planS").textContent = "Rs incl. 13% VAT · 1 year";
     BIZ.forEach(p => {
       const net = p.fee - discOf(p.fee);
-      btn(pl, "<b>" + p.tier + " " + p.bw + "</b><small>up to " + p.aps + " AP · ID " + p.id + "</small><i class='num'>Rs " + rs(net) + (S.disc ? "<s>" + rs(p.fee) + "</s>" : "") + "</i><small class='ex'>Rs " + rs(exVat(net)) + " + VAT</small>",
+      btn(pl, "<b>" + p.bw.replace(" Mbps", "").replace(" Gbps", "<em>Gbps</em>") + (p.bw.includes("Mbps") ? "<em>Mbps</em>" : "") + "</b><small>" + p.tier.toUpperCase() + " · " + p.aps + " AP</small><i>" + rs(net) + "</i>" + (S.disc ? "<s>" + rs(p.fee) + "</s>" : "") + "<span class='ex'>" + rs(exVat(net)) + " +VAT</span>",
         p.id === S.bizId, () => { S.bizId = p.id; if (S.apQty > p.aps) S.apQty = p.aps; update(); }, "pl");
     });
   }
+
+  renderUp();
 
   // add-ons
   const ad = el("addons"); ad.textContent = ""; let note = "";
@@ -516,7 +590,7 @@ function paintBill(){
     '<div class="it grand"><span class="k">Total payable</span><span class="v">Rs ' + rs(sum) + "</span></div>";
   const split = "Refundable deposit Rs " + rs(ref) + " (returned when the working device is returned) · non-refundable Rs " + rs(sum - ref) + ".";
   for (const p of ["s", "b"]){ el(p + "Items").innerHTML = html; el(p + "Split").textContent = split; el(p + "Hd").textContent = summary(); }
-  el("bWhat").textContent = summary(); el("bTot").textContent = "Rs " + rs(sum); el("bRef").textContent = "incl. Rs " + rs(ref) + " refundable";
+  el("bWhat").textContent = summary(); el("bTot").textContent = "Rs " + rs(sum); el("bRef").textContent = "· Rs " + rs(ref) + " refundable";
 }
 function update(typed){
   save();
@@ -542,7 +616,35 @@ let tT; function toast(t){ const x = el("toast"); x.textContent = t; x.hidden = 
 // ---- customer + saved quotes ---------------------------------------------------
 const Q = ["qOrg", "qPerson", "qLoc", "qPhone"];
 const cust = () => ({org:el("qOrg").value.trim(), person:el("qPerson").value.trim(), loc:el("qLoc").value.trim(), phone:el("qPhone").value.trim()});
-const setCust = c => { el("qOrg").value = c.org || ""; el("qPerson").value = c.person || ""; el("qLoc").value = c.loc || ""; el("qPhone").value = c.phone || ""; };
+const setCust = c => { el("qOrg").value = c.org || ""; el("qPerson").value = c.person || ""; el("qLoc").value = c.loc || ""; el("qPhone").value = c.phone || ""; gpsShow(); };
+function gpsShow(t){ const x = el("qGpsTxt"); if (t){ x.textContent = t; return; }
+  x.textContent = ""; }
+async function placeName(lat, lon){
+  const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=en&lat=" + lat + "&lon=" + lon, {headers:{"Accept":"application/json"}});
+  if (!r.ok) throw new Error("lookup failed"); const j = await r.json(), a = j.address || {};
+  const skip = ["highway", "boundary", "place", "landuse"];
+  const land = (j.name && !skip.includes(j.category) ? j.name : "") || a.amenity || a.shop || a.tourism || a.office || a.leisure || a.building || a.neighbourhood || a.hamlet || a.road || "";
+  const body = a.municipality || a.city || a.town || a.village || a.city_district || "";
+  const ward = Object.values(a).find(v => /ward/i.test(String(v))) || "";
+  const wn = (String(ward).match(/\d+/) || [])[0];
+  const dist = (a.county || a.state_district || "").replace(/ District$/i, "");
+  const parts = [land ? "Near " + land : "", body ? body + (wn ? "-" + wn : "") : "", dist];
+  return [...new Set(parts.filter(Boolean))].join(", ");
+}
+function useGps(){
+  if (!navigator.geolocation){ gpsShow("This phone or browser can't share its location."); return; }
+  const b = el("qGps"); b.disabled = true; gpsShow("Finding your location…");
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const lat = +pos.coords.latitude.toFixed(6), lon = +pos.coords.longitude.toFixed(6);
+    gpsShow("Finding the nearest landmark…");
+    try{ const n = await placeName(lat, lon); if (n){ el("qLoc").value = n; gpsShow("Filled from GPS. You can edit it."); } else gpsShow("No place name found here. Please type the location."); }
+    catch(e){ gpsShow("Couldn't look up the place name (no internet?). Please type the location."); }
+    b.disabled = false; LS.set("pp-cust", cust());
+  }, err => {
+    b.disabled = false;
+    gpsShow(err.code === 1 ? "Location permission was refused. Allow location for this site in the browser settings, or type the location." : "Couldn't get a GPS fix. Move near a window or outdoors and try again, or type the location.");
+  }, {enableHighAccuracy:true, timeout:15000, maximumAge:60000});
+}
 const quotes = () => LS.get("pp-quotes") || [];
 function nextNo(){ const n = (LS.get("pp-seq") || 0) + 1; LS.set("pp-seq", n); const d = new Date(); return "NBU6-" + String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(n).padStart(4, "0"); }
 let curNo = null;
@@ -623,7 +725,7 @@ async function makePdf(q){
 }
 function waText(q){
   const c = q.cust || {}, L = q.lines, sum = total(L), ref = L.filter(l => l.refund).reduce((s, l) => s + l.v, 0);
-  return "WorldLink quotation " + q.no + (c.org || c.person ? " for " + (c.org || c.person) : "") + "\n" + q.what + "\n\n" +
+  return "WorldLink quotation " + q.no + (c.org || c.person ? " for " + (c.org || c.person) : "") + (c.loc ? ", " + c.loc : "") + "\n" + q.what + "\n\n" +
     L.map(l => "• " + l.k + ": " + (l.v < 0 ? "− Rs " + rs(-l.v) : "Rs " + rs(l.v)) + (l.refund ? " (refundable)" : "")).join("\n") +
     "\n\nTotal payable: Rs " + rs(sum) + "\nRefundable deposit Rs " + rs(ref) + ", returned when the working device is returned.\n— WorldLink NBU-6, Dadeldhura";
 }
@@ -645,6 +747,7 @@ function act(a){
 }
 document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => act(b.dataset.act));
 el("qPdf").onclick = () => makePdf();
+el("qGps").onclick = useGps;
 el("qWa").onclick = sendWa;
 Q.forEach(id => el(id).addEventListener("input", () => LS.set("pp-cust", cust())));
 el("savedBtn").onclick = () => { renderSaved(); showSheet("shSaved"); };
