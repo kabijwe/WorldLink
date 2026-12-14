@@ -1,5 +1,5 @@
 // Offline copy of the Plans and packages page only. Other pages on this site are left alone.
-const CACHE = "pp-v3";
+const CACHE = "pp-v4";
 const JSPDF = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "./index.html"]).then(() => c.add(JSPDF).catch(() => {}))));

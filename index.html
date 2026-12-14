@@ -239,9 +239,11 @@ footer{font-size:11.5px;color:var(--muted);margin:18px 2px 0}
       <div class="card" id="addons"></div>
       <p class="note" id="addNote"></p>
 
-      <h2><span>Discount on package</span><small>up to 10%</small></h2>
+      <div id="discBox" hidden>
+      <h2><span>Discount on package</span><small>staff only · up to 10%</small></h2>
       <div class="chips" id="disc"></div>
       <p class="note mhide">Applies to the package charge only. Rentals, drop-wire, TV, Beacon, AP, cable charges and refundable deposits are not discounted.</p>
+      </div>
 
       <footer class="mhide">The refundable deposit is returned to the customer once the device is returned to the company in working condition. Package charge, rentals, drop-wire and cable charges are not refundable. All amounts in Nepali Rupees and include 13% VAT; package prices before VAT match the WorldLink website.</footer>
     </div>
@@ -372,6 +374,9 @@ const BIZ = [
 const rs = n => n.toLocaleString("en-IN");
 
 
+// ---- staff mode: discount only inside the signed-in NBU-6 Console -------------
+const STAFF = (() => { try { return window.parent !== window && window.parent.location.origin === location.origin && typeof window.parent.wlStaff === "function" && !!window.parent.wlStaff(); } catch (e) { return false; } })();
+
 // ---- state -----------------------------------------------------------
 const DEF = {mode:"new", service:"retail", ont:"6G", bw:200, ti:3, tvQty:0, box:"STB", beaconQty:0, bizId:BIZ[0].id, apQty:0, atvQty:0, disc:0,
   cab:{cat6:{m:0, rate:50}, utp2:{m:0, rate:25}}};
@@ -381,6 +386,7 @@ S.cab = Object.assign(structuredClone(DEF.cab), S.cab || {});
 if (!PKG.net[S.ont] || !PKG.net[S.ont][S.bw]) { S.ont = DEF.ont; S.bw = DEF.bw; }
 if (!BIZ.find(p => p.id === S.bizId)) S.bizId = DEF.bizId;
 const save = () => LS.set("pp-state", S);
+if (!STAFF) S.disc = 0;
 
 const packKey = () => S.tvQty === 0 ? "net" : "tv" + S.tvQty;
 const sold = (n, o, b) => !!(PKG["tv" + n] && PKG["tv" + n][o] && PKG["tv" + n][o][b]);
@@ -615,6 +621,7 @@ function paintBill(){
   el("bWhat").textContent = summary(); el("bTot").textContent = "Rs " + rs(sum); el("bRef").textContent = "· incl. VAT Rs " + rs(vat);
 }
 function update(typed){
+  if (!STAFF) S.disc = 0;
   save();
   if (typed){ // keep the focused box while typing
     const a = document.activeElement, key = a && a.dataset && a.dataset.keep, pos = a && a.selectionStart;
@@ -782,6 +789,8 @@ el("mShare").onclick = async () => {
 };
 
 setCust(LS.get("pp-cust") || {});
+el("discBox").hidden = !STAFF;
+if (!STAFF) { const n = document.querySelector("#shBill .note"); if (n) n.textContent = n.textContent.replace("Discount applies to the package charge only. ", ""); }
 render(); renderSavedN();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./pp-sw.js", {scope:"./"}).catch(() => {});
 </script>
