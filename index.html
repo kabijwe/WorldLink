@@ -52,7 +52,9 @@ h2 small{letter-spacing:0;text-transform:none;font-weight:600}
 .pl s{display:block;color:var(--muted);font-weight:500;font-size:9.5px;font-family:var(--num)}
 .pl[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);padding:6px 3px 5px}
 .pl[aria-pressed="true"] i,.pl[aria-pressed="true"] b{color:var(--accent)}
-.pl.six small{color:#7c3aed}
+.pl.six small{color:#7c3aed;font-weight:800}.pl.six{box-shadow:inset 0 3px 0 #7c3aed}
+.plg{grid-column:1/-1;font-size:10.5px;color:var(--muted);letter-spacing:.02em;margin:4px 2px 0}.plg b{color:var(--ink);margin-right:4px}.plg.main b{color:#7c3aed}.plg:first-child{margin-top:0}
+.pl{position:relative}.pl.six{border-color:#ddd2fb}.mainb{position:absolute;top:3px;right:4px;font-size:8px;font-weight:800;letter-spacing:.05em;color:#fff;background:#7c3aed;border-radius:4px;padding:1px 4px;line-height:1.3}
 .up{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 10px 9px 12px;border-radius:12px;background:linear-gradient(90deg,#eaf3fc,#f5f9fe);border:1px solid #cfe2f6}
 .up .ic{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800}
 .up .tx{flex:1;min-width:0;font-size:12.5px;line-height:1.35}.up .tx b{font-size:13.5px}.up .tx small{display:block;color:var(--muted);font-size:11px}
@@ -127,6 +129,7 @@ h2 small{letter-spacing:0;text-transform:none;font-weight:600}
 .fields{display:grid;gap:9px}
 .fields label{display:grid;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
 .fields input{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:0 12px;font-size:15px;color:var(--ink)}
+.modebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 7px}.modebar small{font-size:11px;color:var(--muted);font-weight:600;text-align:right}.modebar .mini button{padding:6px 12px}
 .locrow{display:flex;gap:6px}.locrow input{flex:1;min-width:0}.locrow .btn{flex:none;min-height:44px;font-size:13px;padding:0 11px}
 .gpsline{font-size:11.5px;color:var(--muted);font-weight:500}.gpsline a{color:var(--accent)}
 .recent{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
@@ -172,6 +175,7 @@ footer{font-size:11.5px;color:var(--muted);margin:18px 2px 0}
   .chips{gap:5px;flex-wrap:nowrap}.chip{min-height:30px;padding:3px 0;font-size:12px;flex:1}
   .chips .other{min-height:30px;padding:0 7px;font-size:11.5px;flex:1.3}.chips .other input{width:26px;font-size:12px}
   .mhide{display:none}
+  .modebar{margin:7px 1px 5px}.modebar .mini button{padding:4px 9px;font-size:11.5px}.modebar small{font-size:9.5px}
   .bar{padding:7px 10px calc(8px + env(safe-area-inset-bottom))}
   .brow{display:flex;align-items:center;gap:8px}
   .bar .sum{display:grid;grid-template-columns:1fr;gap:0;flex:1;min-width:0}
@@ -185,6 +189,7 @@ footer{font-size:11.5px;color:var(--muted);margin:18px 2px 0}
   .wrap{padding-bottom:40px}
   .grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
   .plans{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .plans .pl.six{}
   .side{display:block;position:sticky;top:132px}
   .side .card{padding:14px 16px}
   .side .tot{font:800 26px var(--font);display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
@@ -225,7 +230,8 @@ footer{font-size:11.5px;color:var(--muted);margin:18px 2px 0}
 <main class="wrap">
   <div class="grid">
     <div class="choose">
-      <h2><span id="planH">Plan</span><small id="planS"></small></h2>
+      <div class="modebar"><span class="mini" id="mode" role="group" aria-label="Customer type"></span><small id="planS"></small></div>
+      <h2 hidden><span id="planH">Plan</span></h2>
       <div class="plans" id="plans"></div>
       <div class="up" id="up" hidden></div>
 
@@ -367,7 +373,7 @@ const rs = n => n.toLocaleString("en-IN");
 
 
 // ---- state -----------------------------------------------------------
-const DEF = {service:"retail", ont:"5G", bw:100, ti:3, tvQty:0, box:"STB", beaconQty:0, bizId:BIZ[0].id, apQty:0, atvQty:0, disc:0,
+const DEF = {mode:"new", service:"retail", ont:"6G", bw:200, ti:3, tvQty:0, box:"STB", beaconQty:0, bizId:BIZ[0].id, apQty:0, atvQty:0, disc:0,
   cab:{cat6:{m:0, rate:50}, utp2:{m:0, rate:25}}};
 const LS = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let S = Object.assign(structuredClone(DEF), LS.get("pp-state") || {});
@@ -387,7 +393,8 @@ const CABLES = {
 };
 const cabLines = () => Object.entries(CABLES).filter(([k, c]) => c.on() && S.cab[k].m > 0)
   .map(([k, c]) => ({k:c.l, s:rs(S.cab[k].m) + " m × Rs " + rs(S.cab[k].rate) + " per metre", v:Math.round(S.cab[k].m * S.cab[k].rate)}));
-const discLine = fee => S.disc > 0 ? [{k:"Package discount (" + S.disc + "%)", s:"on the package charge only", v:-discOf(fee), disc:true}] : [];
+const discLine = fee => S.disc > 0 ? [{k:"Package discount (" + S.disc + "%)", s:"on the package charge only", v:-discOf(fee), disc:true, vat:true}] : [];
+const vatOf = L => { const g = L.filter(l => l.vat).reduce((s, l) => s + l.v, 0); return g - Math.round(g / 1.13); };
 
 function allPlans(){
   const out = [];
@@ -398,24 +405,25 @@ function allPlans(){
 // ---- the bill (same rules as before) -------------------------------------
 function quote(i){
   const o = ONT[S.ont], fee = PKG[packKey()][S.ont][S.bw][i];
+  const pk = [{k:"Package charge", s:TERMS[i].k + (S.tvQty ? " · " + S.tvQty + " TV" : "") + " · Rs " + rs(exVat(fee)) + " + 13% VAT Rs " + rs(fee - exVat(fee)), v:fee, vat:true}, ...discLine(fee)];
+  if (S.mode === "renew") return pk;
   const lines = [
-    {k:"Package charge", s:TERMS[i].k + " · Rs " + rs(exVat(fee)) + " + 13% VAT Rs " + rs(fee - exVat(fee)), v:fee},
-    ...discLine(fee),
-    {k:"ONT rental", s:o.name + ", incl. VAT", v:o.rental[i]},
+    ...pk,
+    {k:"ONT rental", s:o.name + ", incl. VAT", v:o.rental[i], vat:true},
     {k:"Drop-wire", s:"installation cable", v:o.drop[i]},
     {k:"ONT deposit", s:"", v:o.deposit[i], refund:true}
   ];
   if (S.tvQty > 0){
     const d = DEVS[S.box], dn = S.box === "ATV" ? "ATV (Android STB)" : "NetTV STB";
-    lines.push({k:dn + " rental — 1st box", s:"incl. VAT", v:d.primary[i]});
-    if (S.tvQty > 1) lines.push({k:dn + " rental — additional × " + (S.tvQty - 1), s:"incl. VAT", v:d.secondary[i] * (S.tvQty - 1)});
+    lines.push({k:dn + " rental — 1st box", s:"incl. VAT", v:d.primary[i], vat:true});
+    if (S.tvQty > 1) lines.push({k:dn + " rental — additional × " + (S.tvQty - 1), s:"incl. VAT", v:d.secondary[i] * (S.tvQty - 1), vat:true});
     lines.push({k:dn + " deposit × " + S.tvQty, s:"", v:d.deposit[i] * S.tvQty, refund:true});
   }
   const model = beaconFor(S.ont, S.bw);
   if (S.beaconQty > 0 && model){
     const bd = DEVS[model];
-    lines.push({k:model + " rental — 1st unit", s:"incl. VAT", v:bd.primary[i]});
-    if (S.beaconQty > 1) lines.push({k:model + " rental — additional × " + (S.beaconQty - 1), s:"incl. VAT", v:bd.secondary[i] * (S.beaconQty - 1)});
+    lines.push({k:model + " rental — 1st unit", s:"incl. VAT", v:bd.primary[i], vat:true});
+    if (S.beaconQty > 1) lines.push({k:model + " rental — additional × " + (S.beaconQty - 1), s:"incl. VAT", v:bd.secondary[i] * (S.beaconQty - 1), vat:true});
     lines.push({k:model + " deposit × " + S.beaconQty, s:"", v:bd.deposit[i] * S.beaconQty, refund:true});
   }
   lines.push(...cabLines());
@@ -423,15 +431,17 @@ function quote(i){
 }
 function bizQuote(){
   const p = bizPlan();
+  const atvR = S.atvQty > 0 ? [{k:"ATV rental × " + S.atvQty, s:rs(BIZ_ATV.rental) + " per STB, yearly", v:BIZ_ATV.rental * S.atvQty, vat:true}] : [];
+  const pk = [{k:"Package charge", s:"1 year · Rs " + rs(exVat(p.fee)) + " + 13% VAT Rs " + rs(p.fee - exVat(p.fee)), v:p.fee, vat:true}, ...discLine(p.fee)];
+  if (S.mode === "renew") return [...pk, ...atvR];
   const lines = [
-    {k:"Package charge", s:"1 year · Rs " + rs(exVat(p.fee)) + " + 13% VAT Rs " + rs(p.fee - exVat(p.fee)), v:p.fee},
-    ...discLine(p.fee),
+    ...pk,
     {k:"ONU deposit", s:"", v:BIZ_DEPOSIT, refund:true},
     {k:"Router deposit", s:"", v:BIZ_DEPOSIT, refund:true}
   ];
   for (let i = 1; i <= S.apQty; i++) lines.push({k:"AP" + i + " deposit", s:"", v:BIZ_DEPOSIT, refund:true});
   if (S.atvQty > 0){
-    lines.push({k:"ATV rental × " + S.atvQty, s:rs(BIZ_ATV.rental) + " per STB, yearly", v:BIZ_ATV.rental * S.atvQty});
+    lines.push(...atvR);
     lines.push({k:"ATV deposit × " + S.atvQty, s:rs(BIZ_ATV.deposit) + " per STB", v:BIZ_ATV.deposit * S.atvQty, refund:true});
   }
   lines.push(...cabLines());
@@ -439,7 +449,8 @@ function bizQuote(){
 }
 const total = ls => ls.reduce((s, l) => s + l.v, 0);
 const lines = () => S.service === "biz" ? bizQuote() : quote(S.ti);
-function summary(){
+function summary(){ return (S.mode === "renew" ? "Renewal · " : "") + summary0(); }
+function summary0(){
   if (S.service === "biz"){const p = bizPlan();return "BIZ 24 " + p.tier + " " + p.bw + (S.apQty ? " · " + S.apQty + " AP" : "") + (S.atvQty ? " · " + S.atvQty + " ATV" : "") + " · 1 year";}
   const m = beaconFor(S.ont, S.bw);
   return S.bw + " Mbps " + S.ont + (S.tvQty ? " · " + S.tvQty + " × " + (S.box === "ATV" ? "ATV" : "NetTV") : "") + (S.beaconQty && m ? " · " + S.beaconQty + " × " + m : "") + " · " + TERMS[S.ti].k;
@@ -466,7 +477,7 @@ function renderUp(){
   if (!n){ u.hidden = true; return; }
   const diff = n.t - cur, per = S.service === "retail" ? Math.round(diff / TERMS[S.ti].m) : Math.round(diff / 12);
   u.hidden = false;
-  u.innerHTML = '<span class="ic" aria-hidden="true">↑</span><span class="tx"><b>' + n.name + '</b> for <b class="num">+Rs ' + rs(diff) + '</b><small>about Rs ' + rs(per) + ' a month more · ' + n.why + '</small></span><button type="button" class="btn pri">Upgrade</button>';
+  u.innerHTML = '<span class="ic" aria-hidden="true">↑</span><span class="tx"><b>' + n.name + '</b> for <b class="num">+Rs ' + rs(diff) + '</b> incl. VAT<small>about Rs ' + rs(per) + ' a month more · ' + n.why + '</small></span><button type="button" class="btn pri">Upgrade</button>';
   u.querySelector("button").onclick = () => { Object.assign(S, n.patch); update(); toast("Upgraded to " + n.name); };
 }
 
@@ -518,13 +529,19 @@ function render(){
   if (S.service === "retail") TERMS.forEach((t, j) => btn(tm, t.k, j === S.ti, () => { S.ti = j; update(); }));
   else { const f = document.createElement("span"); f.className = "fixed"; f.textContent = "1 year (365 days)"; tm.append(f); }
 
+  const md = el("mode"); md.textContent = "";
+  btn(md, "New installation", S.mode === "new", () => { S.mode = "new"; update(); });
+  btn(md, "Renewal", S.mode === "renew", () => { S.mode = "renew"; update(); });
+
   // plans
   const pl = el("plans"); pl.textContent = "";
   if (S.service === "retail"){
-    el("planH").textContent = "Plan"; el("planS").textContent = "Rs incl. 13% VAT · " + TERMS[S.ti].k + (S.tvQty ? " · with " + S.tvQty + " TV" : "");
-    allPlans().forEach(([o, b]) => {
+    el("planH").textContent = "Plan"; el("planS").textContent = "6G first · Rs incl. VAT · " + TERMS[S.ti].k + (S.tvQty ? " · with " + S.tvQty + " TV" : "");
+    const order = [...allPlans().filter(x => x[0] === "6G"), ...allPlans().filter(x => x[0] !== "6G")];
+    let grp = "";
+    order.forEach(([o, b]) => {
       const key = S.tvQty && sold(S.tvQty, o, b) ? packKey() : "net", fee = PKG[key][o][b][S.ti], net = fee - discOf(fee);
-      btn(pl, "<b>" + b + "<em>Mbps</em></b><small>" + o + (key === "net" && S.tvQty ? " · NO TV" : "") + "</small><i>" + rs(net) + "</i>" + (S.disc ? "<s>" + rs(fee) + "</s>" : "") + "<span class='ex'>" + rs(exVat(net)) + " +VAT</span>",
+      btn(pl, "<b>" + b + "<em>Mbps</em></b><small>" + (o === "6G" ? "6G · MAIN" : o) + (key === "net" && S.tvQty ? " · NO TV" : "") + "</small><i>" + rs(net) + "</i>" + (S.disc ? "<s>" + rs(fee) + "</s>" : "") + "<span class='ex'>" + rs(exVat(net)) + " +VAT</span>",
         o === S.ont && b === S.bw, () => {
           S.ont = o; S.bw = b;
           if (S.tvQty > 0 && !sold(S.tvQty, o, b)) S.tvQty = sold(1, o, b) ? 1 : 0;
@@ -546,7 +563,12 @@ function render(){
 
   // add-ons
   const ad = el("addons"); ad.textContent = ""; let note = "";
-  if (S.service === "retail"){
+  if (S.mode === "renew"){
+    if (S.service === "retail"){ const maxTv = [3,2,1].find(n => sold(n, S.ont, S.bw)) || 0;
+      row(ad, "TV in the package", maxTv ? "changes the package price · up to " + maxTv : "not sold on this plan", stepper(S.tvQty, 0, maxTv, n => { S.tvQty = n; update(); }, {name:"TVs"}), maxTv ? "" : "off"); }
+    else row(ad, "ATV", "Rs " + rs(BIZ_ATV.rental) + " yearly rental each · up to " + BIZ_ATV.max, stepper(S.atvQty, 0, BIZ_ATV.max, n => { S.atvQty = n; update(); }, {name:"ATVs"}));
+    note = "Renewal: package charge" + (S.service === "biz" ? " and yearly ATV rental" : "") + " only. No setup, deposit, drop-wire or cable charges.";
+  } else if (S.service === "retail"){
     const maxTv = [3,2,1].find(n => sold(n, S.ont, S.bw)) || 0;
     const tvSub = S.tvQty ? (S.box === "ATV" ? "ATV (Android STB)" : "NetTV STB") + " · rental Rs " + rs(DEVS[S.box].primary[S.ti]) + " for the 1st box" : (maxTv ? "up to " + maxTv + " on this plan" : "not sold on this plan");
     row(ad, "TV", tvSub, stepper(S.tvQty, 0, maxTv, n => { S.tvQty = n; update(); }, {name:"TVs"}), maxTv ? "" : "off");
@@ -585,12 +607,12 @@ function render(){
   paintBill();
 }
 function paintBill(){
-  const L = lines(), sum = total(L), ref = L.filter(l => l.refund).reduce((s, l) => s + l.v, 0);
+  const L = lines(), sum = total(L), ref = L.filter(l => l.refund).reduce((s, l) => s + l.v, 0), vat = vatOf(L);
   const html = L.map(l => '<div class="it' + (l.disc ? " disc" : "") + '"><span class="k">' + l.k + (l.refund ? '<span class="tag">refundable</span>' : "") + (l.s ? "<small>" + l.s + "</small>" : "") + '</span><span class="v">' + (l.v < 0 ? "− " + rs(-l.v) : rs(l.v)) + "</span></div>").join("") +
-    '<div class="it grand"><span class="k">Total payable</span><span class="v">Rs ' + rs(sum) + "</span></div>";
-  const split = "Refundable deposit Rs " + rs(ref) + " (returned when the working device is returned) · non-refundable Rs " + rs(sum - ref) + ".";
+    '<div class="it grand"><span class="k">Total payable<small>incl. 13% VAT Rs ' + rs(vat) + '</small></span><span class="v">Rs ' + rs(sum) + "</span></div>";
+  const split = (ref ? "Refundable deposit Rs " + rs(ref) + " (returned when the working device is returned) · non-refundable Rs " + rs(sum - ref) + ". " : "") + "VAT is 13% on the package charge and rentals.";
   for (const p of ["s", "b"]){ el(p + "Items").innerHTML = html; el(p + "Split").textContent = split; el(p + "Hd").textContent = summary(); }
-  el("bWhat").textContent = summary(); el("bTot").textContent = "Rs " + rs(sum); el("bRef").textContent = "· Rs " + rs(ref) + " refundable";
+  el("bWhat").textContent = summary(); el("bTot").textContent = "Rs " + rs(sum); el("bRef").textContent = "· incl. VAT Rs " + rs(vat);
 }
 function update(typed){
   save();
@@ -694,7 +716,7 @@ async function buildPdf(q){
   const d = new Date(q.created), dstr = d.toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"});
   doc.setFillColor(...blue); doc.rect(0, 0, W, 30, "F"); try{ doc.addImage(LOGO_W, "PNG", M, 8.5, 50, 9.9); }catch(e){}
   doc.setTextColor(255,255,255); doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.text("WorldLink Communications Ltd.  |  Region 7  |  NBU-6, Dadeldhura", M, 24.5);
-  doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.text("PRICE QUOTATION", W - M, 14, {align:"right"});
+  doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.text(q.state.mode === "renew" ? "RENEWAL QUOTATION" : "PRICE QUOTATION", W - M, 14, {align:"right"});
   doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.text("Quotation no. " + q.no + "  |  " + dstr, W - M, 24.5, {align:"right"});
   let y = 42; doc.setTextColor(...mute); doc.setFontSize(9); doc.setFont("helvetica","bold"); doc.text("QUOTATION FOR", M, y); y += 6;
   doc.setTextColor(...ink); doc.setFontSize(12); doc.text(org || person || "-", M, y); y += 6; doc.setFont("helvetica","normal"); doc.setFontSize(10);
@@ -708,8 +730,8 @@ async function buildPdf(q){
     if (l.s){ y += 4.3; doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(...mute); doc.text(ascii(l.s), M, y); }
     y += 3; doc.setDrawColor(229,231,235); doc.line(M, y, W - M, y); y += 6; }
   const sum = total(L), ref = L.filter(l => l.refund).reduce((s, l) => s + l.v, 0);
-  y += 1; doc.setFillColor(...blue); doc.roundedRect(M, y, W - 2 * M, 13, 2, 2, "F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.text("Total payable", M + 4, y + 8.5); doc.text("Rs " + rs(sum), W - M - 4, y + 8.5, {align:"right"}); y += 20;
-  doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(...ink); doc.text("Refundable deposit Rs " + rs(ref) + "   |   Non-refundable Rs " + rs(sum - ref), M, y); y += 6;
+  y += 1; doc.setFillColor(...blue); doc.roundedRect(M, y, W - 2 * M, 13, 2, 2, "F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.text("Total payable (incl. 13% VAT)", M + 4, y + 8.5); doc.text("Rs " + rs(sum), W - M - 4, y + 8.5, {align:"right"}); y += 20;
+  doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(...ink); doc.text("Includes 13% VAT Rs " + rs(vatOf(L)) + (ref ? "   |   Refundable deposit Rs " + rs(ref) + "   |   Non-refundable Rs " + rs(sum - ref) : "") + (q.state.mode === "renew" ? "   |   Renewal: no setup or deposit charges" : ""), M, y); y += 6;
   if (q.state.disc > 0){ doc.text("Includes a " + q.state.disc + "% discount on the package charge.", M, y); y += 6; }
   doc.setTextColor(...mute); doc.setFontSize(8.5); doc.text(doc.splitTextToSize("All amounts are in Nepali Rupees. Rental charges include VAT where stated. The refundable deposit is returned to the customer once the device is returned to the company in working condition. Package charge, rentals, drop-wire and cable charges are not refundable.", W - 2 * M), M, y);
   doc.setDrawColor(209,213,219); doc.line(M, 270, M + 60, 270); doc.setFontSize(9); doc.setTextColor(...ink); doc.text("Prepared by, WorldLink NBU-6", M, 275);
@@ -725,9 +747,9 @@ async function makePdf(q){
 }
 function waText(q){
   const c = q.cust || {}, L = q.lines, sum = total(L), ref = L.filter(l => l.refund).reduce((s, l) => s + l.v, 0);
-  return "WorldLink quotation " + q.no + (c.org || c.person ? " for " + (c.org || c.person) : "") + (c.loc ? ", " + c.loc : "") + "\n" + q.what + "\n\n" +
+  return "WorldLink " + (q.state.mode === "renew" ? "renewal " : "") + "quotation " + q.no + (c.org || c.person ? " for " + (c.org || c.person) : "") + (c.loc ? ", " + c.loc : "") + "\n" + q.what + "\n\n" +
     L.map(l => "• " + l.k + ": " + (l.v < 0 ? "− Rs " + rs(-l.v) : "Rs " + rs(l.v)) + (l.refund ? " (refundable)" : "")).join("\n") +
-    "\n\nTotal payable: Rs " + rs(sum) + "\nRefundable deposit Rs " + rs(ref) + ", returned when the working device is returned.\n— WorldLink NBU-6, Dadeldhura";
+    "\n\nTotal payable: Rs " + rs(sum) + " (incl. 13% VAT Rs " + rs(vatOf(L)) + ")" + (ref ? "\nRefundable deposit Rs " + rs(ref) + ", returned when the working device is returned." : "") + "\n— WorldLink NBU-6, Dadeldhura";
 }
 async function sendWa(){
   const q = saveQuote(true); q.lines = lines();
