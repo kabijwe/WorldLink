@@ -186,7 +186,7 @@ button.utility.pri{background:var(--accent);border-color:var(--accent);color:var
     <p class="split" id="split"></p>
   </section>
 
-  <footer>Deposits are refundable on surrender of the device. Package charge, rental and drop-wire are not.</footer>
+  <footer>The refundable deposit is returned to the customer once the device is returned to the company in working condition. Package charge, rentals, drop-wire and cable charges are not refundable.</footer>
 </div>
 
 <script>
@@ -413,7 +413,7 @@ function paint(lines){
   g.innerHTML = '<span class="k">Total payable</span><span class="v">Rs ' + rs(sum) + '</span>';
   items.appendChild(g);
   el("split").textContent = "Refundable deposit Rs " + rs(refundable) +
-    " · non-refundable Rs " + rs(sum - refundable) + ".";
+    " (returned when the working device is returned) · non-refundable Rs " + rs(sum - refundable) + ".";
 }
 
 function render(){
@@ -532,7 +532,7 @@ async function makePdf(){
   y+=1;doc.setFillColor(...blue);doc.roundedRect(M,y,W-2*M,13,2,2,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("Total payable",M+4,y+8.5);doc.text("Rs "+rs(sum),W-M-4,y+8.5,{align:"right"});y+=20;
   doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(...ink);doc.text("Refundable deposit Rs "+rs(ref)+"   |   Non-refundable Rs "+rs(sum-ref),M,y);y+=6;
   if(discountPct>0){doc.text("Includes a "+discountPct+"% discount on the package charge.",M,y);y+=6;}
-  doc.setTextColor(...mute);doc.setFontSize(8.5);doc.text(doc.splitTextToSize("All amounts are in Nepali Rupees. Rental charges include VAT where stated. Deposits are refundable on surrender of the device; package charge, rental and drop-wire are not.",W-2*M),M,y);
+  doc.setTextColor(...mute);doc.setFontSize(8.5);doc.text(doc.splitTextToSize("All amounts are in Nepali Rupees. Rental charges include VAT where stated. The refundable deposit is returned to the customer once the device is returned to the company in working condition. Package charge, rentals, drop-wire and cable charges are not refundable.",W-2*M),M,y);
   doc.setDrawColor(209,213,219);doc.line(M,270,M+60,270);doc.setFontSize(9);doc.setTextColor(...ink);doc.text("Prepared by, WorldLink NBU-6",M,275);
   const name=(org||person||"Customer").replace(/[^A-Za-z0-9 ._-]/g,"").trim().slice(0,60)||"Customer";
   doc.save("Quotation "+name+" "+now.toISOString().slice(0,10)+".pdf");msg.textContent="PDF downloaded.";setTimeout(()=>msg.textContent="",3000);
