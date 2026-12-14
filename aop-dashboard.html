@@ -801,6 +801,7 @@ const PATCHES=[{id:'2026-12-11-mangsir-fix',ops:[
  {id:'2026-12-13-mangsir-active',ops:[['months','m05','a',{Closing:null}],['days','d05-26',null,{act:1417,m:5,d:26}]]},
  {id:'2026-12-13-mangsir-sqi-cei',ops:[['kpis','m05','t',{slows:98,slowr:5,pl:79}],['kpis','m05','a',{olt:98.691,mttr:17.01,pl:90.5,asd:9,fvr:4.4,csi:0,cst:0,cse:71.4}]]},
  {id:'2026-12-13-slow-combined',ops:[['kpis','m05','t',{slow:98,slows:null,slowr:null}],['kpis','m05','a',{slows:null,slowr:null}]]},
+ {id:'2026-12-14-mangsir-paid-onu-billing',ops:[['months','m05','t',{'New Addition':20}],['kpis','m05','a',{paid:8,onuu:20}],['kpis','m05','t',{onuu:23,bill:377}],['kpis','m05','asof',{paid:27,onuu:27}],['days','d05-27',null,{onuu:3}]]},
  {id:'2026-12-13-shrawan-targets-mangsir-slow',ops:[['kpis','m01','t',{paid:43,growth:16,churn:27,accr:1235125,ent:701312,g6:50,olt:99.95,mttr:9.5,slow:97,pl:77,asd:10.5,fvr:5,csi:63,cst:63,cse:53,onuu:17}],['kpis','m05','t',{slow:100}]]},
  {id:'2026-12-13-biz24-installs',ops:[['kpis','m05','a',{bizi:2}],['days','d05-16',null,{biz:1},'fill'],['days','d05-21',null,{biz:1},'fill'],['kpis','m01','a',{bizi:0},'fill'],['kpis','m02','a',{bizi:0},'fill'],['kpis','m03','a',{bizi:0},'fill'],['kpis','m04','a',{bizi:0},'fill']]},
  {id:'2026-12-13-onu-uninstallation',ops:[['kpis','custom',null,{list:[{c:'ops',k:'onuu',l:'ONU uninstallation',u:'',w:0,f:'m'}]},'append'],['kpis','m01','a',{onuu:7},'fill'],['kpis','m02','a',{onuu:3},'fill'],['kpis','m03','a',{onuu:4},'fill'],['kpis','m04','a',{onuu:1},'fill'],['kpis','m05','a',{onuu:9},'fill'],['kpis','m02','t',{onuu:17},'fill'],['kpis','m03','t',{onuu:17},'fill']]},
@@ -864,7 +865,7 @@ function agg(K,ms){
 function kT(K,m){const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.t?.[K.k]:null)??ST.kpis[mid(m)]?.t?.[K.k];if(o!=null)return o;return K.aop?mT({k:K.aop},m):null}
 function kTsrc(K,m){return((isTechK(K)?ST.kpis['tech-'+mid(m)]?.t?.[K.k]:null)??ST.kpis[mid(m)]?.t?.[K.k])!=null?'set for this month':K.aop?'AOP target':'not set'}
 function liveGC(m){if(m!==YEST.m)return null;const op=openOf(m);if(op==null||!lastAct(m,YEST.d))return null;const g=actOn(m,YEST.d)-op,i=dsum('inst',[m],YEST);return{g,c:i!=null?i-g:null}}
-const ADDK={accr:'accr',otr:'otr',g6:'g6',bizu:'bizu'};
+const ADDK={accr:'accr',otr:'otr',g6:'g6',bizu:'bizu',paid:'paid',onuu:'onuu'};
 function dRange(k,m,a,b){let s=0,n=0;for(let d=a;d<=b;d++){const v=day(m,d)[k];if(has(v)){s+=+v;n++}}return n?s:null}
 function addDaily(K,m,o){const dk=ADDK[K.k];if(!dk)return o;const upto=m===YEST.m?YEST.d:DY[m];let asof=ST.kpis[mid(m)]?.asof?.[K.k];if(asof==null){let f=0;for(let d=1;d<=upto;d++)if(has(day(m,d)[dk])){f=d;break}if(!f)return o;asof=f-1}const extra=dRange(dk,m,asof+1,upto);return extra==null?o:+o+extra}
 function kA(K,m){if(K&&(K.k==='growth'||K.k==='churn')){const L=liveGC(m);if(L){const v=K.k==='growth'?L.g:L.c;if(v!=null)return[v,K.k==='growth'?'active customers − opening':'installations − growth']}}const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.a?.[K.k]:null)??ST.kpis[mid(m)]?.a?.[K.k];if(o!=null){const v=addDaily(K,m,o);return[v,v!==o?'monthly entry + daily entries':'manual']}if(K.aopA&&!(K.skip||[]).includes(m)){const[v,s]=mA({k:K.aopA},m);if(v!=null)return[v,s==='file'?'AOP file':'AOP entry']}if(K.sum){const v=dsum(K.sum,[m]);if(v!=null)return[v,'daily total']}if(K.avg){const v=davg(K.avg,[m]);if(v!=null)return[v,'daily average']}return[null,'']}
@@ -1343,7 +1344,7 @@ function impApply(){if(!IMP)return;let n=0;const docs={};
   for(const o of Object.values(docs))put(o.col,o.id,o.doc);IMP=null;renderImport();$('#impMsg').textContent=`Saved ${n} value${n===1?'':'s'}.`;sync('Import saved')}
 /* paste targets */
 const TGM=[['paid',/paid\s*sales/i],['growth',/^growth/i],['churn',/^churn/i],['accr',/accrual|retail\s*revenue(?!.*warrior)/i],['otr',/\botr\b/i],['ent',/enterprise\s*revenue/i],['g6',/6g\s*upgrade|wi-?\s*fi\s*6/i],['bizi',/biz\s*24.*(instal|new)/i],['bizu',/biz\s*24.*upgrade/i],
-  ['olt',/olt/i],['mttr',/mttr/i],['slow',/slow\s*treatment(?!.*repeat)/i],['pl',/^pl\b|power\s*level/i],['asd',/^asd|solved\s*duration/i],['fvr',/fvr|field\s*visit/i],['csi',/csat\s*instal/i],['cst',/csat\s*(trouble|support)/i],['cse',/csat\s*exper/i],['onuu',/onu\s*uninstall/i]];
+  ['olt',/olt/i],['mttr',/mttr/i],['slow',/slow\s*treatment(?!.*repeat)/i],['pl',/^pl\b|power\s*level/i],['asd',/^asd|solved\s*duration/i],['fvr',/fvr|field\s*visit/i],['csi',/csat\s*instal/i],['cst',/csat\s*(trouble|support)/i],['cse',/csat\s*exper/i],['onuu',/onu\s*uninstall/i],['bill',/billing/i],['dis',/disable/i]];
 let TGP=null;
 function tgParse(text){const lines=String(text).split(/\r?\n/).map(s=>s.replace(/\t/g,' ').trim()).filter(Boolean),out={},miss=[],num=s=>{const m=String(s).replace(/,/g,'').match(/^-?\d+(\.\d+)?%?$/);return m?parseFloat(m[0]):null};
   for(let i=0;i<lines.length;i++){let ln=lines[i];if(/^(dear|best|regards|branch|region|please|we |the |this |wishing|attached|thank)/i.test(ln))continue;
@@ -1351,12 +1352,12 @@ function tgParse(text){const lines=String(text).split(/\r?\n/).map(s=>s.replace(
     if(val==null)continue;const hit=TGM.find(([k,re])=>re.test(label));if(hit){if(out[hit[0]]==null)out[hit[0]]=val}else miss.push(`${label} ${val}`)}
   return{out,miss,m:mOfName(text)}}
 function renderTgPaste(){const el=$('#tpOut');if(!el)return;if(!TGP){el.innerHTML='';$('#tpGo').hidden=true;return}const ks=Object.keys(TGP.out);
-  el.innerHTML=`<div class="impch"><b>Read ${ks.length} target${ks.length===1?'':'s'}</b><ul>${ks.map(k=>{const K=KP.find(x=>x.k===k),cur=K?kT(K,+$('#tpM').value):null;return `<li${cur!=null&&+cur!==+TGP.out[k]?' class="chg"':''}>${esc(K?K.l:k)}: ${cur!=null&&+cur!==+TGP.out[k]?`${esc(F(cur,K.u,K.dec))} → `:''}<b>${esc(F(TGP.out[k],K&&K.u,K&&K.dec))}</b></li>`}).join('')}</ul>${TGP.miss.length?`<small class="src" style="color:var(--warn)">Not matched (no KPI yet): ${esc(TGP.miss.join(' · '))}</small>`:''}</div>`;$('#tpGo').hidden=!ks.length}
-function tgSave(){if(!TGP)return;const m=+$('#tpM').value,docs={};for(const[k,v]of Object.entries(TGP.out)){const K=KP.find(x=>x.k===k);if(!K)continue;const id=kdoc(K,m);if(!allowed('kpis',id))continue;const o=docs[id]||(docs[id]=clone(ST.kpis[id]));o.t=o.t||{};o.a=o.a||{};o.t[k]=v}
+  el.innerHTML=`<div class="impch"><b>Read ${ks.length} target${ks.length===1?'':'s'}</b><ul>${ks.map(k=>{const K=KP.find(x=>x.k===k),cur=K?kT(K,+$('#tpM').value):null;return `<li${cur!=null&&+cur!==+TGP.out[k]?' class="chg"':''}>${esc(K?K.l:(OP(k)||{l:k}).l)}: ${cur!=null&&+cur!==+TGP.out[k]?`${esc(F(cur,K.u,K.dec))} → `:''}<b>${esc(F(TGP.out[k],K&&K.u,K&&K.dec))}</b></li>`}).join('')}</ul>${TGP.miss.length?`<small class="src" style="color:var(--warn)">Not matched (no KPI yet): ${esc(TGP.miss.join(' · '))}</small>`:''}</div>`;$('#tpGo').hidden=!ks.length}
+function tgSave(){if(!TGP)return;const m=+$('#tpM').value,docs={};for(const[k,v]of Object.entries(TGP.out)){const K=KP.find(x=>x.k===k);const id=K?kdoc(K,m):mid(m);if(!allowed('kpis',id))continue;const o=docs[id]||(docs[id]=clone(ST.kpis[id]));o.t=o.t||{};o.a=o.a||{};o.t[k]=v}
   for(const[id,o]of Object.entries(docs))put('kpis',id,o);$('#tpMsg').textContent=`Saved ${Object.keys(TGP.out).length} targets for ${MN[m]}.`;TGP=null;$('#tpText').value='';renderTgPaste()}
 function renderImportView(){const sel=$('#tpM');if(sel&&!sel.options.length)sel.innerHTML=MN.map((n,i)=>`<option value="${i}"${i===TODAY.m?' selected':''}>${n} ${bsYear(i)}</option>`).join('');$('#impDate').textContent=`${MN[TODAY.m]} ${TODAY.d} · yesterday was ${MN[YEST.m]} ${YEST.d}`;renderImport();renderTgPaste()}
 /* quick daily entry */
-function quickKeys(){return[...['bill','dis','dcu','dcs','dcr'].map(k=>OP(k)).filter(Boolean),...OPS.filter(o=>o.cust&&o.s==='Operational'),OP('act')].filter(Boolean)}
+function quickKeys(){return[...['bill','dis','dcu','dcs','dcr'].map(k=>OP(k)).filter(Boolean),{k:'onuu',l:'ONU uninstalled',sl:'ONU uninstalled'},...OPS.filter(o=>o.cust&&o.s==='Operational'),OP('act')].filter(Boolean)}
 function renderQuick(){const el=$('#qkBody');if(!el)return;const D=day(sel.m,sel.d);$('#qkTitle').textContent=`Quick entry · ${MN[sel.m]} ${sel.d}`;
   if(document.activeElement&&el.contains(document.activeElement))return;
   el.innerHTML=quickKeys().map(o=>`<label class="qk"><span>${esc(o.sl||o.l)}</span><input inputmode="numeric" data-qk="${o.k}" value="${has(D[o.k])?esc(D[o.k]):''}" aria-label="${esc(o.l)}"></label>`).join('')}
@@ -1370,15 +1371,15 @@ function hdRows(m,d){const Y={m,d},D=day(m,d),T=D.t||{},K=k=>KP.find(x=>x.k===k)
   const R=[],add=(sec,l,day,mtd,tgt,s,sub)=>R.push({sec,l,day,mtd,tgt,s:s?s[0]:'na',tag:s?s[1]:'',sub:sub||''});
   const inst=dsm('inst'),biz=dsm('biz'),comp=dsm('comp'),it=mT(AKP('New Addition'),m);
   add('Sales','Installations',nv(D.inst),nv(inst),nv(it),st(inst,it),`Retail ${nv(inst!=null?inst-(biz||0):null)} · BIZ 24 ${nv(biz)} · Staff ${nv(comp)}${has(D.inst)?` (day ${nv(+D.inst-(+D.biz||0))} · ${nv(D.biz)} · ${nv(D.comp)})`:''}`);
-  let pdm=kA(K('paid'),m)[0];const dpd=dsm('paid');if(dpd!=null&&(pdm==null||dpd>pdm))pdm=dpd;const pt=kT(K('paid'),m);add('Sales','Paid sales',nv(D.paid),nv(pdm),nv(pt),st(pdm,pt));
+  const pdm=kA(K('paid'),m)[0]??dsm('paid'),pt=kT(K('paid'),m);add('Sales','Paid sales',nv(D.paid),nv(pdm),nv(pt),st(pdm,pt));
   const op=openOf(m),ld=lastAct(m,d),gm=ld&&op!=null?actOn(m,d)-op:(dsm('grow')??kA(K('growth'),m)[0]),cm=inst!=null&&gm!=null&&ld?inst-gm:(dsm('churn')??kA(K('churn'),m)[0]);
   add('Sales','Net growth',has(D.grow)?sg(+D.grow):'–',sg(gm),sg(kT(K('growth'),m)),st(gm,kT(K('growth'),m)));
   add('Sales','Churn',nv(D.churn),nv(cm),nv(kT(K('churn'),m)),st(cm,kT(K('churn'),m),'down'));
   const ac=actOn(m,d);add('Sales','Active customers',nv(ac),op!=null?`open ${N(op)}`:'–','',null);
   for(const k of ['g6','bizu']){const KK=K(k);if(!KK)continue;const a=kA(KK,m)[0]??dsm(k),t=kT(KK,m);add('Sales',KK.l,nv(D[k]),nv(a),t!=null?nv(t):'',st(a,t))}
-  for(const[k,l]of[['bill','Daily billing'],['dis','Daily disable'],['art','ART visits'],['crm','CRM entries']]){const a=dsm(k),t=dtg(k);add('Operations',l,nv(D[k])+(T[k]!=null?` / ${N(+T[k])}`:''),nv(a),t!=null?N(t):'',st(a,t))}
+  for(const[k,l]of[['bill','Daily billing'],['dis','Daily disable'],['art','ART visits'],['crm','CRM entries']]){const a=dsm(k),mt=ST.kpis[mid(m)]?.t?.[k],t=mt!=null&&mt!==''?+mt:dtg(k);add('Operations',l,nv(D[k])+(T[k]!=null?` / ${N(+T[k])}`:''),nv(a),t!=null?N(t):'',st(a,t))}
   add('Operations','Drop cable U / S / R',`${nv(D.dcu)} / ${nv(D.dcs)} / ${nv(D.dcr)}`,`${nv(dsm('dcu'))} / ${nv(dsm('dcs'))} / ${nv(dsm('dcr'))}`,'',null);
-  for(const KK of KP.filter(x=>x.cust&&x.c==='ops')){const a=KK.f==='d'?dsm(KK.k):kA(KK,m)[0],t=kT(KK,m);add('Operations',KK.l,KK.f==='d'?nv(D[KK.k]):'–',nv(a),t!=null?nv(t):'',st(a,t))}
+  for(const KK of KP.filter(x=>x.cust&&x.c==='ops')){const a=KK.f==='d'?dsm(KK.k):kA(KK,m)[0],t=kT(KK,m);add('Operations',KK.l,has(D[KK.k])?nv(D[KK.k]):'–',nv(a),t!=null?nv(t):'',st(a,t))}
   for(const k of ['accr','otr','ent']){const KK=K(k);const a=kA(KK,m)[0],t=kT(KK,m);add('Revenue and support',KK.l,has(D[k])?rs(+D[k]):'–',rs(a),rs(t),st(a,t))}
   const tk=tkAll().filter(x=>{const b=adToBs(x.sd);return b&&b.m===m&&b.d<=d}),tkd=tk.filter(x=>{const b=adToBs(x.sd);return b.d===d}),asd=tk.length?tkAvg(tk.map(x=>+x.h)):null,at=kT(K('asd'),m);
   add('Revenue and support','Tickets solved · ASD',tkAll().length?`${tkd.length}`:'–',tk.length?`${tk.length} · ${asd.toFixed(1)} h`:'–',at!=null?`${N(at)} h`:'',asd!=null&&at!=null?(asd<=at?['ok','on target']:['bad',`${(asd-at).toFixed(1)} h over`]):null);
