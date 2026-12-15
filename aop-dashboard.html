@@ -763,7 +763,7 @@ const BASE_OPS=[
  {s:'Revenue',k:'ent',l:'Enterprise revenue (NPR)',sl:'Enterprise',u:'npr'},
  {s:'Technical',k:'asd',l:'Average solved duration, ASD (hours)',sl:'ASD',r:1},
  {s:'Technical',k:'pl',l:'Power level (%)',r:1},
- {s:'Technical',k:'fv',l:'Field visits (count) · FVR = visits ÷ active customers × 100',sl:'Field visits'},
+ {s:'Technical',k:'fvr',l:'Field visit ratio, FVR (%)',sl:'FVR',r:1},
  {s:'Technical',k:'olt',l:'OLT uptime (%)',sl:'OLT uptime',r:1},
  {s:'Technical',k:'mttr',l:'MTTR (hours)',sl:'MTTR',r:1},
  {s:'Technical',k:'slow',l:'Slow treatment (%)',sl:'Slow treatment',r:1},
@@ -964,7 +964,7 @@ function hasDaily(k,m){for(let d=1;d<=DY[m];d++)if(has(day(m,d)[k]))return true;
 function effAsof(K,m){const dk=ADDK[K.k];if(!dk)return null;let a=ST.kpis[mid(m)]?.asof?.[K.k];if(a==null){a=0;for(let d=1;d<=DY[m];d++)if(has(day(m,d)[dk])){a=d-1;break}}return a}
 function fvrOf(m){const act=m===YEST.m?actOn(m,YEST.d):(closeOf(m)??actOn(m,DY[m]));if(!act)return null;let tk=0;try{tk=tkAll().filter(t=>t.mi===m).length}catch(e){}
   const fv=dsum('fv',[m]);if(!tk&&fv==null)return null;const n=tk||fv;return{v:n/act*100,n,act,src:tk?'support tickets ÷ active customers':'field visits ÷ active customers'}}
-function kA(K,m,noAop){if(K&&K.k==='fvr'){const f=fvrOf(m);if(f)return[+f.v.toFixed(2),f.src]}if(K&&(K.k==='growth'||K.k==='churn')&&hasDaily(K.sum,m)){const v=dsum(K.sum,[m]);return[v,'daily entries']}if(K&&K.avg&&hasDaily(K.avg,m)){return[davg(K.avg,[m]),'daily average']}if(K&&(K.k==='growth'||K.k==='churn')){const L=liveGC(m);if(L){const v=K.k==='growth'?L.g:L.c;if(v!=null)return[v,K.k==='growth'?'active customers − opening':'installations − growth']}}const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.a?.[K.k]:null)??ST.kpis[mid(m)]?.a?.[K.k];if(o!=null){const v=addDaily(K,m,o);return[v,v!==o?'monthly entry + daily entries':'manual']}if(!noAop&&K.aopA&&!(K.skip||[]).includes(m)){const[v,s]=mA({k:K.aopA},m);if(v!=null)return[v,s==='file'?'AOP file':'AOP entry']}if(K.sum){const v=dsum(K.sum,[m]);if(v!=null)return[v,'daily total']}if(K.avg){const v=davg(K.avg,[m]);if(v!=null)return[v,'daily average']}return[null,'']}
+function kA(K,m,noAop){if(K&&(K.k==='growth'||K.k==='churn')&&hasDaily(K.sum,m)){const v=dsum(K.sum,[m]);return[v,'daily entries']}if(K&&K.avg&&hasDaily(K.avg,m)){return[davg(K.avg,[m]),'daily average']}if(K&&(K.k==='growth'||K.k==='churn')){const L=liveGC(m);if(L){const v=K.k==='growth'?L.g:L.c;if(v!=null)return[v,K.k==='growth'?'active customers − opening':'installations − growth']}}const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.a?.[K.k]:null)??ST.kpis[mid(m)]?.a?.[K.k];if(o!=null){const v=addDaily(K,m,o);return[v,v!==o?'monthly entry + daily entries':'manual']}if(!noAop&&K.aopA&&!(K.skip||[]).includes(m)){const[v,s]=mA({k:K.aopA},m);if(v!=null)return[v,s==='file'?'AOP file':'AOP entry']}if(K.sum){const v=dsum(K.sum,[m]);if(v!=null)return[v,'daily total']}if(K.avg){const v=davg(K.avg,[m]);if(v!=null)return[v,'daily average']}return[null,'']}
 const logsList=()=>Object.entries(ST.logs).map(([id,v])=>({id,...v})).filter(x=>x&&x.cat).sort((a,b)=>(b.m-a.m)||(b.d-a.d)||(b.ts-a.ts));
 const site=c=>({name:'',stage:'Planning',pct:0,hp:null,subs:null,go:'',owner:'',...(ST.sites[c]||{})});
 
@@ -1919,12 +1919,10 @@ function renderFields(){const el=$('#aFields');if(!el)return;
   if(view()==='daily')renderDaily()}
 /* one figure per KPI: what the month column shows, its target, and how a month edit is spread */
 const opK=k=>KP.find(K=>K.sum===k||K.avg===k||K.k===k)||null;
-function monthVal(k,m){if(k==='inst')return dsum('inst',[m]);const K=opK(k),o=OP(k)||{};if(K)return kA(K,m)[0];return o.r?davg(k,[m]):dsum(k,[m])}
+function monthVal(k,m){if(k==='fvr'){const K=KP.find(x=>x.k==='fvr'),v=K?kA(K,m)[0]:null;return v??davg('fvr',[m])}if(k==='inst')return dsum('inst',[m]);const K=opK(k),o=OP(k)||{};if(K)return kA(K,m)[0];return o.r?davg(k,[m]):dsum(k,[m])}
 function monthTgt(k,m){if(k==='inst')return mT(AKP('New Addition'),m);const K=opK(k);if(K)return kT(K,m);const v=ST.kpis[mid(m)]?.t?.[k];return v!=null&&v!==''?+v:null}
 function renderMonthCols(){const m=sel.m;for(const o of OPS){const mi=$('#mo-'+o.k),tg=$('#tg-'+o.k),st=$('#st-'+o.k);if(!tg)continue;
     if(o.k==='act'){const op=openOf(m),a=lastAct(m,DY[m]);$('#mo-act').textContent=op!=null?`opening ${N(op)}`:'';tg.textContent='';st.innerHTML='';continue}
-    if(o.k==='fv'){const n=dsum('fv',[m]),f=fvrOf(m),FK=KP.find(x=>x.k==='fvr'),ft=FK?kT(FK,m):null;if(mi&&document.activeElement!==mi){mi.value=n==null?'':String(n);mi.placeholder='0'}
-      tg.textContent=ft==null?'':'FVR '+F(ft,'%');st.innerHTML=f?`<span class="gtag ${ft==null?'na':f.v<=ft?'ok':'bad'}" title="${esc(f.src)}: ${f.n} ÷ ${N(f.act)}">FVR ${f.v.toFixed(2)}%</span>`:'';continue}
     const v=monthVal(o.k,m),t=monthTgt(o.k,m),K=opK(o.k),dn=(K&&K.d==='down')||o.k==='churn'||['asd','fvr','mttr'].includes(o.k);
     if(mi&&document.activeElement!==mi){mi.value=v==null?'':fmtIn(o.u==='npr'?Math.round(v):Math.round(v*1000)/1000,o.u);mi.placeholder=o.r?'avg':'0'}
     tg.textContent=t==null?'':F(t,o.u||(K&&K.u));
@@ -1933,7 +1931,8 @@ function renderMonthCols(){const m=sel.m;for(const o of OPS){const mi=$('#mo-'+o
 /* save a day figure and keep a typed monthly figure in step */
 function putDay(k,v){const tk=isTechKey(k),col=tk?'kpis':'days',id=(tk?'tech-':'')+did(sel.m,sel.d),o=clone(ST[col][id]);if(v==null)delete o[k];else o[k]=v;if(!tk){o.m=sel.m+1;o.d=sel.d}put(col,id,o)}
 function keepManual(k,delta){const K=opK(k);if(!K||!ADDK[K.k]||!delta)return;const kid=kdoc(K,sel.m),doc=clone(ST.kpis[kid]||{}),man=doc.a?.[K.k];if(man==null)return;const ea=effAsof(K,sel.m);if(sel.d<=ea){doc.a[K.k]=+man+delta;put('kpis',kid,doc)}}
-function setMonth(k,nv){const o=OP(k)||{},m=sel.m,cur=day(m,sel.d)[k],curV=has(cur)?+cur:0;
+function setMonth(k,nv){if(k==='fvr'){const K=KP.find(x=>x.k==='fvr'),kid=kdoc(K,sel.m),doc=clone(ST.kpis[kid]||{});doc.a=doc.a||{};doc.a.fvr=nv;put('kpis',kid,doc);$('#aMsg').textContent=`FVR for ${MN[sel.m]} set to ${nv}% (your monthly figure).`;return}
+  const o=OP(k)||{},m=sel.m,cur=day(m,sel.d)[k],curV=has(cur)?+cur:0;
   if(o.r){let n=0,S=0;for(let d=1;d<=DY[m];d++){if(d===sel.d)continue;const x=day(m,d)[k];if(has(x)){n++;S+=+x}}let v=nv*(n+1)-S;if(v<0)v=0;v=Math.round(v*1000)/1000;putDay(k,v);
     $('#aMsg').textContent=n?`${o.sl||o.l}: set ${MN[m]} ${sel.d} to ${v} so the month average is ${Math.round(((S+v)/(n+1))*1000)/1000}.`:`${o.sl||o.l}: ${MN[m]} ${sel.d} set to ${v}.`;return}
   const mv=monthVal(k,m)||0,delta=Math.round((nv-mv)*100)/100;if(!delta){$('#aMsg').textContent='';return}putDay(k,Math.round((curV+delta)*100)/100);keepManual(k,delta);
@@ -1966,7 +1965,7 @@ function renderMonthly(){
     const dk=kdoc(K,m),ot=ST.kpis[dk]?.t?.[k]??ST.kpis[mid(m)]?.t?.[k],oa=ST.kpis[dk]?.a?.[k]??ST.kpis[mid(m)]?.a?.[k],t=kT(K,m),[a]=kA(K,m),s=kstat(K,a,t),dis=canEdit()||(ROLE==='technical'&&isTechK(K))?'':' disabled';
     h+=`<tr><td>${esc(K.l)} <span class="src">${K.u==='npr'?'(Rs)':K.u==='h'?'(hours)':K.u==='%'?'(%)':''}${K.d==='down'?' · lower is better':''}</span></td>
     <td><input data-k="${esc(k)}" data-f="t" inputmode="decimal" value="${fmtIn(ot,K.u)}" placeholder="${t==null?'':fmtIn(t,K.u)}" aria-label="${esc(K.l)} target"${dis}></td>
-    <td>${OPS.some(o=>o.k===K.sum||o.k===K.avg)||(K.k==='fvr'&&fvrOf(m))?`<span class="mkro">${a==null?'–':esc(F(a,K.u,K.dec))}</span> <small class="src">${K.k==='fvr'?'field visits ÷ active customers':'from Daily numbers'}</small>`:`<input data-k="${esc(k)}" data-f="a" inputmode="decimal" value="${fmtIn(oa,K.u)}" placeholder="${a==null?'':fmtIn(a,K.u)}" aria-label="${esc(K.l)} achieved"${dis}>`}</td><td>${chip(s,a)}</td></tr>`}
+    <td>${OPS.some(o=>o.k===K.sum||o.k===K.avg)?`<span class="mkro">${a==null?'–':esc(F(a,K.u,K.dec))}</span> <small class="src">from Daily numbers</small>`:`<input data-k="${esc(k)}" data-f="a" inputmode="decimal" value="${fmtIn(oa,K.u)}" placeholder="${a==null?'':fmtIn(a,K.u)}" aria-label="${esc(K.l)} achieved"${dis}>`}</td><td>${chip(s,a)}</td></tr>`}
   {const upto=m===YEST.m?YEST:null,ed=canEdit()?'':' disabled';h+=`<tr class="grp"><td colspan="4">Daily work · month totals</td></tr>`;
    for(const[k,l]of[['bill','Billing numbers'],['dis','Disable numbers'],['dcu','Drop cable uninstalled'],['dcs','Drop cable spliced'],['dcr','Drop cable replaced']]){const ot=ST.kpis[mid(m)]?.t?.[k],a=dsum(k,[m],upto),tt=ot!=null&&ot!==''?+ot:null,s=a==null||tt==null?'na':a>=tt?'ok':a>=tt*(upto?upto.d/DY[m]:1)?'pace':'bad';
     h+=`<tr><td>${esc(l)} <span class="src">· from daily entries</span></td><td><input data-k="${k}" data-f="t" data-w="1" inputmode="decimal" value="${ot??''}" aria-label="${esc(l)} monthly target"${ed}></td><td><span class="mkro">${a==null?'–':N(a)}</span></td><td>${tt!=null&&a!=null?`<span class="gtag ${s}">${Math.round(a/tt*100)}%</span>`:''}</td></tr>`}}
