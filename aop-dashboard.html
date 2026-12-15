@@ -940,7 +940,14 @@ function davg(k,ms){const s=dsum(k,ms);let n=0;for(const m of ms)for(let d=1;d<=
 function dtsum(k,ms,upto){let s=0,n=0;for(const m of ms)for(let d=1;d<=(upto&&m===upto.m?upto.d:DY[m]);d++){const v=day(m,d).t?.[k];if(has(v)){s+=+v;n++}}return n?s:null}
 const QM=q=>[q*3,q*3+1,q*3+2];
 function mT(K,m){const o=ST.months[mid(m)]?.t?.[K.k];return o!=null?o:(row(K.k)?.t[m]??null)}
-function mA(K,m){if(K.k==='Total Revenue'&&(m===YEST.m||(ST.months[mid(m)]?.a?.[K.k]==null&&row(K.k)?.a[m]==null))){const p=['accr','otr','ent'].map(k=>{const X=KP.find(x=>x.k===k);return X?kA(X,m)[0]:null}).filter(v=>v!=null);if(p.length)return[p.reduce((x,y)=>x+ +y,0),'accrual + OTR + enterprise']}const o=ST.months[mid(m)]?.a?.[K.k];if(o!=null)return[o,'manual'];const f=row(K.k)?.a[m];return f!=null?[f,'file']:[null,'']}
+const AOPLIVE={'New Addition':m=>{const v=dsum('inst',[m]);return v},'Churn':m=>{const K=KP.find(x=>x.k==='churn');return K?kA(K,m,1)[0]:null},'Growth':m=>{const K=KP.find(x=>x.k==='growth');return K?kA(K,m,1)[0]:null},
+  'Closing':m=>{const ld=lastAct(m,DY[m]);return ld?+day(m,ld).act+growBetween(m,ld+1,DY[m]):null},'Paid Sales':m=>{const K=KP.find(x=>x.k==='paid');return K?kA(K,m,1)[0]:null},
+  'Retail Revenue':m=>{const K=KP.find(x=>x.k==='accr');return K?kA(K,m,1)[0]:null},'OTC Revenue':m=>{const K=KP.find(x=>x.k==='otr');return K?kA(K,m,1)[0]:null},'Enterprise Revenue':m=>{const K=KP.find(x=>x.k==='ent');return K?kA(K,m,1)[0]:null},
+  'Total Revenue':m=>{const p=['accr','otr','ent'].map(k=>{const X=KP.find(x=>x.k===k);return X?kA(X,m,1)[0]:null}).filter(v=>v!=null);return p.length?p.reduce((x,y)=>x+ +y,0):null}};
+function mA(K,m){const live=AOPLIVE[K.k],cur=m===YEST.m||m===TODAY.m;
+  if(live&&cur){const v=live(m);if(v!=null)return[v,'dashboard (daily entries and uploads)']}
+  const o=ST.months[mid(m)]?.a?.[K.k];if(o!=null)return[o,'manual'];const f=row(K.k)?.a[m];if(f!=null)return[f,'file'];
+  if(live&&m<=TODAY.m){const v=live(m);if(v!=null)return[v,'dashboard (daily entries and uploads)']}return[null,'']}
 function agg(K,ms){
   if(K.agg==='last'){let a=null,s='';for(const m of ms){const[v,x]=mA(K,m);if(v!=null){a=v;s=x}}return{t:mT(K,ms[ms.length-1]),te:null,a,src:s}}
   let t=null,te=null,a=null;const src=new Set();
@@ -955,7 +962,7 @@ function dRange(k,m,a,b){let s=0,n=0;for(let d=a;d<=b;d++){const v=day(m,d)[k];i
 function addDaily(K,m,o){const dk=ADDK[K.k];if(!dk)return o;const upto=m===YEST.m?YEST.d:DY[m];let asof=ST.kpis[mid(m)]?.asof?.[K.k];if(asof==null){let f=0;for(let d=1;d<=upto;d++)if(has(day(m,d)[dk])){f=d;break}if(!f)return o;asof=f-1}const extra=dRange(dk,m,asof+1,upto);return extra==null?o:+o+extra}
 function hasDaily(k,m){for(let d=1;d<=DY[m];d++)if(has(day(m,d)[k]))return true;return false}
 function effAsof(K,m){const dk=ADDK[K.k];if(!dk)return null;let a=ST.kpis[mid(m)]?.asof?.[K.k];if(a==null){a=0;for(let d=1;d<=DY[m];d++)if(has(day(m,d)[dk])){a=d-1;break}}return a}
-function kA(K,m){if(K&&(K.k==='growth'||K.k==='churn')&&hasDaily(K.sum,m)){const v=dsum(K.sum,[m]);return[v,'daily entries']}if(K&&K.avg&&hasDaily(K.avg,m)){return[davg(K.avg,[m]),'daily average']}if(K&&(K.k==='growth'||K.k==='churn')){const L=liveGC(m);if(L){const v=K.k==='growth'?L.g:L.c;if(v!=null)return[v,K.k==='growth'?'active customers − opening':'installations − growth']}}const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.a?.[K.k]:null)??ST.kpis[mid(m)]?.a?.[K.k];if(o!=null){const v=addDaily(K,m,o);return[v,v!==o?'monthly entry + daily entries':'manual']}if(K.aopA&&!(K.skip||[]).includes(m)){const[v,s]=mA({k:K.aopA},m);if(v!=null)return[v,s==='file'?'AOP file':'AOP entry']}if(K.sum){const v=dsum(K.sum,[m]);if(v!=null)return[v,'daily total']}if(K.avg){const v=davg(K.avg,[m]);if(v!=null)return[v,'daily average']}return[null,'']}
+function kA(K,m,noAop){if(K&&(K.k==='growth'||K.k==='churn')&&hasDaily(K.sum,m)){const v=dsum(K.sum,[m]);return[v,'daily entries']}if(K&&K.avg&&hasDaily(K.avg,m)){return[davg(K.avg,[m]),'daily average']}if(K&&(K.k==='growth'||K.k==='churn')){const L=liveGC(m);if(L){const v=K.k==='growth'?L.g:L.c;if(v!=null)return[v,K.k==='growth'?'active customers − opening':'installations − growth']}}const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.a?.[K.k]:null)??ST.kpis[mid(m)]?.a?.[K.k];if(o!=null){const v=addDaily(K,m,o);return[v,v!==o?'monthly entry + daily entries':'manual']}if(!noAop&&K.aopA&&!(K.skip||[]).includes(m)){const[v,s]=mA({k:K.aopA},m);if(v!=null)return[v,s==='file'?'AOP file':'AOP entry']}if(K.sum){const v=dsum(K.sum,[m]);if(v!=null)return[v,'daily total']}if(K.avg){const v=davg(K.avg,[m]);if(v!=null)return[v,'daily average']}return[null,'']}
 const logsList=()=>Object.entries(ST.logs).map(([id,v])=>({id,...v})).filter(x=>x&&x.cat).sort((a,b)=>(b.m-a.m)||(b.d-a.d)||(b.ts-a.ts));
 const site=c=>({name:'',stage:'Planning',pct:0,hp:null,subs:null,go:'',owner:'',...(ST.sites[c]||{})});
 
@@ -1072,7 +1079,7 @@ function cmpCell(t,a,d,isPct){if(a==null||isNaN(a))return{s:'na',p:null};if(d===
   if(t<=0)return{s:a>=t?'ok':'bad',p:null};const p=a/t;return{s:p>=1?'ok':p>=.9?'warn':'bad',p}}
 function renderAopCmp(){
   const ms=[...Array(TODAY.m+1).keys()],first={};AOP.forEach((r,i)=>{if(!(r.n in first))first[r.n]=i});
-  const val=(i,m,w)=>{const r=AOP[i],n=r.n;if(n==='Total Revenue'&&w==='a'&&first[n]===i){const v=mA({k:'Total Revenue'},m);if(v[0]!=null&&v[1]!=='file'&&v[1]!=='manual')return +v[0]}if(first[n]===i){const o=ST.months[mid(m)]?.[w]?.[n];if(o!=null)return +o}if(n==='Paid Sales'&&w==='t'){const K=KP.find(x=>x.k==='paid');const v=K?kT(K,m):null;if(v!=null)return v}if(n==='Paid Sales'&&w==='a'){const K=KP.find(x=>x.k==='paid');const v=K?kA(K,m)[0]:null;if(v!=null)return +v}if(m===0&&w==='a'&&['Churn','Growth','Churn %ge'].includes(n))return null;const v=r[w]?.[m];return v==null||v===''?null:+v};
+  const val=(i,m,w)=>{const r=AOP[i],n=r.n;if(w==='a'&&AOPLIVE[n]&&first[n]===i&&!(m===0&&['Churn','Growth'].includes(n))){const v=mA({k:n},m);if(v[0]!=null&&v[1].startsWith('dashboard'))return +v[0]}if(first[n]===i){const o=ST.months[mid(m)]?.[w]?.[n];if(o!=null)return +o}if(n==='Paid Sales'&&w==='t'){const K=KP.find(x=>x.k==='paid');const v=K?kT(K,m):null;if(v!=null)return v}if(n==='Paid Sales'&&w==='a'){const K=KP.find(x=>x.k==='paid');const v=K?kA(K,m)[0]:null;if(v!=null)return +v}if(m===0&&w==='a'&&['Churn','Growth','Churn %ge'].includes(n))return null;const v=r[w]?.[m];return v==null||v===''?null:+v};
   let ok=0,tot=0,h=`<thead><tr><th>Line</th>${ms.map(m=>`<th>${MN[m]}</th>`).join('')}<th>Year to date</th></tr></thead>`;
   let rows='',sec='',hidden=0;
   AOP.forEach((r,i)=>{const s=CMPSEC.filter(x=>x[0]<=i).pop()[1];
@@ -1665,7 +1672,7 @@ function pModel(s,m){const title=s.title||pAutoTitle(s,m),Y=m===YEST.m?YEST:{m,d
     const P=ST.kpis['plan-'+mid(m)]||{},done=P.done||{},A=buildActions(allD,m,Y,D,pace).filter(a=>!done[a.id]).slice(0,6),own=(P.own||[]).filter(o=>!done[o.id]).map(o=>({t:o.text,txt:'',tag:'Own'}));
     return{...M,kind:'list',items:[...A,...own].slice(0,8)}}
   if(s.sec==='aop'){const ms=[...Array(m+1).keys()],first={};AOP.forEach((r,i)=>{if(!(r.n in first))first[r.n]=i});const rows=[],st=[];
-    for(const n of CMPBOLD){const i=first[n];if(i==null)continue;const d=CMPDIR(i),cells=ms.map(mm=>{const o=ST.months[mid(mm)]||{},t=o.t?.[n]??AOP[i].t?.[mm],a0=n==='Paid Sales'?kA(KP.find(x=>x.k==='paid'),mm)[0]:n==='Total Revenue'?mA({k:n},mm)[0]:null,a=mm===0&&['Churn','Growth'].includes(n)?null:a0??o.a?.[n]??AOP[i].a?.[mm];return{t:t===''?null:t,a:a===''?null:a}});
+    for(const n of CMPBOLD){const i=first[n];if(i==null)continue;const d=CMPDIR(i),cells=ms.map(mm=>{const o=ST.months[mid(mm)]||{},t=o.t?.[n]??AOP[i].t?.[mm],a0=AOPLIVE[n]&&!(mm===0&&['Churn','Growth'].includes(n))?(v=>v[1].startsWith('dashboard')?v[0]:null)(mA({k:n},mm)):null,a=mm===0&&['Churn','Growth'].includes(n)?null:a0??o.a?.[n]??AOP[i].a?.[mm];return{t:t===''?null:t,a:a===''?null:a}});
       rows.push([n,...cells.map(c=>c.a==null?'–':Math.round(c.a).toLocaleString('en-IN')+(c.t!=null?' / '+Math.round(c.t).toLocaleString('en-IN'):''))]);st.push([null,...cells.map(c=>d==='info'?'na':pSt(c.a,c.t,d))])}
     return{...M,kind:'table',head:['AOP line',...ms.map(x=>MN[x])],rows,st,small:1}}
   if(s.sec==='expansion')return{...M,kind:'rows',items:SITES.map(c=>{const S=site(c);return{l:c+(S.name?' · '+S.name:''),val:S.stage||'',pct:(+S.pct||0)+'%',w:(+S.pct||0)/100,s:'na'}})};
@@ -2040,7 +2047,7 @@ function renderAop(){
   if(aPer==='m'){$('#aFigT').textContent='Daily installations vs daily target';$('#aFigC').textContent='Bar = installations, line = the day\'s target';bars($('#aFig'),Array.from({length:DY[aM]},(_,i)=>{const D=day(aM,i+1),a=has(D.inst)?+D.inst:null,t=D.t?.inst??null;return{l:String(i+1),a,t,st:status(ratio(t,a),'up')}}))}
   else{$('#aFigT').textContent='Total revenue by month';$('#aFigC').textContent='Bar = achieved, line = AOP target';bars($('#aFig'),ms.map(m=>mItem(AKP('Total Revenue'),m)),'npr')}
   $('#aEdit').hidden=aPer!=='m';$('#aEdit').textContent=editA?'Done editing':'Edit targets & achievements';$('#aEditBar').hidden=!(editA&&aPer==='m');
-  $('#aNote').textContent=aPer==='m'?(editA?'Type over the grey AOP figures. Leave a box empty to use the file value.':'Achievement uses your manual entry first, then the AOP file.'):'Scores compare achievement with the target of the months that have achievement entered.';
+  $('#aNote').textContent=aPer==='m'?(editA?'Type over the grey AOP figures. Leave a box empty to use the file value.':'This month’s customers and revenue come live from Daily numbers and Import reports. Past months use the AOP file, or your entry where the file has none. Costs come from the AOP file.'):'Scores compare achievement with the target of the months that have achievement entered.';
   if(!(editA&&$('#aTable').contains(document.activeElement)))kpiTable($('#aTable'),ms,editA&&aPer==='m'?'edit':'');
   $('#aQBox').hidden=aPer!=='y';
   if(aPer==='y'){let h='<thead><tr><th>Quarter</th><th>Revenue target</th><th>Revenue achieved</th><th>Score</th><th>New add. target</th><th>New add. achieved</th><th>Score</th></tr></thead><tbody>';
