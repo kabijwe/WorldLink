@@ -394,11 +394,10 @@ textarea{resize:vertical;min-height:84px;line-height:1.45}
     <div class="seg"><button id="dYest">Yesterday</button><button id="dToday">Today</button></div>
     <span class="who" id="dWho"></span>
   </div>
-  <div class="card qkcard ed-only"><div class="ch"><div><h2 id="qkTitle">Quick entry</h2><p class="cap">Only the figures no report has. The rest comes from Import reports.</p></div><a class="btn sm" href="#import">Import reports</a></div><div class="qkgrid" id="qkBody"></div><p class="src" id="qkMsg" role="status"></p></div>
   <div class="g g2">
     <div class="g">
-      <div class="card"><h2 id="aTitle">Daily numbers</h2><p class="cap">Fields with a blue dot have a target for this day</p><div id="aFields"></div></div>
-      <div class="card"><div class="ch"><div><h2 id="mkTitle">Monthly KPIs</h2><p class="cap">KPIs you update once or a few times a month. Grey numbers show what's used when a box is empty.</p></div>
+      <div class="card"><h2 id="aTitle">Daily numbers</h2><p class="cap">Type the day's figure, or the month total so far: the month adds up the days, and a new month total puts the difference on this day. Averages (%, hours) are the average of the days entered. A blue dot means the day has a target.</p><div id="aFields"></div><p class="src" id="aMsg" role="status"></p></div>
+      <div class="card"><div class="ch"><div><h2 id="mkTitle">Monthly KPIs</h2><p class="cap">Monthly targets. Achievements come from Daily numbers and Import reports; only KPIs with no daily figure are typed here.</p></div>
         <button class="btn sm ed-only" id="mkCopy">Copy targets from previous month</button></div>
         <div class="scroll"><table id="mkTable"></table></div></div>
       <div class="card"><div class="ch"><div><h2>Your own KPIs</h2><p class="cap">Add a KPI and choose the heading it belongs under. Daily KPIs get a box in Daily numbers; monthly ones appear in Monthly KPIs.</p></div><button class="btn sm pri ed-only" id="cuNew">+ Add KPI</button></div>
@@ -677,7 +676,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
 #calcPanel iframe{flex:1;border:0;width:100%;background:#fff}
 @media(max-width:900px){#login.wg{grid-template-columns:minmax(0,560px);align-content:start;padding-top:70px}.rcbtn{top:14px;right:14px}}
 @media(max-width:560px){.glg{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.glt{padding:7px 9px}.glt b{font-size:14.5px;white-space:normal}.glt b small{display:block;font-size:11px;margin-top:1px}.gll .gtag{display:none}.gll span:first-child{white-space:normal}#lGlance{padding:12px}}
-</style><style>.wl-logo{display:block;height:24px;width:auto}.wl-lg{height:30px;justify-self:start;margin-bottom:2px}.logo.wl{flex-direction:column;align-items:flex-start;gap:8px}.logo.wl b{font-size:13px}:root[data-theme=dark] .wl-logo{filter:brightness(0) invert(1)}</style><style>.plcard{padding-bottom:0;overflow:hidden}#plFrame{display:block;width:calc(100% + 32px);margin:12px -16px 0;height:calc(100vh - 190px);min-height:560px;border:0;border-top:1px solid var(--line);background:#fff}@media(max-width:760px){#plFrame{height:calc(100vh - 150px)}.plcard .cap{display:none}.plcard{padding-top:12px}}</style><style>#mSheet .mout{color:#b91c1c;display:flex;align-items:center;gap:10px}#mSheet .mout svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}#mSheet .mout small{margin-left:auto;color:var(--mute);font-size:11px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style><style>.irchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.irc{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;color:var(--mute);background:var(--soft)}.irc b{display:block;font-size:18px;color:var(--ink)}.irc.ok b{color:var(--ok)}.irc.bad b{color:var(--bad)}.irc.mute{opacity:.7}.irt td,.irt th{white-space:nowrap;text-align:left}.irt tr.mutd{opacity:.55}.irt td.rem{white-space:normal;min-width:220px;color:var(--mute);font-size:12px}.rtabs{margin:4px 0 10px;max-width:420px}.rtabs button[aria-pressed="true"]{background:var(--panel);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.12)}#irBox .scroll{max-height:560px;overflow:auto}.bdays{display:flex;flex-wrap:wrap;gap:4px}.bdays span{border:1px solid var(--line);border-radius:8px;padding:4px 7px;font-size:11px;color:var(--mute);text-align:center;min-width:38px}.bdays b{display:block;color:var(--ink);font-size:14px}</style><style id="theme-clean">
+</style><style>.wl-logo{display:block;height:24px;width:auto}.wl-lg{height:30px;justify-self:start;margin-bottom:2px}.logo.wl{flex-direction:column;align-items:flex-start;gap:8px}.logo.wl b{font-size:13px}:root[data-theme=dark] .wl-logo{filter:brightness(0) invert(1)}</style><style>.plcard{padding-bottom:0;overflow:hidden}#plFrame{display:block;width:calc(100% + 32px);margin:12px -16px 0;height:calc(100vh - 190px);min-height:560px;border:0;border-top:1px solid var(--line);background:#fff}@media(max-width:760px){#plFrame{height:calc(100vh - 150px)}.plcard .cap{display:none}.plcard{padding-top:12px}}</style><style>#mSheet .mout{color:#b91c1c;display:flex;align-items:center;gap:10px}#mSheet .mout svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}#mSheet .mout small{margin-left:auto;color:var(--mute);font-size:11px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style><style>.irchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.irc{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;color:var(--mute);background:var(--soft)}.irc b{display:block;font-size:18px;color:var(--ink)}.irc.ok b{color:var(--ok)}.irc.bad b{color:var(--bad)}.irc.mute{opacity:.7}.irt td,.irt th{white-space:nowrap;text-align:left}.irt tr.mutd{opacity:.55}.irt td.rem{white-space:normal;min-width:220px;color:var(--mute);font-size:12px}.rtabs{margin:4px 0 10px;max-width:420px}.rtabs button[aria-pressed="true"]{background:var(--panel);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.12)}#irBox .scroll{max-height:560px;overflow:auto}.bdays{display:flex;flex-wrap:wrap;gap:4px}.bdays span{border:1px solid var(--line);border-radius:8px;padding:4px 7px;font-size:11px;color:var(--mute);text-align:center;min-width:38px}.bdays b{display:block;color:var(--ink);font-size:14px}</style><style>.dtab{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}.dtab th:nth-child(1){width:34%}.dtab th:nth-child(2),.dtab th:nth-child(3){width:22%}.dtab th:nth-child(4){width:13%}.dtab th:nth-child(5){width:9%}.dtab th{font-size:11px;font-weight:600;color:var(--mute);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}.dtab td{padding:4px 6px;border-bottom:1px solid var(--soft);vertical-align:middle}.dtab input{width:100%;min-width:70px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px;font:600 14px var(--num,inherit);color:var(--ink)}.dtab input[data-mk]{background:var(--soft)}.dtab tr.tg td:first-child::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--brand);margin-left:6px;vertical-align:1px}.dtab td:nth-child(4){white-space:nowrap}@media(max-width:760px){.dtab .gtag{font-size:10.5px;padding:1px 5px}.dtab input{font-size:13px;padding:0 6px}.dtab th:nth-child(4),.dtab td:nth-child(4){display:none}.dtab th:nth-child(1){width:36%}.dtab th:nth-child(2),.dtab th:nth-child(3){width:26%}.dtab th:nth-child(5){width:12%}.dtab td:first-child{font-size:12.5px}.dtab input{min-width:0;height:36px}}</style><style id="theme-clean">
 :root{--bg:light-dark(#f7f8fa,#111315);--panel:light-dark(#ffffff,#1a1d21);--panel2:light-dark(#f9fafb,#202429);--ink:light-dark(#111827,#f3f4f6);--mute:light-dark(#6b7280,#9ca3af);--line:light-dark(#e5e7eb,#2d3238);--brand:light-dark(#0b63b6,#5aa9f0);--brand2:light-dark(#084b8c,#8cc3f5);--soft:light-dark(#f1f3f6,#262b31);--rail:light-dark(#ffffff,#16191c);--na:light-dark(#9ca3af,#4b5563);--sh:light-dark(0 1px 2px rgba(17,24,39,.04),0 1px 2px rgba(0,0,0,.3))}
 .app{background:none}.rail{background:var(--rail);color:var(--ink);border-right:1px solid var(--line)}
 .logo b{color:var(--ink)}.logo small,.rail .foot{color:var(--mute)}
@@ -739,16 +738,16 @@ const BASE_KP=[
  {c:'sales',k:'g6',l:'6G upgrade',sum:'g6'},
  {c:'revenue',k:'accr',l:'Accrual revenue',aop:'Retail Revenue',aopA:'Retail Revenue',u:'npr',sum:'accr'},
  {c:'revenue',k:'otr',l:'OTR revenue',aop:'OTC Revenue',aopA:'OTC Revenue',u:'npr',sum:'otr'},
- {c:'revenue',k:'ent',l:'Enterprise revenue',aop:'Enterprise Revenue',aopA:'Enterprise Revenue',u:'npr'},
- {c:'sqi',k:'olt',l:'OLT uptime',u:'%',dec:3,rate:1,w:30},
- {c:'sqi',k:'mttr',l:'MTTR',u:'h',d:'down',rate:1,w:25},
- {c:'sqi',k:'slow',l:'Slow treatment',u:'%',rate:1,w:25},
+ {c:'revenue',k:'ent',l:'Enterprise revenue',aop:'Enterprise Revenue',aopA:'Enterprise Revenue',u:'npr',sum:'ent'},
+ {c:'sqi',k:'olt',l:'OLT uptime',u:'%',dec:3,rate:1,avg:'olt',w:30},
+ {c:'sqi',k:'mttr',l:'MTTR',u:'h',d:'down',rate:1,avg:'mttr',w:25},
+ {c:'sqi',k:'slow',l:'Slow treatment',u:'%',rate:1,avg:'slow',w:25},
  {c:'sqi',k:'pl',l:'Power level',u:'%',rate:1,avg:'pl',w:20},
  {c:'cei',k:'asd',l:'Average solved duration (ASD)',sl:'ASD',u:'h',d:'down',rate:1,avg:'asd',w:35},
  {c:'cei',k:'fvr',l:'Field visit ratio (FVR)',sl:'FVR',u:'%',d:'down',rate:1,avg:'fvr',w:25},
- {c:'cei',k:'csi',l:'CSAT installation',u:'%',rate:1,w:10},
- {c:'cei',k:'cst',l:'CSAT support',u:'%',rate:1,w:10},
- {c:'cei',k:'cse',l:'CSAT experience',u:'%',rate:1,w:20}];
+ {c:'cei',k:'csi',l:'CSAT installation',u:'%',rate:1,avg:'csi',w:10},
+ {c:'cei',k:'cst',l:'CSAT support',u:'%',rate:1,avg:'cst',w:10},
+ {c:'cei',k:'cse',l:'CSAT experience',u:'%',rate:1,avg:'cse',w:20}];
 const BASE_OPS=[
  {s:'Sales',k:'act',l:'Active customers (total, end of day)',sl:'Active customers',r:1},
  {s:'Sales',k:'inst',l:'New installations',sl:'New installations',t:1},
@@ -760,9 +759,16 @@ const BASE_OPS=[
  {s:'Sales',k:'g6',l:'6G upgrades'},
  {s:'Revenue',k:'accr',l:'Accrual revenue (NPR)',u:'npr'},
  {s:'Revenue',k:'otr',l:'OTR revenue (NPR)',u:'npr'},
+ {s:'Revenue',k:'ent',l:'Enterprise revenue (NPR)',sl:'Enterprise',u:'npr'},
  {s:'Technical',k:'asd',l:'Average solved duration, ASD (hours)',sl:'ASD',r:1},
  {s:'Technical',k:'pl',l:'Power level (%)',r:1},
  {s:'Technical',k:'fvr',l:'Field visit ratio, FVR (%)',sl:'FVR',r:1},
+ {s:'Technical',k:'olt',l:'OLT uptime (%)',sl:'OLT uptime',r:1},
+ {s:'Technical',k:'mttr',l:'MTTR (hours)',sl:'MTTR',r:1},
+ {s:'Technical',k:'slow',l:'Slow treatment (%)',sl:'Slow treatment',r:1},
+ {s:'Technical',k:'csi',l:'CSAT installation (%)',sl:'CSAT install',r:1},
+ {s:'Technical',k:'cst',l:'CSAT support (%)',sl:'CSAT support',r:1},
+ {s:'Technical',k:'cse',l:'CSAT experience (%)',sl:'CSAT experience',r:1},
  {s:'Operational',k:'art',l:'ART visits',t:1},
  {s:'Operational',k:'crm',l:'CRM entries',t:1},
  {s:'Operational',k:'bill',l:'Billing numbers'},
@@ -943,10 +949,12 @@ function agg(K,ms){
 function kT(K,m){const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.t?.[K.k]:null)??ST.kpis[mid(m)]?.t?.[K.k];if(o!=null)return o;return K.aop?mT({k:K.aop},m):null}
 function kTsrc(K,m){return((isTechK(K)?ST.kpis['tech-'+mid(m)]?.t?.[K.k]:null)??ST.kpis[mid(m)]?.t?.[K.k])!=null?'set for this month':K.aop?'AOP target':'not set'}
 function liveGC(m){if(m!==YEST.m)return null;const op=openOf(m);if(op==null||!lastAct(m,YEST.d))return null;const g=actOn(m,YEST.d)-op,i=dsum('inst',[m],YEST);return{g,c:i!=null?i-g:null}}
-const ADDK={accr:'accr',otr:'otr',g6:'g6',bizu:'bizu',paid:'paid',onuu:'onuu'};
+const ADDK={accr:'accr',otr:'otr',ent:'ent',g6:'g6',bizu:'bizu',paid:'paid',onuu:'onuu'};
 function dRange(k,m,a,b){let s=0,n=0;for(let d=a;d<=b;d++){const v=day(m,d)[k];if(has(v)){s+=+v;n++}}return n?s:null}
 function addDaily(K,m,o){const dk=ADDK[K.k];if(!dk)return o;const upto=m===YEST.m?YEST.d:DY[m];let asof=ST.kpis[mid(m)]?.asof?.[K.k];if(asof==null){let f=0;for(let d=1;d<=upto;d++)if(has(day(m,d)[dk])){f=d;break}if(!f)return o;asof=f-1}const extra=dRange(dk,m,asof+1,upto);return extra==null?o:+o+extra}
-function kA(K,m){if(K&&(K.k==='growth'||K.k==='churn')){const L=liveGC(m);if(L){const v=K.k==='growth'?L.g:L.c;if(v!=null)return[v,K.k==='growth'?'active customers − opening':'installations − growth']}}const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.a?.[K.k]:null)??ST.kpis[mid(m)]?.a?.[K.k];if(o!=null){const v=addDaily(K,m,o);return[v,v!==o?'monthly entry + daily entries':'manual']}if(K.aopA&&!(K.skip||[]).includes(m)){const[v,s]=mA({k:K.aopA},m);if(v!=null)return[v,s==='file'?'AOP file':'AOP entry']}if(K.sum){const v=dsum(K.sum,[m]);if(v!=null)return[v,'daily total']}if(K.avg){const v=davg(K.avg,[m]);if(v!=null)return[v,'daily average']}return[null,'']}
+function hasDaily(k,m){for(let d=1;d<=DY[m];d++)if(has(day(m,d)[k]))return true;return false}
+function effAsof(K,m){const dk=ADDK[K.k];if(!dk)return null;let a=ST.kpis[mid(m)]?.asof?.[K.k];if(a==null){a=0;for(let d=1;d<=DY[m];d++)if(has(day(m,d)[dk])){a=d-1;break}}return a}
+function kA(K,m){if(K&&(K.k==='growth'||K.k==='churn')&&hasDaily(K.sum,m)){const v=dsum(K.sum,[m]);return[v,'daily entries']}if(K&&K.avg&&hasDaily(K.avg,m)){return[davg(K.avg,[m]),'daily average']}if(K&&(K.k==='growth'||K.k==='churn')){const L=liveGC(m);if(L){const v=K.k==='growth'?L.g:L.c;if(v!=null)return[v,K.k==='growth'?'active customers − opening':'installations − growth']}}const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.a?.[K.k]:null)??ST.kpis[mid(m)]?.a?.[K.k];if(o!=null){const v=addDaily(K,m,o);return[v,v!==o?'monthly entry + daily entries':'manual']}if(K.aopA&&!(K.skip||[]).includes(m)){const[v,s]=mA({k:K.aopA},m);if(v!=null)return[v,s==='file'?'AOP file':'AOP entry']}if(K.sum){const v=dsum(K.sum,[m]);if(v!=null)return[v,'daily total']}if(K.avg){const v=davg(K.avg,[m]);if(v!=null)return[v,'daily average']}return[null,'']}
 const logsList=()=>Object.entries(ST.logs).map(([id,v])=>({id,...v})).filter(x=>x&&x.cat).sort((a,b)=>(b.m-a.m)||(b.d-a.d)||(b.ts-a.ts));
 const site=c=>({name:'',stage:'Planning',pct:0,hp:null,subs:null,go:'',owner:'',...(ST.sites[c]||{})});
 
@@ -1843,9 +1851,10 @@ function buildDaily(){
   const opts=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
   $('#fCat').innerHTML=opts(CATS);$('#fLoc').innerHTML=opts(LOCS);$('#acCat').innerHTML=opts(CATS);$('#acLoc').innerHTML=opts(LOCS);
   $('#quick').innerHTML=['Note','ART','CRM','6G','Drop cable','ASD','FVR','PL','Other'].map(c=>`<button data-c="${c}">+ ${c==='Note'?'Note':c+' details'}</button>`).join('');
-  $('#aFields').addEventListener('input',e=>{const i=e.target;if(!i.dataset.k)return;const k=i.dataset.k,tk=isTechKey(k),col=tk?'kpis':'days',id=(tk?'tech-':'')+did(sel.m,sel.d),o=clone(ST[col][id]);
+  $('#aFields').addEventListener('input',e=>{const i=e.target;if(!i.dataset.k)return;const k=i.dataset.k,old=day(sel.m,sel.d)[k],ov=has(old)?+old:0;
     const v=i.value.trim()===''?null:+i.value.replace(/,/g,'');if(v!=null&&isNaN(v))return;
-    if(v==null)delete o[k];else o[k]=v;if(!tk){o.m=sel.m+1;o.d=sel.d}put(col,id,o);renderDaily(true)});
+    putDay(k,v);keepManual(k,(v??0)-ov);$('#aMsg').textContent='';renderDaily(true)});
+  $('#aFields').addEventListener('change',e=>{const i=e.target;if(!i.dataset.mk)return;const raw=i.value.trim().replace(/,/g,'');if(raw===''||isNaN(+raw)){renderMonthCols();return}i.blur();setMonth(i.dataset.mk,+raw);renderDaily()});
   const tgClick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.t;
     if(a==='edit'){const cur=day(sel.m,sel.d).t||{},au=dayTgt(sel.m,sel.d).t;tgEdit=Object.keys(cur).length?{...cur}:Object.keys(au).length?{...au}:Object.fromEntries(TG.map(o=>[o.k,null]))}
     else if(a==='cancel')tgEdit=null;
@@ -1864,8 +1873,29 @@ function buildDaily(){
     const id=mid(m),o=clone(ST.kpis[id]);o.a=o.a||{};o.t={...prev,...(o.t||{})};put('kpis',id,o);renderMonthly();sync('Copied '+MN[m-1]+' targets into '+MN[m])};
 }
 function renderFields(){const el=$('#aFields');if(!el)return;
-  el.innerHTML=['Sales','Revenue','Technical','Operational'].map(s=>{const L=OPS.filter(o=>o.s===s);return L.length?`<div class="fset"><h3>${esc(s)}</h3><div class="fields">`+L.map(o=>`<label id="lab-${o.k}"><span>${esc(o.l)}</span><input id="a-${o.k}" data-k="${o.k}" inputmode="decimal"${ready&&(canEdit()||(ROLE==='technical'&&o.s==='Technical'))?'':' disabled'}></label>`).join('')+'</div></div>':''}).join('');
+  el.innerHTML=['Sales','Revenue','Technical','Operational'].map(sec=>{const L=OPS.filter(o=>o.s===sec);if(!L.length)return'';
+    return `<div class="fset"><h3>${esc(sec)}</h3><table class="dtab"><thead><tr><th>KPI</th><th>Day</th><th>Month so far</th><th>Month target</th><th></th></tr></thead><tbody>`+L.map(o=>{const dis=ready&&(canEdit()||(ROLE==='technical'&&o.s==='Technical'))?'':' disabled';
+      return `<tr id="lab-${o.k}"><td>${esc((o.sl||o.l).replace(/ \((NPR|%|hours)\)/,''))}${o.u==='npr'?' <small class="src">Rs</small>':o.r&&/hours|ASD|MTTR/.test(o.l)?' <small class="src">h</small>':o.r&&o.k!=='act'?' <small class="src">%</small>':''}</td><td><input id="a-${o.k}" data-k="${o.k}" inputmode="decimal" aria-label="${esc(o.l)} for the day"${dis}></td><td>${o.k==='act'?'<span class="src" id="mo-act"></span>':`<input id="mo-${o.k}" data-mk="${o.k}" inputmode="decimal" aria-label="${esc(o.l)} month so far"${dis}>`}</td><td id="tg-${o.k}" class="src"></td><td id="st-${o.k}"></td></tr>`}).join('')+'</tbody></table></div>'}).join('');
   if(view()==='daily')renderDaily()}
+/* one figure per KPI: what the month column shows, its target, and how a month edit is spread */
+const opK=k=>KP.find(K=>K.sum===k||K.avg===k||K.k===k)||null;
+function monthVal(k,m){if(k==='inst')return dsum('inst',[m]);const K=opK(k),o=OP(k)||{};if(K)return kA(K,m)[0];return o.r?davg(k,[m]):dsum(k,[m])}
+function monthTgt(k,m){if(k==='inst')return mT(AKP('New Addition'),m);const K=opK(k);if(K)return kT(K,m);const v=ST.kpis[mid(m)]?.t?.[k];return v!=null&&v!==''?+v:null}
+function renderMonthCols(){const m=sel.m;for(const o of OPS){const mi=$('#mo-'+o.k),tg=$('#tg-'+o.k),st=$('#st-'+o.k);if(!tg)continue;
+    if(o.k==='act'){const op=openOf(m),a=lastAct(m,DY[m]);$('#mo-act').textContent=op!=null?`opening ${N(op)}`:'';tg.textContent='';st.innerHTML='';continue}
+    const v=monthVal(o.k,m),t=monthTgt(o.k,m),K=opK(o.k),dn=(K&&K.d==='down')||o.k==='churn'||['asd','fvr','mttr'].includes(o.k);
+    if(mi&&document.activeElement!==mi){mi.value=v==null?'':fmtIn(o.u==='npr'?Math.round(v):Math.round(v*1000)/1000,o.u);mi.placeholder=o.r?'avg':'0'}
+    tg.textContent=t==null?'':F(t,o.u||(K&&K.u));
+    const s=v==null||t==null?'na':o.r||(K&&K.rate)?kstat(K||{d:dn?'down':'up'},v,t):kstat({d:dn?'down':'up'},v,t);
+    st.innerHTML=v!=null&&t!=null?`<span class="gtag ${s}">${o.r?(s==='ok'?'✓':'✗'):Math.round(v/t*100)+'%'}</span>`:''}}
+/* save a day figure and keep a typed monthly figure in step */
+function putDay(k,v){const tk=isTechKey(k),col=tk?'kpis':'days',id=(tk?'tech-':'')+did(sel.m,sel.d),o=clone(ST[col][id]);if(v==null)delete o[k];else o[k]=v;if(!tk){o.m=sel.m+1;o.d=sel.d}put(col,id,o)}
+function keepManual(k,delta){const K=opK(k);if(!K||!ADDK[K.k]||!delta)return;const kid=kdoc(K,sel.m),doc=clone(ST.kpis[kid]||{}),man=doc.a?.[K.k];if(man==null)return;const ea=effAsof(K,sel.m);if(sel.d<=ea){doc.a[K.k]=+man+delta;put('kpis',kid,doc)}}
+function setMonth(k,nv){const o=OP(k)||{},m=sel.m,cur=day(m,sel.d)[k],curV=has(cur)?+cur:0;
+  if(o.r){let n=0,S=0;for(let d=1;d<=DY[m];d++){if(d===sel.d)continue;const x=day(m,d)[k];if(has(x)){n++;S+=+x}}let v=nv*(n+1)-S;if(v<0)v=0;v=Math.round(v*1000)/1000;putDay(k,v);
+    $('#aMsg').textContent=n?`${o.sl||o.l}: set ${MN[m]} ${sel.d} to ${v} so the month average is ${Math.round(((S+v)/(n+1))*1000)/1000}.`:`${o.sl||o.l}: ${MN[m]} ${sel.d} set to ${v}.`;return}
+  const mv=monthVal(k,m)||0,delta=Math.round((nv-mv)*100)/100;if(!delta){$('#aMsg').textContent='';return}putDay(k,Math.round((curV+delta)*100)/100);keepManual(k,delta);
+  $('#aMsg').textContent=`${o.sl||o.l}: added ${delta>0?'+':''}${fmtIn(delta,o.u)} to ${MN[m]} ${sel.d} so the month is ${fmtIn(nv,o.u)}.`}
 function readTg(){if(!tgEdit)return;document.querySelectorAll('#tgBody input[data-k]').forEach(i=>{const v=i.value.trim().replace(/,/g,'');tgEdit[i.dataset.k]=v===''||isNaN(+v)?null:+v})}
 function renderTargets(){
   const D=day(sel.m,sel.d),DT=dayTgt(sel.m,sel.d),T=DT.t;
@@ -1894,7 +1924,7 @@ function renderMonthly(){
     const dk=kdoc(K,m),ot=ST.kpis[dk]?.t?.[k]??ST.kpis[mid(m)]?.t?.[k],oa=ST.kpis[dk]?.a?.[k]??ST.kpis[mid(m)]?.a?.[k],t=kT(K,m),[a]=kA(K,m),s=kstat(K,a,t),dis=canEdit()||(ROLE==='technical'&&isTechK(K))?'':' disabled';
     h+=`<tr><td>${esc(K.l)} <span class="src">${K.u==='npr'?'(Rs)':K.u==='h'?'(hours)':K.u==='%'?'(%)':''}${K.d==='down'?' · lower is better':''}</span></td>
     <td><input data-k="${esc(k)}" data-f="t" inputmode="decimal" value="${fmtIn(ot,K.u)}" placeholder="${t==null?'':fmtIn(t,K.u)}" aria-label="${esc(K.l)} target"${dis}></td>
-    <td><input data-k="${esc(k)}" data-f="a" inputmode="decimal" value="${fmtIn(oa,K.u)}" placeholder="${a==null?'':fmtIn(a,K.u)}" aria-label="${esc(K.l)} achieved"${dis}></td><td>${chip(s,a)}</td></tr>`}
+    <td>${OPS.some(o=>o.k===K.sum||o.k===K.avg)?`<span class="mkro">${a==null?'–':esc(F(a,K.u,K.dec))}</span> <small class="src">from Daily numbers</small>`:`<input data-k="${esc(k)}" data-f="a" inputmode="decimal" value="${fmtIn(oa,K.u)}" placeholder="${a==null?'':fmtIn(a,K.u)}" aria-label="${esc(K.l)} achieved"${dis}>`}</td><td>${chip(s,a)}</td></tr>`}
   {const upto=m===YEST.m?YEST:null,ed=canEdit()?'':' disabled';h+=`<tr class="grp"><td colspan="4">Daily work · month totals</td></tr>`;
    for(const[k,l]of[['bill','Billing numbers'],['dis','Disable numbers'],['dcu','Drop cable uninstalled'],['dcs','Drop cable spliced'],['dcr','Drop cable replaced']]){const ot=ST.kpis[mid(m)]?.t?.[k],a=dsum(k,[m],upto),tt=ot!=null&&ot!==''?+ot:null,s=a==null||tt==null?'na':a>=tt?'ok':a>=tt*(upto?upto.d/DY[m]:1)?'pace':'bad';
     h+=`<tr><td>${esc(l)} <span class="src">· from daily entries</span></td><td><input data-k="${k}" data-f="t" data-w="1" inputmode="decimal" value="${ot??''}" aria-label="${esc(l)} monthly target"${ed}></td><td><span class="mkro">${a==null?'–':N(a)}</span></td><td>${tt!=null&&a!=null?`<span class="gtag ${s}">${Math.round(a/tt*100)}%</span>`:''}</td></tr>`}}
@@ -1903,7 +1933,7 @@ function renderMonthly(){
 }
 function renderCustom(){const L=cuList();
   $('#cuList').innerHTML=L.length?`<table class="ctab"><thead><tr><th>KPI</th><th>Heading</th><th>Entered</th><th>Unit</th><th>Weight</th><th></th></tr></thead><tbody>${L.map(c=>`<tr><td>${esc(c.l)}${c.d==='down'?' <span class="src">lower is better</span>':''}</td><td>${esc(CATN[c.c]||c.c)}</td><td>${c.f==='d'?'Daily':'Monthly'}</td><td>${esc({npr:'Rs','%':'%',h:'hours'}[c.u]||'number')}</td><td>${c.c==='sqi'||c.c==='cei'?esc(c.w||0)+'%':'–'}</td><td><button class="btn sm" data-cu="${esc(c.k)}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty-s">No KPIs of your own yet.</p>'}
-function renderDaily(keep){renderDaily0(keep);renderQuick()}
+function renderDaily(keep){renderDaily0(keep);renderMonthCols()}
 function renderDaily0(keep){
   const rb=$('#roleBar');rb.hidden=canEdit();rb.textContent=ROLE==='technical'?'You have Technical access: you can change the Technical numbers (ASD, Power level, FVR, SQI and CEI KPIs), upload support tickets and add notes. Everything else is view only.':'You have view-only access.';
   $('#dMonth').value=sel.m;
@@ -2087,7 +2117,7 @@ $('#impFile').onchange=e=>{const fs=[...e.target.files];e.target.value='';$('#im
 $('#impGo').onclick=impApply;
 $('#tpRead').onclick=()=>{const tx=$('#tpText').value;if(!tx.trim()){$('#tpMsg').textContent='Paste the email first.';return}TGP=tgParse(tx);if(TGP.m>=0)$('#tpM').value=TGP.m;$('#tpMsg').textContent=TGP.m>=0?`Month found: ${MN[TGP.m]}`:'No month name found. Pick the month.';renderTgPaste()};
 $('#tpM').onchange=()=>renderTgPaste();$('#tpGo').onclick=tgSave;
-$('#qkBody').addEventListener('change',e=>{const i=e.target.closest('[data-qk]');if(!i)return;const k=i.dataset.qk,v=i.value.trim().replace(/,/g,''),id=did(sel.m,sel.d),o=clone(ST.days[id]);o.m=sel.m+1;o.d=sel.d;if(v==='')delete o[k];else if(isNaN(+v)){$('#qkMsg').textContent='Numbers only';return}else o[k]=+v;put('days',id,o);$('#qkMsg').textContent=`Saved for ${MN[sel.m]} ${sel.d}`;renderDaily()});
+if($('#qkBody'))$('#qkBody').addEventListener('change',e=>{const i=e.target.closest('[data-qk]');if(!i)return;const k=i.dataset.qk,v=i.value.trim().replace(/,/g,''),id=did(sel.m,sel.d),o=clone(ST.days[id]);o.m=sel.m+1;o.d=sel.d;if(v==='')delete o[k];else if(isNaN(+v)){$('#qkMsg').textContent='Numbers only';return}else o[k]=+v;put('days',id,o);$('#qkMsg').textContent=`Saved for ${MN[sel.m]} ${sel.d}`;renderDaily()});
 $('#mMore').onclick=e=>{e.stopPropagation();const s=$('#mSheet'),open=s.hidden;if(open){s.innerHTML=[...document.querySelectorAll('#nav a')].filter(a=>!a.hidden&&!['#overview','#import','#daily','#charts'].includes(a.getAttribute('href'))).map(a=>`<a href="${a.getAttribute('href')}">${a.querySelector('svg')?.outerHTML||''}${esc(a.textContent.trim())}</a>`).join('')+`<button type="button" id="mThm">${esc($('#thmL').textContent)}</button>`+(sb&&ME?`<button type="button" id="mOut" class="mout"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg>Sign out<small>${esc(ME)}</small></button>`:'')}s.hidden=!open;$('#mMore').setAttribute('aria-expanded',String(open))};
 $('#mSheet').onclick=e=>{if(e.target.closest('#mOut')){$('#signout').click();return}if(e.target.closest('#mThm')){$('#thm').click();$('#mSheet').hidden=true;$('#mMore').setAttribute('aria-expanded','false')}else if(e.target.closest('a')){$('#mSheet').hidden=true;$('#mMore').setAttribute('aria-expanded','false')}};
 hdBind($('#ovHuddle'));hdBind($('#hdBox'));
