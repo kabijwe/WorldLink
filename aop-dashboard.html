@@ -61,7 +61,6 @@ body[data-role=viewer] .ed-only,body[data-role=technical] .ed-only,body[data-rol
     <a href="#overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></a>
     <a href="#daily"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3"/></svg><span>Daily and monthly update</span></a>
     <a href="#import"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg><span>Import reports</span></a>
-    <a href="#huddle"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/></svg><span>Daily huddle</span></a>
     <a href="#charts"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 17V11M11 17V6M16 17v-8M21 17V3"/></svg><span>Charts and PPT</span></a>
     <a href="#plans"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h8"/></svg><span>Plans and packages</span></a>
     <a href="#support"><svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="13" width="5" height="7" rx="1.5"/><rect x="17" y="13" width="5" height="7" rx="1.5"/><path d="M20 20a4 4 0 0 1-4 3h-3"/></svg><span>Support tickets</span></a>
@@ -202,6 +201,8 @@ table.cal td.sat{color:var(--bad)}table.cal td.today{background:#0b63b6;color:#f
 .pli{all:unset;flex:1;display:flex;gap:8px;align-items:center;cursor:pointer;padding:3px;font-size:13px;font-weight:600;min-width:0}.pli small{display:block;font-weight:400;color:var(--mute);font-size:11.5px}.pli:focus-visible{outline:2px solid var(--brand)}
 .plb{display:flex;gap:2px}.plb .btn{padding:4px 7px;min-height:30px}
 .pptform{margin:0 0 12px}.flab{display:block;font-size:13px;font-weight:600;margin-bottom:4px}.chips{display:flex;flex-wrap:wrap;gap:5px}.chips button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;min-height:32px}.chips button[aria-pressed=true]{background:var(--soft);border-color:var(--brand);color:var(--brand);font-weight:700}
+.pvrg{display:grid;gap:5px}.pvrb{display:grid;grid-template-columns:28% minmax(0,1fr);gap:5px;align-items:center;background:#f6f9fd;border:1px solid #e1e8f1;border-radius:5px;padding:2px 5px;font-size:8.5px;line-height:1.2;min-width:0}.pvrb span,.pvrb small{display:block}.pvrb small{color:#5b6b80;font-size:7.5px}.pvrb svg{width:100%;height:auto;display:block}.pvsb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:10px;font-weight:700;margin:2px 0 4px}.pvsb .gbar{position:relative}.pvsb em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#0d1b2e}.pvin{display:grid;grid-template-columns:1fr 1.2fr 1.3fr;gap:6px}.pvtile{border-radius:6px;color:#fff;padding:8px}.pvtile b{display:block;font-size:30px;line-height:1.1}.pvtile small{display:block}.pvbx{background:#f6f9fd;border:1px solid #e1e8f1;border-radius:6px;padding:5px 7px;font-size:10px}.pvbr{display:grid;grid-template-columns:30% minmax(0,1fr) 24px;gap:6px;align-items:center;margin-top:3px}.pvbr b{text-align:right}
+.uptabs{margin:0 0 14px}#umTable input,#upTable input{width:7em}#umTable td,#upTable td{padding:4px 6px}.usebar{display:flex;flex-wrap:nowrap;gap:4px;align-items:center}.usebar .gtag{white-space:nowrap}.usebar .btn[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}.impdec{display:inline-flex;gap:4px;margin-left:6px}.impdec .btn[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
 .pptpv{max-width:900px}.pvs{aspect-ratio:16/9;background:#fff;color:#0d1b2e;border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:4% 4% 2.5%;font-size:12px;border-top:6px solid #0b63b6;color-scheme:light;--c:#5b6b80}
 .pvs .ok{--c:#14804a}.pvs .warn{--c:#b26b00}.pvs .bad{--c:#cc2b2b}.pvs .na{--c:#5b6b80}.pvs .pace{--c:#0b63b6}
 .pvh b{display:block;font-size:20px}.pvh span{color:#5b6b80}.pvb{flex:1;min-height:0;margin-top:2%;overflow:hidden}.pvf{font-size:10px;color:#5b6b80}
@@ -335,7 +336,7 @@ svg .empty{fill:var(--mute);font-size:14px;font-family:"Plus Jakarta Sans",sans-
   <div class="calpop" id="calPop" hidden role="dialog" aria-label="Calendar"></div>
   <div class="calpop ntpop" id="ntPop" hidden role="dialog" aria-label="Notifications"></div>
   <div class="tstrip" id="ovToday" aria-label="Today's targets"></div>
-  <div class="card mt hdcard" id="ovHuddle"></div>
+  <div class="card mt hdcard" id="ovHuddle" style="display:none"></div>
   <div class="card mt"><div class="ch"><div><h2>Month progress</h2><p class="cap">How each KPI is moving toward this month's target</p></div></div><div id="ovGoals"></div></div>
   <div class="card mt"><div class="ch"><div><h2>KPI summary</h2><p class="cap" id="ovTCap"></p></div><a class="btn sm" href="#daily">Update data</a></div>
     <div class="kpiwrap" id="ovTable"></div></div>
@@ -384,7 +385,7 @@ textarea{resize:vertical;min-height:84px;line-height:1.45}
 #mkTable input{width:9em}
 </style>
 <section class="view" id="v-daily">
-  <div class="ph"><div><h1>Daily and monthly update</h1><p>Enter yesterday's numbers today, or pick any date. Numbers save as you type; targets save when you press Save.</p></div></div>
+  <div class="ph"><div><h1>Daily and monthly update</h1><p>Day, month, quarter and year each keep their own numbers. Pick a tab, type, or upload a sheet; when they disagree you choose which one counts.</p></div></div>
   <p class="rolebar" id="roleBar" hidden></p>
   <div class="datebar">
     <button class="btn" id="dPrev" aria-label="Previous day">‹</button>
@@ -394,12 +395,10 @@ textarea{resize:vertical;min-height:84px;line-height:1.45}
     <div class="seg"><button id="dYest">Yesterday</button><button id="dToday">Today</button></div>
     <span class="who" id="dWho"></span>
   </div>
-  <div class="g g2">
+  <div class="seg uptabs" id="upTabs" role="tablist" aria-label="Update period"><button type="button" role="tab" data-up="d">Day</button><button type="button" role="tab" data-up="m">Month</button><button type="button" role="tab" data-up="q">Quarter</button><button type="button" role="tab" data-up="y">Year</button></div>
+  <div class="g g2" id="upDay">
     <div class="g">
-      <div class="card"><h2 id="aTitle">Daily numbers</h2><p class="cap">Type the day's figure, or the month total so far: the month adds up the days, and a new month total puts the difference on this day. Averages (%, hours) are the average of the days entered. A blue dot means the day has a target.</p><div id="aFields"></div><p class="src" id="aMsg" role="status"></p></div>
-      <div class="card"><div class="ch"><div><h2 id="mkTitle">Monthly KPIs</h2><p class="cap">Monthly targets. Achievements come from Daily numbers and Import reports; only KPIs with no daily figure are typed here.</p></div>
-        <button class="btn sm ed-only" id="mkCopy">Copy targets from previous month</button></div>
-        <div class="scroll"><table id="mkTable"></table></div></div>
+      <div class="card"><h2 id="aTitle">Daily numbers</h2><p class="cap">Type the day's figure. A day never changes the month value: the Month column shows what the month uses, set on the Month tab. Averages (%, hours) are the average of the days entered. A blue dot means the day has a target.</p><div id="aFields"></div><p class="src" id="aMsg" role="status"></p></div>
       <div class="card"><div class="ch"><div><h2>Your own KPIs</h2><p class="cap">Add a KPI and choose the heading it belongs under. Daily KPIs get a box in Daily numbers; monthly ones appear in Monthly KPIs.</p></div><button class="btn sm pri ed-only" id="cuNew">+ Add KPI</button></div>
         <div class="form" id="cuForm" hidden>
           <label>KPI name<input id="cuName" autocomplete="off" placeholder="Router collection"></label>
@@ -431,6 +430,19 @@ textarea{resize:vertical;min-height:84px;line-height:1.45}
       <div class="card"><h2>Month to date</h2><p class="cap" id="mtdNote"></p><div class="sb" id="mtdScore"></div></div>
     </div>
   </div>
+  <div id="upMonth" hidden>
+    <div class="card"><div class="ch"><div><h2 id="umTitle">Month values</h2><p class="cap">Days added up, your typed month value and the uploaded sheet are kept apart. Typing a month value never changes the days, and a day never changes the month value. Pick which one the month uses; Auto keeps the dashboard's usual rule.</p></div>
+      <label class="btn sm log-only">Upload a sheet<input type="file" id="umFile" accept=".csv,text/csv,.xlsx,.xls" multiple hidden></label></div>
+      <div class="scroll"><table id="umTable"></table></div></div>
+      <div class="card mt"><div class="ch"><div><h2 id="mkTitle">Monthly KPIs</h2><p class="cap">Monthly targets. The achieved column shows the value in use; change it in Month values above.</p></div>
+        <button class="btn sm ed-only" id="mkCopy">Copy targets from previous month</button></div>
+        <div class="scroll"><table id="mkTable"></table></div></div>
+  </div>
+  <div id="upPer" hidden>
+    <div class="card"><div class="ch"><div><h2 id="upTitle">Quarter values</h2><p class="cap">Months added up, your own value and the uploaded sheet, side by side. The AOP view uses the one you pick.</p></div><select class="ctl" id="upQ" aria-label="Quarter"></select></div>
+      <div class="scroll"><table id="upTable"></table></div></div>
+  </div>
+  <div class="card mt"><div class="ch"><div><h2>Change record</h2><p class="cap">Every change made on this page and every value saved from an upload. Undo puts the old value back.</p></div></div><div class="scroll" id="chList"></div></div>
 </section>
 
 <style>
@@ -549,7 +561,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
   <div class="card plcard"><div class="ch"><div><h2>Plans and packages</h2><p class="cap">Retail and BIZ 24 quotations. Package discount is available here because you are signed in.</p></div></div>
   <iframe id="plFrame" title="Plans and packages" loading="lazy"></iframe></div>
 </section>
-<section class="view" id="v-huddle">
+<section class="view" id="v-huddle" style="display:none">
   <div class="ph"><div><h1>Daily huddle</h1><p>The day's report card for the branch huddle. Save it to keep a fixed record; past huddles are listed below.</p></div></div>
   <div class="card hdcard" id="hdBox"></div>
   <div class="card mt"><h2>Past huddles</h2><p class="cap">Click a day to open the saved report.</p><div class="scroll" id="hdList"></div></div>
@@ -588,7 +600,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
     <div class="pptbrand" id="pptBrand"></div>
     <div class="pptgrid"><div><p class="src" style="margin:0 0 6px">Slides · drag or use the arrows to reorder</p><ol class="pptlist" id="pptList"></ol>
       <div class="tools"><button class="btn sm pri" id="pptAdd">+ Add slide</button><button class="btn sm" id="pptDup">Duplicate</button></div>
-      <div class="pptpick" id="pptPick" hidden><span class="src">Add which slide?</span><button type="button" class="btn sm" data-add="kcards">KPI cards</button><button type="button" class="btn sm" data-add="sales">Sales</button><button type="button" class="btn sm" data-add="revenue">Revenue</button><button type="button" class="btn sm" data-add="ops">Operational</button><button type="button" class="btn sm" data-add="sqi">SQI</button><button type="button" class="btn sm" data-add="cei">CEI</button><button type="button" class="btn sm" data-add="score">Scorecard</button><button type="button" class="btn sm" data-add="aop">AOP table</button><button type="button" class="btn sm" data-add="actions">What to do next</button><button type="button" class="btn sm" data-add="text">Your own text</button></div></div>
+      <div class="pptpick" id="pptPick" hidden><span class="src">Add which slide?</span><button type="button" class="btn sm" data-add="rings">KPI ring boxes</button><button type="button" class="btn sm" data-add="tech">SQI and CEI rings</button><button type="button" class="btn sm" data-add="inst">Installations</button><button type="button" class="btn sm" data-add="kcards">KPI cards</button><button type="button" class="btn sm" data-add="sales">Sales</button><button type="button" class="btn sm" data-add="revenue">Revenue</button><button type="button" class="btn sm" data-add="ops">Operational</button><button type="button" class="btn sm" data-add="sqi">SQI</button><button type="button" class="btn sm" data-add="cei">CEI</button><button type="button" class="btn sm" data-add="score">Scorecard</button><button type="button" class="btn sm" data-add="aop">AOP table</button><button type="button" class="btn sm" data-add="actions">What to do next</button><button type="button" class="btn sm" data-add="text">Your own text</button></div></div>
       <div><div class="form pptform" id="pptForm"></div><div class="pptpv" id="pptPv" aria-label="Slide preview"></div></div></div>
   </div>
 </section>
@@ -949,7 +961,8 @@ function mA(K,m){const live=AOPLIVE[K.k],cur=m===YEST.m||m===TODAY.m;
   if(live&&cur){const v=live(m);if(v!=null)return[v,'dashboard (daily entries and uploads)']}
   const o=ST.months[mid(m)]?.a?.[K.k];if(o!=null)return[o,'manual'];const f=row(K.k)?.a[m];if(f!=null)return[f,'file'];
   if(live&&m<=TODAY.m){const v=live(m);if(v!=null)return[v,'dashboard (daily entries and uploads)']}return[null,'']}
-function agg(K,ms){
+function agg(K,ms,noOv){const A=agg0(K,ms);if(noOv)return A;const pid=perId(ms),D=pid&&ST.kpis[pid],U=D&&D.use?.[K.k];if(U==="mine"&&D.mv?.[K.k]!=null)return{...A,a:+D.mv[K.k],te:A.t,src:"your value"};if(U==="sheet"&&D.sv?.[K.k]!=null)return{...A,a:+D.sv[K.k],te:A.t,src:"uploaded sheet"};return A}
+function agg0(K,ms){
   if(K.agg==='last'){let a=null,s='';for(const m of ms){const[v,x]=mA(K,m);if(v!=null){a=v;s=x}}return{t:mT(K,ms[ms.length-1]),te:null,a,src:s}}
   let t=null,te=null,a=null;const src=new Set();
   for(const m of ms){const tv=mT(K,m),[av,s]=mA(K,m);if(tv!=null)t=(t||0)+tv;if(av!=null){a=(a||0)+av;src.add(s);if(tv!=null)te=(te||0)+tv}}
@@ -965,7 +978,7 @@ function hasDaily(k,m){for(let d=1;d<=DY[m];d++)if(has(day(m,d)[k]))return true;
 function effAsof(K,m){const dk=ADDK[K.k];if(!dk)return null;let a=ST.kpis[mid(m)]?.asof?.[K.k];if(a==null){a=0;for(let d=1;d<=DY[m];d++)if(has(day(m,d)[dk])){a=d-1;break}}return a}
 function fvrOf(m){const act=m===YEST.m?actOn(m,YEST.d):(closeOf(m)??actOn(m,DY[m]));if(!act)return null;let tk=0;try{tk=tkAll().filter(t=>t.mi===m).length}catch(e){}
   const fv=dsum('fv',[m]);if(!tk&&fv==null)return null;const n=tk||fv;return{v:n/act*100,n,act,src:tk?'support tickets ÷ active customers':'field visits ÷ active customers'}}
-function kA(K,m,noAop){if(K&&(K.k==='growth'||K.k==='churn')&&hasDaily(K.sum,m)){const v=dsum(K.sum,[m]);return[v,'daily entries']}if(K&&K.avg&&hasDaily(K.avg,m)){return[davg(K.avg,[m]),'daily average']}if(K&&(K.k==='growth'||K.k==='churn')){const L=liveGC(m);if(L){const v=K.k==='growth'?L.g:L.c;if(v!=null)return[v,K.k==='growth'?'active customers − opening':'installations − growth']}}const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.a?.[K.k]:null)??ST.kpis[mid(m)]?.a?.[K.k];if(o!=null){const v=addDaily(K,m,o);return[v,v!==o?'monthly entry + daily entries':'manual']}if(!noAop&&K.aopA&&!(K.skip||[]).includes(m)){const[v,s]=mA({k:K.aopA},m);if(v!=null)return[v,s==='file'?'AOP file':'AOP entry']}if(K.sum){const v=dsum(K.sum,[m]);if(v!=null)return[v,'daily total']}if(K.avg){const v=davg(K.avg,[m]);if(v!=null)return[v,'daily average']}return[null,'']}
+function kA(K,m,noAop){{const ov=K?kOverride(K,m):null;if(ov)return ov}if(K&&(K.k==='growth'||K.k==='churn')&&hasDaily(K.sum,m)){const v=dsum(K.sum,[m]);return[v,'daily entries']}if(K&&K.avg&&hasDaily(K.avg,m)){return[davg(K.avg,[m]),'daily average']}if(K&&(K.k==='growth'||K.k==='churn')){const L=liveGC(m);if(L){const v=K.k==='growth'?L.g:L.c;if(v!=null)return[v,K.k==='growth'?'active customers − opening':'installations − growth']}}const o=(isTechK(K)?ST.kpis['tech-'+mid(m)]?.a?.[K.k]:null)??ST.kpis[mid(m)]?.a?.[K.k];if(o!=null){const v=addDaily(K,m,o);return[v,v!==o?'monthly entry + daily entries':'manual']}if(!noAop&&K.aopA&&!(K.skip||[]).includes(m)){const[v,s]=mA({k:K.aopA},m);if(v!=null)return[v,s==='file'?'AOP file':'AOP entry']}if(K.sum){const v=dsum(K.sum,[m]);if(v!=null)return[v,'daily total']}if(K.avg){const v=davg(K.avg,[m]);if(v!=null)return[v,'daily average']}return[null,'']}
 const logsList=()=>Object.entries(ST.logs).map(([id,v])=>({id,...v})).filter(x=>x&&x.cat).sort((a,b)=>(b.m-a.m)||(b.d-a.d)||(b.ts-a.ts));
 const site=c=>({name:'',stage:'Planning',pct:0,hp:null,subs:null,go:'',owner:'',...(ST.sites[c]||{})});
 
@@ -1489,13 +1502,17 @@ function renderImport(){const el=$('#impList');if(!el)return;if(!IMP||!IMP.lengt
     const n=x.tk?x.tk.length:x.ch.length;tot+=n;const changed=x.ch.filter(c=>c.old!=null).length;
     return `<div class="impf"><div><b>${esc(IMPN[x.type])}</b><small>${esc(x.name)}</small></div><span class="gtag ok">Found</span></div>
     <div class="impch">${x.sum?esc(x.sum):!x.ch.length?'Nothing new: everything already matches.':`${x.ch.length} value${x.ch.length>1?'s':''} to save${x.same?` · ${x.same} already match`:''}${changed?` · <b style="color:var(--warn)">${changed} would change an existing figure</b>`:''}`}
-    ${x.note?`<small class="src" style="display:block">${esc(x.note)}</small>`:''}${x.ch.length?`<details${changed?' open':''}><summary>See the values</summary><ul>${x.ch.filter(c=>!c.hide).slice(0,80).map(c=>`<li${c.old!=null?' class="chg"':''}>${esc(c.l)}: ${c.old!=null?`${esc(String(c.old))} → `:''}<b>${esc(String(c.show??c.nw))}</b></li>`).join('')}${x.ch.length>80?`<li>…and ${x.ch.length-80} more</li>`:''}</ul></details>`:''}</div>`}).join('');
+    ${x.note?`<small class="src" style="display:block">${esc(x.note)}</small>`:''}${x.ch.length?`<details${changed?' open':''}><summary>See the values${changed?' · choose for each figure that differs':''}</summary><ul>${x.ch.map((c,j)=>[c,j]).filter(([c])=>!c.hide).slice(0,80).map(([c,j])=>{const dif=c.old!=null&&typeof c.nw!=='object'&&String(c.old)!==String(c.nw);return `<li${c.old!=null?' class="chg"':''}>${esc(c.l)}: ${dif?`dashboard <b>${esc(String(c.old))}</b> · sheet <b>${esc(String(c.show??c.nw))}</b><span class="impdec"><button type="button" class="btn sm" data-imc="${i}:${j}" data-v="sheet" aria-pressed="${!c.skip}">Use sheet</button><button type="button" class="btn sm" data-imc="${i}:${j}" data-v="keep" aria-pressed="${!!c.skip}">Keep dashboard</button></span>`:`${c.old!=null?`${esc(String(c.old))} → `:''}<b>${esc(String(c.show??c.nw))}</b>${c.old!=null&&!dif?' <span class="src">matches</span>':''}`}</li>`}).join('')}${x.ch.length>80?`<li>…and ${x.ch.length-80} more</li>`:''}</ul></details>`:''}</div>`}).join('');
   $('#impGo').hidden=!tot;$('#impGo').textContent=`Confirm and save (${tot})`}
-function impApply(){if(!IMP)return;let n=0;const docs={};
+function impApply(){if(!IMP)return;let n=0;const docs={},LOGI=[];
   for(const x of IMP){if(x.err)continue;if(x.tk){if(!allowed('sites','tk-meta')){sync("Your access level can't upload tickets",'err');continue}tkSave(x.tk);n+=x.tk.length;continue}
-    for(const c of x.ch){if(!allowed(c.col,c.id))continue;const key=c.col+'/'+c.id,o=docs[key]||(docs[key]={col:c.col,id:c.id,doc:clone(ST[c.col][c.id])});if(c.col==='days'){o.doc.m=c.m+1;o.doc.d=c.d}
-      let t=o.doc;for(let i=0;i<c.path.length-1;i++)t=t[c.path[i]]=t[c.path[i]]||{};t[c.path[c.path.length-1]]=c.nw;n++}}
-  for(const o of Object.values(docs))put(o.col,o.id,o.doc);IMP=null;renderImport();renderInsRec();$('#impMsg').textContent=`Saved ${n} value${n===1?'':'s'}.`;sync('Import saved')}
+    let nd=0;for(const c of x.ch){if(!allowed(c.col,c.id))continue;const key=c.col+'/'+c.id,o=docs[key]||(docs[key]={col:c.col,id:c.id,doc:clone(ST[c.col][c.id])});if(c.col==='days'){o.doc.m=c.m+1;o.doc.d=c.d}
+      const sk=c.col==='kpis'&&c.path[0]==='a'&&c.path.length===2&&typeof c.nw!=='object';if(sk){o.doc.sv=o.doc.sv||{};o.doc.sv[c.path[1]]=c.nw}
+      if(c.skip){LOGI.push({l:c.l+' · kept dashboard value',old:c.old,nw:c.old,src:'sheet '+x.name+' had '+c.nw});continue}
+      let t=o.doc;for(let i=0;i<c.path.length-1;i++)t=t[c.path[i]]=t[c.path[i]]||{};t[c.path[c.path.length-1]]=c.nw;n++;
+      if(c.col==='kpis'&&typeof c.nw!=='object'&&String(c.old)!==String(c.nw))LOGI.push({l:c.l,old:c.old,nw:c.nw,src:'sheet '+x.name,col:c.col,id:c.id,path:c.path});else if(c.col==='days')nd++}
+    if(nd)LOGI.push({l:`${IMPN[x.type]} · ${nd} day value${nd>1?'s':''} saved`,old:null,nw:null,src:'sheet '+x.name})}
+  for(const o of Object.values(docs))put(o.col,o.id,o.doc);chLog(LOGI);IMP=null;renderImport();renderInsRec();$('#impMsg').textContent=`Saved ${n} value${n===1?'':'s'}.`;sync('Import saved')}
 /* paste targets */
 const TGM=[['paid',/paid\s*sales/i],['growth',/^growth/i],['churn',/^churn/i],['accr',/accrual|retail\s*revenue(?!.*warrior)/i],['otr',/\botr\b/i],['ent',/enterprise\s*revenue/i],['g6',/6g\s*upgrade|wi-?\s*fi\s*6/i],['bizi',/biz\s*24.*(instal|new)/i],['bizu',/biz\s*24.*upgrade/i],
   ['olt',/olt/i],['mttr',/mttr/i],['slow',/slow\s*treatment(?!.*repeat)/i],['pl',/^pl\b|power\s*level/i],['asd',/^asd|solved\s*duration/i],['fvr',/fvr|field\s*visit/i],['csi',/csat\s*instal/i],['cst',/csat\s*(trouble|support)/i],['cse',/csat\s*exper/i],['onuu',/onu\s*uninstall/i],['bill',/billing/i],['dis',/disable/i]];
@@ -1623,7 +1640,80 @@ function renderNeeded(){if(!$('#dnTable'))return;const G=dataGaps().filter(g=>dn
 function neededText(){const G=dataGaps().filter(g=>dnF==='all'||g.grp===dnF),by={};for(const g of G)(by[g.K.l]=by[g.K.l]||{miss:[],tg:[]})[g.kind==='missing'?'miss':'tg'].push(MN[g.m]);
   return `Data needed for REGION7-NBU6 dashboard (${MN[YEST.m]} ${YEST.d})\n`+Object.entries(by).map(([l,x])=>`- ${l}: ${x.miss.length?'figures for '+x.miss.join(', '):''}${x.miss.length&&x.tg.length?'; ':''}${x.tg.length?'targets for '+x.tg.join(', '):''}`).join('\n')}
 /* PPT builder */
-const PSEC={title:'Title',kcards:'KPI cards',score:'Scorecard',sales:'Sales',revenue:'Revenue',ops:'Operational',sqi:'Technical · SQI',cei:'Technical · CEI',aop:'AOP table',actions:'What to do next',expansion:'Expansion sites',text:'Your own text'};
+/* PPT builder: ring boxes, SQI/CEI rings, installations, review template */
+const PRDEF=['paid','churn','growth','g6','bizi','accr','otr','ent','inst'];
+function pRingItem(l,a,t,u,d,past){const fm=v=>v==null?'–':u==='%'?(+v).toFixed(3).replace(/\.?0+$/,'')+'%':u==='h'?(+v).toFixed(2).replace(/\.?0+$/,'')+' h':F(v,u),o={l,ach:fm(a),tgt:t==null?'–':fm(t),past:past||[]};
+  if(a==null)return{...o,cen:'–',frac:0,s:'na',diff:'No data'};
+  if(t==null)return{...o,cen:'–',frac:0,s:'na',diff:'No target'};
+  const tr=x=>(+x).toFixed(2).replace(/\.?0+$/,''),dd=x=>u==='npr'?R(x):u==='%'?tr(x)+' pts':u==='h'?tr(x)+' h':tr(x);
+  const sg=x=>(x>0?'+':x<0?'−':'')+(u==='h'?Math.abs(x).toFixed(1)+'h':u==='npr'?R(Math.abs(x)).replace('Rs ',''):tr(Math.abs(x)));
+  if(d==='down'){const ok=a<=t;return{...o,cen:sg(a-t),frac:a<=0?1:Math.min(1,t/a),s:ok?'ok':'bad',diff:ok?(a===t?'On the limit':'Within limit by '+dd(t-a)):'Over limit by '+dd(a-t)}}
+  if(d==='sign'||t<=0){const ok=a>=t;return{...o,cen:sg(a-t),frac:ok?1:.5,s:ok?'ok':'bad',diff:ok?(a===t?'On target':'Ahead by '+dd(a-t)):'Behind by '+dd(t-a)}}
+  const p=a/t*100,ok=a>=t;return{...o,cen:Math.round(p)+'%',frac:Math.min(1,Math.max(0,p/100)),s:ok?'ok':'bad',diff:ok?(a===t?'On target':'Ahead by '+dd(a-t)):'Shortfall '+dd(t-a)}}
+function pPast(n,m,fn){const out=[];for(let i=Math.max(0,m-n);i<m;i++)out.push(MN[i]+' '+fn(i));return out}
+function pModel2(s,m,M){const Y=m===YEST.m?YEST:{m,d:DY[m]};
+  if(s.sec==='rings'){const G=goalDefs(m,Y),ids=s.kpis&&s.kpis.length?s.kpis:PRDEF,np=+(s.past??2);
+    const items=ids.map(id=>{const g=G.find(x=>x.id===id);if(!g)return null;const{t,a}=g.m(m);return pRingItem(g.l,a,t,g.u,id==='growth'?'sign':g.d,pPast(np,m,i=>{const v=g.m(i).a;return v==null?'–':F(v,g.u)}))}).filter(Boolean);
+    return{...M,kind:'rings',items}}
+  if(s.sec==='tech'){const np=+(s.past??0);
+    const groups=['sqi','cei'].map(c=>{const x=idx(c,m),pv=m>0?idx(c,m-1).pct:null,items=[];
+      x.rows.forEach(r=>r.parts.forEach(q=>items.push(pRingItem(q.K.l,q.a,q.t,q.K.u,q.K.d,pPast(np,m,i=>{const v=kA(q.K,i)[0];return v==null?'–':F(v,q.K.u,q.K.dec)})))));
+      return{l:c.toUpperCase(),pct:x.pct,prev:pv,pm:m>0?MN[m-1]:'',items}});
+    return{...M,kind:'tech',groups}}
+  if(s.sec==='inst'){const doc=ST.sites['ins-'+mid(m)],rows=(doc&&doc.rows||[]).filter(r=>!r.test&&!r.comp);
+    if(!rows.length)return{...M,kind:'text',body:`No installation file uploaded for ${MN[m]} yet. Upload it in Import reports and this slide fills in.`};
+    const cnt=f=>{const o={};rows.forEach(r=>{const k=String(f(r)||'Other').trim()||'Other';o[k]=(o[k]||0)+1});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+    const paid=rows.filter(r=>r.paid).length;
+    return{...M,kind:'inst',total:rows.length,paid,unpaid:rows.length-paid,biz:rows.filter(r=>r.biz).length,olt:cnt(r=>r.olt).slice(0,6),lead:cnt(r=>r.src).slice(0,5)}}
+  return null}
+const pScore=g=>g.pct==null?'No data':`${g.pct.toFixed(2)} / 100`+(g.prev!=null?` ${g.pct>=g.prev?'↑':'↓'} ${Math.abs(g.pct-g.prev).toFixed(2)} vs ${g.pm}`:'');
+const pvRing=it=>{const C=2*Math.PI*48,col=it.s==='ok'?'#15803D':it.s==='bad'?'#C2410C':'#94A3B8',sm=it.cen.length>4;
+  return `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#E3EAF3" stroke-width="14"/>${it.frac>0?`<circle cx="60" cy="60" r="48" fill="none" stroke="${col}" stroke-width="14" stroke-dasharray="${(C*it.frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/>`:''}<text x="60" y="${sm?67:70}" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="${sm?20:28}" fill="${col}">${esc(it.cen)}</text></svg>`};
+const pvRbox=it=>`<div class="pvrb"><div>${pvRing(it)}</div><div><b>${esc(it.l)}</b><span>ACH <b>${esc(it.ach)}</b></span><span>TGT <b>${esc(it.tgt)}</b></span><span class="${it.s}" style="color:var(--c);font-weight:700">${esc(it.diff)}</span>${it.past.length?`<small>${esc(it.past.join(' · '))}</small>`:''}</div></div>`;
+const pvBars=(L,c)=>{const mx=Math.max(1,...L.map(x=>x[1]));return L.map(([k,v])=>`<div class="pvbr"><span>${esc(k)}</span><span class="gbar"><i style="width:${(v/mx*100).toFixed(1)}%;background:#${c}"></i></span><b>${v}</b></div>`).join('')};
+function pvBody2(md,th){
+  if(md.kind==='rings'){const n=md.items.length,cols=n<=4?Math.max(1,n):n<=9?3:4;return `<div class="pvrg" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${md.items.map(pvRbox).join('')}</div>`}
+  if(md.kind==='tech')return md.groups.map(g=>{const cols=Math.min(5,Math.max(1,g.items.length));return `<div class="pvsb"><b style="color:#${th.c1}">${g.l}</b><span class="gbar"><i style="width:${g.pct||0}%;background:#${th.c1}"></i>${g.prev!=null?`<em style="left:${g.prev}%"></em>`:''}</span><span>${esc(pScore(g))}</span></div><div class="pvrg" style="grid-template-columns:repeat(${cols},minmax(0,1fr));margin-bottom:6px">${g.items.map(pvRbox).join('')}</div>`}).join('');
+  if(md.kind==='inst'){const p=md.total?md.paid/md.total:0;
+    return `<div class="pvin"><div class="pvtile" style="background:#${th.c1}"><small>Total installations</small><b>${md.total}</b><small>BIZ 24: ${md.biz}</small></div>
+      <div class="pvrb"><div>${pvRing({frac:p,s:'ok',cen:Math.round(p*100)+'%'})}</div><div><b>Paid vs not paid</b><span>Paid <b>${md.paid}</b></span><span class="bad" style="color:var(--c)">Not paid <b>${md.unpaid}</b></span></div></div>
+      <div class="pvbx"><b>Lead source</b>${pvBars(md.lead,th.c1)}</div></div><div class="pvbx" style="margin-top:6px"><b>Installs by OLT</b>${pvBars(md.olt,th.c1)}</div>`}
+  return ''}
+function pAdd2(px,sl,md,th,FT){if(!['rings','tech','inst'].includes(md.kind))return false;
+  const INK='0D1B2E',MU='5B6B80',COL={ok:'15803D',bad:'C2410C',na:'94A3B8'},X=.5,Y0=1.4,W=12.33,NL={type:'none'};
+  const arc=(x,y,d,frac,col)=>{sl.addShape(px.ShapeType.blockArc,{x,y,w:d,h:d,angleRange:[0,359.9],arcThicknessRatio:.24,fill:{color:'E3EAF3'},line:NL});if(frac>0)sl.addShape(px.ShapeType.blockArc,{x,y,w:d,h:d,angleRange:[270,(270+Math.min(359.9,frac*360))%360],arcThicknessRatio:.24,fill:{color:col},line:NL})};
+  const ring=(it,x,y,d)=>{const col=COL[it.s]||COL.na;arc(x,y,d,it.frac,col);sl.addText(it.cen,{x,y,w:d,h:d,align:'center',valign:'middle',margin:0,fontFace:FT,bold:true,fontSize:Math.max(9,Math.round(d*(it.cen.length>4?10:14))),color:col})};
+  const rbox=(it,x,y,w,h)=>{sl.addShape(px.ShapeType.roundRect,{x,y,w,h,rectRadius:.08,fill:{color:'F6F9FD'},line:{color:'E1E8F1'}});const d=Math.min(h-.24,w*.36,1.3);ring(it,x+.12,y+(h-d)/2,d);
+    const fs=Math.max(9,Math.min(13,Math.round(h*8),Math.round(w*4))),c=COL[it.s]||MU,L=[{text:it.l,options:{bold:true,fontSize:fs+1,color:INK,breakLine:true}},{text:'ACH ',options:{fontSize:fs,color:MU}},{text:it.ach,options:{fontSize:fs,bold:true,color:it.s==='na'?INK:c,breakLine:true}},{text:'TGT ',options:{fontSize:fs,color:MU}},{text:it.tgt,options:{fontSize:fs,bold:true,color:INK,breakLine:true}},{text:it.diff,options:{fontSize:fs,bold:true,color:c,breakLine:!!it.past.length}}];
+    if(it.past.length)L.push({text:it.past.join(' · '),options:{fontSize:Math.max(8,fs-2),color:MU}});sl.addText(L,{x:x+d+.24,y:y+.04,w:w-d-.32,h:h-.08,fontFace:FT,valign:'middle',margin:0})};
+  const grid=(items,x0,y0,w,h,cols)=>{const rows=Math.max(1,Math.ceil(items.length/cols)),g=.15,bw=(w-g*(cols-1))/cols,bh=(h-g*(rows-1))/rows;items.forEach((it,i)=>rbox(it,x0+(i%cols)*(bw+g),y0+Math.floor(i/cols)*(bh+g),bw,bh))};
+  const bars=(L,x,y,w,h,title)=>{sl.addShape(px.ShapeType.roundRect,{x,y,w,h,rectRadius:.08,fill:{color:'F6F9FD'},line:{color:'E1E8F1'}});sl.addText(title,{x:x+.2,y:y+.1,w:w-.4,h:.35,fontFace:FT,bold:true,fontSize:13,color:INK});
+    const mx=Math.max(1,...L.map(v=>v[1])),rh=Math.min(.42,(h-.6)/Math.max(1,L.length));L.forEach(([k,v],i)=>{const yy=y+.55+i*rh;sl.addText(k,{x:x+.2,y:yy,w:w*.32,h:rh,fontFace:FT,fontSize:11,color:INK,valign:'middle',margin:0});const bx=x+.3+w*.32,bw=w*.68-1;
+      sl.addShape(px.ShapeType.roundRect,{x:bx,y:yy+rh/2-.07,w:bw,h:.14,rectRadius:.04,fill:{color:'E3EAF3'},line:NL});sl.addShape(px.ShapeType.roundRect,{x:bx,y:yy+rh/2-.07,w:Math.max(.05,bw*v/mx),h:.14,rectRadius:.04,fill:{color:th.c1},line:NL});
+      sl.addText(String(v),{x:bx+bw+.05,y:yy,w:.55,h:rh,fontFace:FT,fontSize:12,bold:true,color:INK,align:'right',valign:'middle',margin:0})})};
+  if(md.kind==='rings'){const n=md.items.length,cols=n<=4?Math.max(1,n):n<=9?3:4,rows=Math.ceil(n/cols);grid(md.items,X,Y0,W,Math.min(5.5,rows*1.6+(rows-1)*.15),cols);return true}
+  if(md.kind==='tech'){let y=Y0;md.groups.forEach(g=>{sl.addText(g.l,{x:X,y,w:.9,h:.32,fontFace:FT,bold:true,fontSize:14,color:th.c1,margin:0});
+      sl.addShape(px.ShapeType.roundRect,{x:X+1,y:y+.09,w:7.4,h:.14,rectRadius:.05,fill:{color:'E3EAF3'},line:NL});if(g.pct!=null)sl.addShape(px.ShapeType.roundRect,{x:X+1,y:y+.09,w:Math.max(.05,7.4*g.pct/100),h:.14,rectRadius:.05,fill:{color:th.c1},line:NL});
+      if(g.prev!=null)sl.addShape(px.ShapeType.rect,{x:X+1+7.4*g.prev/100-.015,y:y+.01,w:.03,h:.3,fill:{color:INK},line:NL});
+      sl.addText(pScore(g),{x:X+8.6,y,w:W-8.6,h:.32,fontFace:FT,fontSize:12,bold:true,color:INK,align:'right',margin:0});
+      const cols=Math.min(5,Math.max(1,g.items.length)),rows=Math.ceil(g.items.length/cols),gh=Math.min(2.3,rows*1.65+(rows-1)*.15);grid(g.items,X,y+.42,W,gh,cols);y+=.42+gh+.3});return true}
+  const p=md.total?md.paid/md.total:0;
+  sl.addShape(px.ShapeType.roundRect,{x:X,y:Y0,w:3.6,h:2.5,rectRadius:.1,fill:{color:th.c1},line:NL});
+  sl.addText([{text:'Total installations',options:{fontSize:13,color:'FFFFFF',breakLine:true}},{text:String(md.total),options:{fontSize:60,bold:true,color:'FFFFFF',breakLine:true}},{text:'BIZ 24: '+md.biz,options:{fontSize:12,color:'D5E2F0'}}],{x:X+.25,y:Y0+.1,w:3.2,h:2.3,fontFace:FT,valign:'middle'});
+  const x1=X+3.85;sl.addShape(px.ShapeType.roundRect,{x:x1,y:Y0,w:4,h:2.5,rectRadius:.08,fill:{color:'F6F9FD'},line:{color:'E1E8F1'}});
+  sl.addShape(px.ShapeType.blockArc,{x:x1+.2,y:Y0+.35,w:1.8,h:1.8,angleRange:[0,359.9],arcThicknessRatio:.24,fill:{color:'C2410C'},line:NL});if(p>0)sl.addShape(px.ShapeType.blockArc,{x:x1+.2,y:Y0+.35,w:1.8,h:1.8,angleRange:[270,(270+Math.min(359.9,p*360))%360],arcThicknessRatio:.24,fill:{color:th.c1},line:NL});
+  sl.addText(Math.round(p*100)+'%',{x:x1+.2,y:Y0+.35,w:1.8,h:1.8,align:'center',valign:'middle',fontFace:FT,bold:true,fontSize:22,color:INK,margin:0});
+  sl.addText([{text:'Paid vs not paid',options:{bold:true,fontSize:13,color:INK,breakLine:true}},{text:md.paid+' paid',options:{fontSize:20,bold:true,color:th.c1,breakLine:true}},{text:md.unpaid+' not paid',options:{fontSize:20,bold:true,color:'C2410C'}}],{x:x1+2.15,y:Y0+.2,w:1.8,h:2.1,fontFace:FT,valign:'middle'});
+  bars(md.lead,X+8.1,Y0,W-8.1,2.5,'Lead source');bars(md.olt,X,Y0+2.7,W,2.75,'Installs by OLT');return true}
+function pptReview(){const T=(title,text)=>({sec:'text',title,text});
+  return{name:'Monthly review and next-month plan',slides:[{sec:'title'},{sec:'rings',past:'2'},{sec:'tech',past:'0'},{sec:'inst'},
+    T('ART visits and outcomes','106 ART visits by 4 staff\n• Payment in few days 57 · Not at home 16 · Winback 14 · Uninstallation 11\n• House not found 4 · Temporary disable 2 · Device taken by staff 1 · Closed 1\n• Overall uninstallation 27 (11 from ART), no target'),
+    T('Next month plan: five priorities','1. Sales and marketing in new locations: DDLR 50%, Doti 25%, Baitadi 25%; guerrilla marketing once a week; online leads\n2. Cut churn with more ART visits; follow up winbacks, uninstalls and payment promises\n3. Grow enterprise: visits with the BGA in DDLR, Doti and Baitadi; clear pending agreements; national deals in Baitadi\n4. Strengthen the network team: hire 2 ONM heads\n5. Capture customer feedback at every install and solved ticket'),
+    T('Weekly milestones','Week 2: installs 6 · churn ≤ 6\nWeek 3: installs 11 · churn ≤ 10\nWeek 4: installs 15 · churn ≤ 14\nWeek 5: installs 19 · churn ≤ 18'),
+    T('Support and guidance needed from the Regional team','1. Baitadi promotional posts (mailed, no response yet)\n2. Approval to hire 2 ONM heads\n3. BGA support for enterprise visits and national deals in Baitadi\n4. Top D2D performer of the region for guerrilla marketing in new locations\n5. Branding support: flex, banners and posters\n6. Slow treatment data reporting'),
+    {sec:'title',title:'Thank you',text:'Questions and suggestions are welcome'}].map(s=>({id:pid(),title:'',notes:'',...s}))}}
+
+const PSEC={title:'Title',rings:'KPI ring boxes',tech:'SQI and CEI ring boxes',inst:'Installations',kcards:'KPI cards',score:'Scorecard',sales:'Sales',revenue:'Revenue',ops:'Operational',sqi:'Technical · SQI',cei:'Technical · CEI',aop:'AOP table',actions:'What to do next',expansion:'Expansion sites',text:'Your own text'};
 const PAS={bar:'Chart',rows:'Progress rows',table:'Table',cards:'Number cards'};
 const PPER={month:'This month',months:'Months till date',quarters:'Quarters',year:'Year to date'};
 const PSEC_AS={sales:['bar','rows','table','cards'],revenue:['bar','rows','table','cards'],ops:['bar','rows','table','cards'],sqi:['rows','table','bar','cards'],cei:['rows','table','bar','cards']};
@@ -1634,10 +1724,11 @@ let PT=null,pSel=0,pM=null,pTplName=null;
 const pTpls=()=>((ST.sites['ppt-templates']||{}).list||[]);
 function pKpiDefs(sec){const c={sales:'sales',revenue:'revenue',ops:'ops'}[sec];return c?chDefs().filter(d=>d.c===c):[]}
 function pDir(l){return(KP.find(K=>K.l===l)||{}).d||'up'}
-function pAutoTitle(s,m){const per=PSEC_PER[s.sec]?' · '+(s.per==='month'?MN[m]:s.per==='months'?'Shrawan to '+MN[m]:s.per==='quarters'?'by quarter':'year to date'):' · '+MN[m];
+function pAutoTitle(s,m){if(s.sec==='rings')return `Sales and revenue vs target · ${MN[m]}`;if(s.sec==='tech')return `Technical: SQI and CEI · ${MN[m]}`;if(s.sec==='inst')return `New installations · ${MN[m]}`;const per=PSEC_PER[s.sec]?' · '+(s.per==='month'?MN[m]:s.per==='months'?'Shrawan to '+MN[m]:s.per==='quarters'?'by quarter':'year to date'):' · '+MN[m];
   return s.sec==='title'?`${MN[m]} ${bsYear(m)} performance review`:s.sec==='text'?'Notes':PSEC[s.sec]+(s.sec==='aop'||s.sec==='expansion'||s.sec==='actions'?(s.sec==='aop'?' · Shrawan to '+MN[m]:' · '+MN[m]):per)}
 const pSt=(a,t,d)=>a==null||t==null?'na':d==='down'?(a<=t?'ok':a<=t*1.1?'warn':'bad'):t<=0?(a>=t?'ok':'bad'):(a>=t?'ok':a>=t*.9?'warn':'bad');
 function pModel(s,m){const title=s.title||pAutoTitle(s,m),Y=m===YEST.m?YEST:{m,d:DY[m]},M={title,sub:`REGION7-NBU6 · ${m===YEST.m?`month to date, ${MN[m]} ${YEST.d}`:MN[m]+' '+bsYear(m)}`,notes:s.notes||''};
+  {const r2=pModel2(s,m,M);if(r2)return r2}
   if(s.sec==='title')return{...M,kind:'title',sub:s.text||`REGION7-NBU6 · Dadeldhura · prepared ${MN[TODAY.m]} ${TODAY.d}`};
   if(s.sec==='text')return{...M,kind:'text',body:s.text||''};
   if(s.sec==='score'){const G=goalDefs(m,Y);return{...M,kind:'cards',items:G.map(g=>{const o=goalInfo(g,m,Y);return{l:g.l,v:o.pct!=null?o.pct.toFixed(1).replace(/\.0$/,'')+'%':o.fmt(o.a),sub:`${o.fmt(o.a)}${o.t!=null?' / '+o.fmt(o.t):''} · ${o.tag}`,s:o.s}})}}
@@ -1683,7 +1774,8 @@ function pModel(s,m){const title=s.title||pAutoTitle(s,m),Y=m===YEST.m?YEST:{m,d
 const PCOL={ok:'14804A',warn:'B26B00',bad:'CC2B2B',na:'5B6B80'};
 function pPreview(md,s){let b='';const th=pTheme(),B=brand(),sty=(s&&s.style)||PT.style||'col',o=PT.opts||{labels:1,legend:1,grid:0},lg=B.logo&&((B.on||'all')==='all'||md.kind==='title')?B.logo:null;
   if(md.kind==='title')return `<div class="pvs pvtitle" style="background:#${th.c1};color:#${th.on}">${lg?`<img class="pvlogo tt" src="${esc(lg)}" alt="">`:''}<b>${esc(md.title)}</b><span style="color:#${th.onSub}">${esc(md.sub)}</span></div>`;
-  if(md.kind==='mix'){const bx=pBoxes(md.items.length,0,0,100,100,2.5);b=`<div class="pvch">${md.items.map((it,i)=>{const st=`left:${bx[i][0]}%;top:${bx[i][1]}%;width:${bx[i][2]}%;height:${bx[i][3]}%`;
+  if(['rings','tech','inst'].includes(md.kind))b=pvBody2(md,th);
+  else if(md.kind==='mix'){const bx=pBoxes(md.items.length,0,0,100,100,2.5);b=`<div class="pvch">${md.items.map((it,i)=>{const st=`left:${bx[i][0]}%;top:${bx[i][1]}%;width:${bx[i][2]}%;height:${bx[i][3]}%`;
       if(it.type==='chart')return `<div class="pvbox" style="${st}">${pvChart(it.c,it.sty,th,o,bx[i][2]*2.4/bx[i][3])}</div>`;
       if(it.type==='prog')return `<div class="pvbox pvmx" style="${st}"><small>${esc(it.l)}</small><b class="${it.s}" style="color:var(--c)">${esc(it.pct)}</b><span class="gbar"><i class="${it.s}" style="width:${(it.w*100).toFixed(1)}%"></i></span><span>${esc(it.val)}</span></div>`;
       return `<div class="pvbox pvmx pvcard ${it.s}" style="${st}"><small>${esc(it.l)}</small><b>${esc(it.v)}</b><span style="color:var(--c)">${esc(it.sub)}</span></div>`}).join('')}</div>`}
@@ -1696,7 +1788,7 @@ function pPreview(md,s){let b='';const th=pTheme(),B=brand(),sty=(s&&s.style)||P
   const lp=B.pos||'tr';return `<div class="pvs" style="border-top-color:#${th.c1}">${lg?`<img class="pvlogo ${lp}" src="${esc(lg)}" alt="">`:''}<div class="pvh" style="${lg&&lp==='tl'?'padding-left:17%':''}"><b style="color:#${th.title}">${esc(md.title)}</b><span>${esc(md.sub)}</span></div><div class="pvb">${b}</div><div class="pvf">WorldLink · REGION7-NBU6</div></div>`}
 function renderPpt(){if(!PT){const L=pTpls();PT=L.length?clone(L[0]):pptDefault();pTplName=L.length?L[0].name:null}
   PT.slides=PT.slides.filter(s=>PSEC[s.sec]);  if(pM==null)pM=YEST.m;pSel=Math.min(pSel,PT.slides.length-1);PT.style=PT.style||'col';PT.opts=PT.opts||{labels:1,legend:1,grid:0};renderBrand();
-  const L=pTpls();$('#pptTpl').innerHTML=(L.length?'':`<option>${esc(PT.name)} (not saved)</option>`)+L.map(x=>`<option${x.name===pTplName?' selected':''}>${esc(x.name)}</option>`).join('')+'<option value="__new">+ New from default</option>';
+  const L=pTpls();$('#pptTpl').innerHTML=(L.length?'':`<option>${esc(PT.name)} (not saved)</option>`)+L.map(x=>`<option${x.name===pTplName?' selected':''}>${esc(x.name)}</option>`).join('')+`<option value="__review">+ New: ${esc(pptReview().name)}</option><option value="__new">+ New from default</option>`;
   $('#pptM').innerHTML=MN.slice(0,TODAY.m+1).map((n,i)=>`<option value="${i}"${i===pM?' selected':''}>${n} ${bsYear(i)}</option>`).join('');
   $('#pptList').innerHTML=PT.slides.map((s,i)=>`<li draggable="true" data-i="${i}" class="${i===pSel?'on':''}"><button type="button" class="pli" data-ps="${i}"><span class="an">${i+1}</span><span>${esc(s.title||pAutoTitle(s,pM))}<small>${esc(PSEC[s.sec])}${s.as&&PSEC_AS[s.sec]?' · '+PAS[s.as]:''}</small></span></button><span class="plb"><button type="button" class="btn sm" data-pu="${i}" aria-label="Move up">↑</button><button type="button" class="btn sm" data-pdn="${i}" aria-label="Move down">↓</button><button type="button" class="btn sm" data-px="${i}" aria-label="Remove slide">✕</button></span></li>`).join('');
   const s=PT.slides[pSel];if(!s){$('#pptForm').innerHTML='<p class="src">Add a slide to start.</p>';$('#pptPv').innerHTML='';return}
@@ -1708,6 +1800,8 @@ function renderPpt(){if(!PT){const L=pTpls();PT=L.length?clone(L[0]):pptDefault(
     f+=`<div class="full"><span class="flab">KPIs on this slide · one or several (up to 9)</span><div class="chips" data-pf="kcpick">${all.map(([id,l])=>`<button type="button" data-v="${id}" aria-pressed="${on.has(id)}">${esc(l)}</button>`).join('')}</div></div>
       <div class="full kcrows">${items.map((it,i)=>`<div class="kcrow"><span>${esc((all.find(a=>a[0]===it.id)||[0,it.id])[1])}</span><select data-kc="${i}" aria-label="How to show ${esc(it.id)}">${Object.entries(KT).map(([k,l])=>`<option value="${k}"${k===(it.as||'card')?' selected':''}>${l}</option>`).join('')}</select><button type="button" class="btn sm" data-kcu="${i}" aria-label="Move up">↑</button><button type="button" class="btn sm" data-kcx="${i}" aria-label="Remove">✕</button></div>`).join('')}</div>
       <div class="full"><span class="flab">Charts show</span>${seg('per',{month:'This month',months:'Month by month'},s.per||'month')}</div>`}
+  if(s.sec==='rings'){const G=goalDefs(pM,pM===YEST.m?YEST:{m:pM,d:DY[pM]}),on=new Set(s.kpis&&s.kpis.length?s.kpis:PRDEF);f+=`<div class="full"><span class="flab">KPIs on this slide · up to 12</span><div class="chips" data-pf="rpick">${G.map(g=>`<button type="button" data-v="${g.id}" aria-pressed="${on.has(g.id)}">${esc(g.l)}</button>`).join('')}</div></div>`}
+  if(s.sec==='rings'||s.sec==='tech')f+=`<div class="full"><span class="flab">Past months in each box · follows the month you pick above</span>${seg('past',{0:'None',1:'1 month',2:'2 months',3:'3 months'},String(s.past??(s.sec==='rings'?2:0)))}</div>`;
   if(kd.length)f+=`<div class="full"><span class="flab">KPIs</span><div class="chips" data-pf="kpis">${kd.map(d=>`<button type="button" data-v="${esc(d.l)}" aria-pressed="${!s.kpis||!s.kpis.length||s.kpis.includes(d.l)}">${esc(d.l)}</button>`).join('')}</div></div>`;
   if(PSEC_AS[s.sec])f+=`<div class="full"><span class="flab">Show as</span>${seg('as',Object.fromEntries(PSEC_AS[s.sec].map(k=>[k,PAS[k]])),s.as||PSEC_AS[s.sec][0])}</div>`;
   if(PSEC_AS[s.sec]&&(s.as||PSEC_AS[s.sec][0])==='bar')f+=`<div class="full"><span class="flab">Chart style</span>${seg('style',{'':'Deck default',...PSTY},s.style||'')}</div>`;
@@ -1727,7 +1821,8 @@ async function pptBuild(){const btn=$('#pptDl');btn.disabled=true;const old=btn.
       sl.addText(md.title,{x:tx,y:.3,w:tw,h:.6,fontFace:FT,fontSize:26,bold:true,color:th.title});sl.addText(md.sub,{x:tx,y:.85,w:tw,h:.35,fontFace:FT,fontSize:13,color:MU});
       sl.addText(`WorldLink · REGION7-NBU6 · ${MN[pM]} ${bsYear(pM)}`,{x:.5,y:7.05,w:9,h:.3,fontFace:FT,fontSize:10,color:MU});sl.addText(String(si+1),{x:12.3,y:7.05,w:.6,h:.3,fontFace:FT,fontSize:10,color:MU,align:'right'});
       const X=.5,Y0=1.4,W=12.33,H=5.5;
-      if(md.kind==='mix'){const bx=pBoxes(md.items.length,X,Y0,W,H,.3);md.items.forEach((it,i)=>{const[x,y,w,h]=bx[i];
+      if(pAdd2(px,sl,md,th,FT)){}
+      else if(md.kind==='mix'){const bx=pBoxes(md.items.length,X,Y0,W,H,.3);md.items.forEach((it,i)=>{const[x,y,w,h]=bx[i];
           if(it.type==='chart'){pAddChart(px,sl,it.c,bx[i],it.sty,th,o,FT);return}
           const col=it.s==='na'?BL:PCOL[it.s]||BL;sl.addShape(px.ShapeType.roundRect,{x,y,w,h,rectRadius:.1,fill:{color:th.light},line:{color:'E1E8F1'}});
           const fs=Math.round(Math.max(18,Math.min(80,h*17))),lh=Math.min(.55,h*.24),vh=Math.min(1.7,h*.4),y0=y+Math.max(.08,(h-(lh+vh+.6))/2),ls=Math.round(Math.max(13,Math.min(22,h*5)));
@@ -1887,14 +1982,14 @@ function renderOverview(){
 /* daily */
 let tgEdit=null;
 function buildDaily(){
-  renderFields();
+  renderFields();bindUpdate();
   $('#dMonth').innerHTML=MN.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
   const opts=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
   $('#fCat').innerHTML=opts(CATS);$('#fLoc').innerHTML=opts(LOCS);$('#acCat').innerHTML=opts(CATS);$('#acLoc').innerHTML=opts(LOCS);
   $('#quick').innerHTML=['Note','ART','CRM','6G','Drop cable','ASD','FVR','PL','Other'].map(c=>`<button data-c="${c}">+ ${c==='Note'?'Note':c+' details'}</button>`).join('');
   $('#aFields').addEventListener('input',e=>{const i=e.target;if(!i.dataset.k)return;const k=i.dataset.k,old=day(sel.m,sel.d)[k],ov=has(old)?+old:0;
     const v=i.value.trim()===''?null:+i.value.replace(/,/g,'');if(v!=null&&isNaN(v))return;
-    putDay(k,v);keepManual(k,(v??0)-ov);$('#aMsg').textContent='';renderDaily(true)});
+    putDay(k,v);$('#aMsg').textContent='';renderDaily(true)});
   $('#aFields').addEventListener('change',e=>{const i=e.target;if(!i.dataset.mk)return;const raw=i.value.trim().replace(/,/g,'');if(raw===''||isNaN(+raw)){renderMonthCols();return}i.blur();setMonth(i.dataset.mk,+raw);renderDaily()});
   const tgClick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.t;
     if(a==='edit'){const cur=day(sel.m,sel.d).t||{},au=dayTgt(sel.m,sel.d).t;tgEdit=Object.keys(cur).length?{...cur}:Object.keys(au).length?{...au}:Object.fromEntries(TG.map(o=>[o.k,null]))}
@@ -1915,8 +2010,8 @@ function buildDaily(){
 }
 function renderFields(){const el=$('#aFields');if(!el)return;
   el.innerHTML=['Sales','Revenue','Technical','Operational'].map(sec=>{const L=OPS.filter(o=>o.s===sec);if(!L.length)return'';
-    return `<div class="fset"><h3>${esc(sec)}</h3><table class="dtab"><thead><tr><th>KPI</th><th>Day</th><th>Month so far</th><th>Month target</th><th></th></tr></thead><tbody>`+L.map(o=>{const dis=ready&&(canEdit()||(ROLE==='technical'&&o.s==='Technical'))?'':' disabled';
-      return `<tr id="lab-${o.k}"><td>${esc((o.sl||o.l).replace(/ \((NPR|%|hours)\)/,''))}${o.u==='npr'?' <small class="src">Rs</small>':o.r&&/hours|ASD|MTTR/.test(o.l)?' <small class="src">h</small>':o.r&&o.k!=='act'?' <small class="src">%</small>':''}</td><td><input id="a-${o.k}" data-k="${o.k}" inputmode="decimal" aria-label="${esc(o.l)} for the day"${dis}></td><td>${o.k==='act'?'<span class="src" id="mo-act"></span>':`<input id="mo-${o.k}" data-mk="${o.k}" inputmode="decimal" aria-label="${esc(o.l)} month so far"${dis}>`}</td><td id="tg-${o.k}" class="src"></td><td id="st-${o.k}"></td></tr>`}).join('')+'</tbody></table></div>'}).join('');
+    return `<div class="fset"><h3>${esc(sec)}</h3><table class="dtab"><thead><tr><th>KPI</th><th>Day</th><th>Month in use</th><th>Month target</th><th></th></tr></thead><tbody>`+L.map(o=>{const dis=ready&&(canEdit()||(ROLE==='technical'&&o.s==='Technical'))?'':' disabled';
+      return `<tr id="lab-${o.k}"><td>${esc((o.sl||o.l).replace(/ \((NPR|%|hours)\)/,''))}${o.u==='npr'?' <small class="src">Rs</small>':o.r&&/hours|ASD|MTTR/.test(o.l)?' <small class="src">h</small>':o.r&&o.k!=='act'?' <small class="src">%</small>':''}</td><td><input id="a-${o.k}" data-k="${o.k}" inputmode="decimal" aria-label="${esc(o.l)} for the day"${dis}></td><td>${o.k==='act'?'<span class="src" id="mo-act"></span>':`<span class="mkro" id="mo-${o.k}"></span>`}</td><td id="tg-${o.k}" class="src"></td><td id="st-${o.k}"></td></tr>`}).join('')+'</tbody></table></div>'}).join('');
   if(view()==='daily')renderDaily()}
 /* one figure per KPI: what the month column shows, its target, and how a month edit is spread */
 const opK=k=>KP.find(K=>K.sum===k||K.avg===k||K.k===k)||null;
@@ -1925,7 +2020,7 @@ function monthTgt(k,m){if(k==='inst')return mT(AKP('New Addition'),m);const K=op
 function renderMonthCols(){const m=sel.m;for(const o of OPS){const mi=$('#mo-'+o.k),tg=$('#tg-'+o.k),st=$('#st-'+o.k);if(!tg)continue;
     if(o.k==='act'){const op=openOf(m),a=lastAct(m,DY[m]);$('#mo-act').textContent=op!=null?`opening ${N(op)}`:'';tg.textContent='';st.innerHTML='';continue}
     const v=monthVal(o.k,m),t=monthTgt(o.k,m),K=opK(o.k),dn=(K&&K.d==='down')||o.k==='churn'||['asd','fvr','mttr'].includes(o.k);
-    if(mi&&document.activeElement!==mi){mi.value=v==null?'':fmtIn(o.u==='npr'?Math.round(v):Math.round(v*1000)/1000,o.u);mi.placeholder=o.r?'avg':'0'}
+    if(mi)mi.textContent=v==null?'–':fmtIn(o.u==='npr'?Math.round(v):Math.round(v*1000)/1000,o.u);
     tg.textContent=t==null?'':F(t,o.u||(K&&K.u));
     const s=v==null||t==null?'na':o.r||(K&&K.rate)?kstat(K||{d:dn?'down':'up'},v,t):kstat({d:dn?'down':'up'},v,t);
     st.innerHTML=v!=null&&t!=null?`<span class="gtag ${s}">${o.r?(s==='ok'?'✓':'✗'):Math.round(v/t*100)+'%'}</span>`:''}}
@@ -1966,7 +2061,7 @@ function renderMonthly(){
     const dk=kdoc(K,m),ot=ST.kpis[dk]?.t?.[k]??ST.kpis[mid(m)]?.t?.[k],oa=ST.kpis[dk]?.a?.[k]??ST.kpis[mid(m)]?.a?.[k],t=kT(K,m),[a]=kA(K,m),s=kstat(K,a,t),dis=canEdit()||(ROLE==='technical'&&isTechK(K))?'':' disabled';
     h+=`<tr><td>${esc(K.l)} <span class="src">${K.u==='npr'?'(Rs)':K.u==='h'?'(hours)':K.u==='%'?'(%)':''}${K.d==='down'?' · lower is better':''}</span></td>
     <td><input data-k="${esc(k)}" data-f="t" inputmode="decimal" value="${fmtIn(ot,K.u)}" placeholder="${t==null?'':fmtIn(t,K.u)}" aria-label="${esc(K.l)} target"${dis}></td>
-    <td>${OPS.some(o=>o.k===K.sum||o.k===K.avg)?`<span class="mkro">${a==null?'–':esc(F(a,K.u,K.dec))}</span> <small class="src">from Daily numbers</small>`:`<input data-k="${esc(k)}" data-f="a" inputmode="decimal" value="${fmtIn(oa,K.u)}" placeholder="${a==null?'':fmtIn(a,K.u)}" aria-label="${esc(K.l)} achieved"${dis}>`}</td><td>${chip(s,a)}</td></tr>`}
+    <td><span class="mkro">${a==null?'–':esc(F(a,K.u,K.dec))}</span> <small class="src">${esc(kA(K,m)[1]||'')}</small></td><td>${chip(s,a)}</td></tr>`}
   {const upto=m===YEST.m?YEST:null,ed=canEdit()?'':' disabled';h+=`<tr class="grp"><td colspan="4">Daily work · month totals</td></tr>`;
    for(const[k,l]of[['bill','Billing numbers'],['dis','Disable numbers'],['dcu','Drop cable uninstalled'],['dcs','Drop cable spliced'],['dcr','Drop cable replaced']]){const ot=ST.kpis[mid(m)]?.t?.[k],a=dsum(k,[m],upto),tt=ot!=null&&ot!==''?+ot:null,s=a==null||tt==null?'na':a>=tt?'ok':a>=tt*(upto?upto.d/DY[m]:1)?'pace':'bad';
     h+=`<tr><td>${esc(l)} <span class="src">· from daily entries</span></td><td><input data-k="${k}" data-f="t" data-w="1" inputmode="decimal" value="${ot??''}" aria-label="${esc(l)} monthly target"${ed}></td><td><span class="mkro">${a==null?'–':N(a)}</span></td><td>${tt!=null&&a!=null?`<span class="gtag ${s}">${Math.round(a/tt*100)}%</span>`:''}</td></tr>`}}
@@ -1975,7 +2070,82 @@ function renderMonthly(){
 }
 function renderCustom(){const L=cuList();
   $('#cuList').innerHTML=L.length?`<table class="ctab"><thead><tr><th>KPI</th><th>Heading</th><th>Entered</th><th>Unit</th><th>Weight</th><th></th></tr></thead><tbody>${L.map(c=>`<tr><td>${esc(c.l)}${c.d==='down'?' <span class="src">lower is better</span>':''}</td><td>${esc(CATN[c.c]||c.c)}</td><td>${c.f==='d'?'Daily':'Monthly'}</td><td>${esc({npr:'Rs','%':'%',h:'hours'}[c.u]||'number')}</td><td>${c.c==='sqi'||c.c==='cei'?esc(c.w||0)+'%':'–'}</td><td><button class="btn sm" data-cu="${esc(c.k)}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty-s">No KPIs of your own yet.</p>'}
-function renderDaily(keep){renderDaily0(keep);renderMonthCols()}
+/* update screen: day / month / quarter / year, kept apart, with a change record */
+let upTab=lsGet('r7uptab')||'d',upQ=Math.floor(TODAY.m/3);
+const r3=v=>v==null||v===''||isNaN(v)?null:Math.round(+v*1000)/1000;
+function kDays(K,m){if(K.sum)return dsum(K.sum,[m]);if(K.avg)return davg(K.avg,[m]);const dk=ADDK[K.k];return dk?dsum(dk,[m]):null}
+function kDocs(K,m){return[ST.kpis[kdoc(K,m)]||{},ST.kpis[mid(m)]||{}]}
+function kTyped(K,m){const[a,b]=kDocs(K,m);return a.a?.[K.k]??b.a?.[K.k]??null}
+function kSheet(K,m){const[a,b]=kDocs(K,m);return a.sv?.[K.k]??b.sv?.[K.k]??null}
+function kUse(K,m){const[a,b]=kDocs(K,m);return a.use?.[K.k]??b.use?.[K.k]??null}
+function kOverride(K,m){const U=kUse(K,m);if(!U)return null;
+  if(U==='days'){const v=kDays(K,m);if(v!=null)return[v,'days added up']}
+  if(U==='month'){const v=kTyped(K,m);if(v!=null)return[+v,'month value (typed)']}
+  if(U==='sheet'){const v=kSheet(K,m);if(v!=null)return[+v,'uploaded sheet']}
+  return null}
+function setPath(col,id,path,v){if(!allowed(col,id)){sync('Your access level can\'t change this','err');return false}
+  const o=clone(ST[col][id]||{});let t=o;for(let i=0;i<path.length-1;i++)t=t[path[i]]=t[path[i]]||{};
+  if(v==null||v==='')delete t[path[path.length-1]];else t[path[path.length-1]]=v;
+  if(col==='days'&&/^d\d\d-\d\d$/.test(id)){o.m=+id.slice(1,3);o.d=+id.slice(4)}put(col,id,o);return true}
+function getPath(col,id,path){let t=ST[col][id];for(const p of path){if(t==null)return null;t=t[p]}return t??null}
+function chLog(list){if(!list.length||!allowed('sites','chlog'))return;const o=clone(ST.sites.chlog||{list:[]}),ts=Date.now();
+  o.list=[...list.map((e,i)=>({ts:ts+i,who:ME||'',...e})),...(o.list||[])].slice(0,300);put('sites','chlog',o)}
+const btnL={days:'Days',month:'Month',sheet:'Sheet',months:'Months',mine:'Mine'};
+const usL={days:'Days added up',month:'Month value',sheet:'Uploaded sheet',months:'Months added up',mine:'Your value'};
+function matchTag(vals){const v=vals.filter(x=>x!=null).map(r3);if(v.length<2)return'';const same=v.every(x=>x===v[0]);
+  return same?'<span class="gtag ok">All match</span>':'<span class="gtag warn">Differ</span>'}
+function renderUpTabs(){document.querySelectorAll('#upTabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.up===upTab);b.setAttribute('aria-pressed',b.dataset.up===upTab)});
+  $('#upDay').hidden=upTab!=='d';$('#upMonth').hidden=upTab!=='m';$('#upPer').hidden=!(upTab==='q'||upTab==='y');
+  $('#dDay').hidden=upTab!=='d';$('#dPrev').hidden=$('#dNext').hidden=upTab!=='d';document.querySelector('#v-daily .datebar .seg').hidden=upTab!=='d';
+  $('#dMonth').hidden=!(upTab==='d'||upTab==='m');
+  if(upTab==='m')renderUpMonth();if(upTab==='q'||upTab==='y')renderUpPer();renderChLog()}
+function renderUpMonth(){const m=sel.m,t=$('#umTable');if(!t||(t.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))return;$('#umTitle').textContent=`Month values · ${MN[m]} ${bsYear(m)}`;
+  let h='<thead><tr><th>KPI</th><th>Days added up</th><th>Month value</th><th>Uploaded sheet</th><th>Target</th><th>Now used</th><th>Use for the month</th></tr></thead><tbody>',g='';
+  for(const K of KP){if(CATN[K.c]!==g){g=CATN[K.c];h+=`<tr class="grp"><td colspan="7">${esc(g)}</td></tr>`}
+    const dv=kDays(K,m),tv=kTyped(K,m),sv=kSheet(K,m),U=kUse(K,m),[a,src]=kA(K,m),dis=canEdit()||(ROLE==='technical'&&isTechK(K))?'':' disabled',f=v=>v==null?'–':esc(F(+v,K.u,K.dec));
+    const opts=[['days',dv],['month',tv],['sheet',sv]].filter(x=>x[1]!=null);
+    h+=`<tr><td>${esc(K.l)}${K.d==='down'?' <span class="src">lower is better</span>':''}</td><td>${f(dv)}</td>
+      <td><input data-um="${esc(K.k)}" inputmode="decimal" value="${tv==null?'':fmtIn(tv,K.u)}" placeholder="type" aria-label="${esc(K.l)} month value"${dis}></td>
+      <td>${f(sv)}</td><td>${f(kT(K,m))}</td><td><b>${f(a)}</b><br><small class="src">${esc(src||'')}</small></td>
+      <td><div class="usebar">${matchTag([dv,tv,sv])}${opts.length?opts.map(([k])=>`<button type="button" class="btn sm" data-use="${k}" data-k="${esc(K.k)}" aria-pressed="${U===k}"${dis}>${btnL[k]}</button>`).join(''):'<span class="src">Nothing entered</span>'}${U?`<button type="button" class="btn sm" data-use="" data-k="${esc(K.k)}"${dis}>Auto</button>`:''}</div></td></tr>`}
+  t.innerHTML=h+'</tbody>'}
+const perId=ms=>ms.length===12?'per-y':ms.length===3&&ms[0]%3===0&&ms[2]===ms[0]+2?'per-q'+(ms[0]/3+1):null;
+function renderUpPer(){const t=$('#upTable');if(!t||(t.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))return;const y=upTab==='y',ms=y?[...Array(12).keys()]:QM(upQ),pid=perId(ms),D=ST.kpis[pid]||{};
+  $('#upQ').hidden=y;$('#upQ').innerHTML=[0,1,2,3].map(q=>`<option value="${q}"${q===upQ?' selected':''}>Q${q+1} · ${MN[q*3]}–${MN[q*3+2]}</option>`).join('');
+  $('#upTitle').textContent=y?'Year values · FY 2083/84':`Quarter values · Q${upQ+1} (${MN[ms[0]]}–${MN[ms[2]]})`;
+  let h='<thead><tr><th>AOP line</th><th>Months added up</th><th>Your value</th><th>Uploaded sheet</th><th>Target</th><th>Now used</th><th>Use for the period</th></tr></thead><tbody>',g='';
+  for(const K of AK){if(K.g!==g){g=K.g;h+=`<tr class="grp"><td colspan="7">${esc(g)}</td></tr>`}
+    const A0=agg(K,ms,1),A=agg(K,ms),mv=D.mv?.[K.k]??null,sv=D.sv?.[K.k]??null,U=D.use?.[K.k]??null,f=v=>v==null?'–':esc(F(+v,K.u)),dis=canEdit()?'':' disabled';
+    const opts=[['months',A0.a],['mine',mv],['sheet',sv]].filter(x=>x[1]!=null);
+    h+=`<tr><td>${esc(K.l)}</td><td>${f(A0.a)}</td><td><input data-up="${esc(K.k)}" inputmode="decimal" value="${mv==null?'':fmtIn(mv,K.u)}" placeholder="type" aria-label="${esc(K.l)} value"${dis}></td><td>${f(sv)}</td><td>${f(A.t)}</td><td><b>${f(A.a)}</b><br><small class="src">${esc(A.src||'')}</small></td>
+      <td><div class="usebar">${matchTag([A0.a,mv,sv])}${opts.map(([k])=>`<button type="button" class="btn sm" data-puse="${k}" data-k="${esc(K.k)}" aria-pressed="${U===k||(!U&&k==='months')}"${dis}>${btnL[k]}</button>`).join('')}</div></td></tr>`}
+  t.innerHTML=h+'</tbody>'}
+function renderChLog(){const el=$('#chList');if(!el)return;const L=(ST.sites.chlog?.list)||[];
+  el.innerHTML=L.length?`<table class="ctab"><thead><tr><th>When</th><th>What</th><th>Old</th><th>New</th><th>How</th><th></th></tr></thead><tbody>${L.slice(0,60).map((e,i)=>{const d=new Date(e.ts);
+    return `<tr><td>${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(e.l)}${e.who?` <span class="src">${esc(e.who)}</span>`:''}</td><td>${esc(e.old==null?'–':String(e.old))}</td><td>${esc(e.nw==null?'–':String(e.nw))}</td><td class="src">${esc(e.src||'')}</td><td>${e.col&&!e.undone?`<button type="button" class="btn sm" data-undo="${i}">Undo</button>`:e.undone?'<span class="src">undone</span>':''}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty-s">No changes recorded yet.</p>'}
+function bindUpdate(){
+  $('#upTabs').onclick=e=>{const b=e.target.closest('[data-up]');if(!b)return;upTab=b.dataset.up;lsSet('r7uptab',upTab);renderUpTabs()};
+  $('#upQ').onchange=e=>{upQ=+e.target.value;renderUpPer()};
+  $('#umFile').onchange=e=>{const f=[...e.target.files];e.target.value='';if(!f.length)return;location.hash='#import';impFiles(f)};
+  $('#umTable').addEventListener('change',e=>{const i=e.target;if(!i.dataset.um)return;const K=KP.find(x=>x.k===i.dataset.um);if(!K)return;const raw=i.value.trim().replace(/,|%/g,''),v=raw===''?null:+raw;if(v!=null&&isNaN(v))return;
+    const id=kdoc(K,sel.m),old=kTyped(K,sel.m),oldU=kUse(K,sel.m),o=clone(ST.kpis[id]||{});o.a=o.a||{};o.use=o.use||{};
+    if(v==null){delete o.a[K.k];if(o.use[K.k]==='month')delete o.use[K.k]}else{o.a[K.k]=v;o.use[K.k]='month'}put('kpis',id,o);
+    chLog([{l:`${MN[sel.m]} · ${K.l} · month value`,old,nw:v,src:'typed',col:'kpis',id,path:['a',K.k]}]);if(v!=null&&oldU!=='month')chLog([{l:`${MN[sel.m]} · ${K.l} · use`,old:oldU?usL[oldU]:'Auto',nw:usL.month,src:'typed',col:'kpis',id,path:['use',K.k],ov:oldU}]);i.blur();renderUpMonth();renderChLog()});
+  $('#umTable').addEventListener('click',e=>{const b=e.target.closest('[data-use]');if(!b)return;const K=KP.find(x=>x.k===b.dataset.k);if(!K)return;const id=kdoc(K,sel.m),old=kUse(K,sel.m),nv=b.dataset.use||null;if(old===nv)return;
+    if(setPath('kpis',id,['use',K.k],nv)){if(mid(sel.m)!==id&&ST.kpis[mid(sel.m)]?.use?.[K.k])setPath('kpis',mid(sel.m),['use',K.k],null);chLog([{l:`${MN[sel.m]} · ${K.l} · use`,old:old?usL[old]:'Auto',nw:nv?usL[nv]:'Auto',src:'chosen',col:'kpis',id,path:['use',K.k],ov:old}])}renderUpMonth();renderChLog()});
+  $('#upTable').addEventListener('change',e=>{const i=e.target;if(!i.dataset.up)return;const k=i.dataset.up,raw=i.value.trim().replace(/,|%/g,''),v=raw===''?null:+raw;if(v!=null&&isNaN(v))return;
+    const ms=upTab==='y'?[...Array(12).keys()]:QM(upQ),id=perId(ms),o=clone(ST.kpis[id]||{}),old=o.mv?.[k]??null;o.mv=o.mv||{};o.use=o.use||{};if(v==null){delete o.mv[k];if(o.use[k]==='mine')delete o.use[k]}else{o.mv[k]=v;o.use[k]='mine'}put('kpis',id,o);
+    chLog([{l:`${upTab==='y'?'Year':'Q'+(upQ+1)} · ${(AK.find(x=>x.k===k)||{}).l||k} · your value`,old,nw:v,src:'typed',col:'kpis',id,path:['mv',k]}]);i.blur();renderUpPer();renderChLog()});
+  $('#upTable').addEventListener('click',e=>{const b=e.target.closest('[data-puse]');if(!b)return;const k=b.dataset.k,ms=upTab==='y'?[...Array(12).keys()]:QM(upQ),id=perId(ms),old=ST.kpis[id]?.use?.[k]??null,nv=b.dataset.puse==='months'?null:b.dataset.puse;if(old===nv)return;
+    if(setPath('kpis',id,['use',k],nv))chLog([{l:`${upTab==='y'?'Year':'Q'+(upQ+1)} · ${(AK.find(x=>x.k===k)||{}).l||k} · use`,old:old?usL[old]:usL.months,nw:nv?usL[nv]:usL.months,src:'chosen',col:'kpis',id,path:['use',k],ov:old}]);renderUpPer();renderChLog()});
+  $('#chList').addEventListener('click',e=>{const b=e.target.closest('[data-undo]');if(!b)return;const o=clone(ST.sites.chlog),en=o.list[+b.dataset.undo];if(!en||!en.col)return;
+    const back='ov' in en?en.ov:en.old;if(!confirm(`Undo: ${en.l}? It goes back to ${back==null?'empty':back}.`))return;
+    if(setPath(en.col,en.id,en.path,back)){en.undone=1;o.list.unshift({ts:Date.now(),who:ME||'',l:'Undo · '+en.l,old:en.nw,nw:en.old,src:'undo'});put('sites','chlog',o)}renderUpTabs();if(upTab==='d')renderDaily()});
+  $('#aFields').addEventListener('focusin',e=>{const i=e.target;if(i.dataset.k)i.dataset.old=day(sel.m,sel.d)[i.dataset.k]??''});
+  $('#aFields').addEventListener('change',e=>{const i=e.target;if(!i.dataset.k)return;const o=OP(i.dataset.k)||{l:i.dataset.k},old=i.dataset.old===''?null:i.dataset.old,nw=day(sel.m,sel.d)[i.dataset.k]??null;if(String(old??'')===String(nw??''))return;
+    const tk=isTechKey(i.dataset.k);chLog([{l:`${MN[sel.m]} ${sel.d} · ${o.sl||o.l} · day`,old,nw,src:'typed',col:tk?'kpis':'days',id:(tk?'tech-':'')+did(sel.m,sel.d),path:[i.dataset.k]}]);i.dataset.old=nw??'';renderChLog()});
+}
+function renderDaily(keep){renderDaily0(keep);renderMonthCols();renderUpTabs()}
 function renderDaily0(keep){
   const rb=$('#roleBar');rb.hidden=canEdit();rb.textContent=ROLE==='technical'?'You have Technical access: you can change the Technical numbers (ASD, Power level, FVR, SQI and CEI KPIs), upload support tickets and add notes. Everything else is view only.':'You have view-only access.';
   $('#dMonth').value=sel.m;
@@ -2116,7 +2286,7 @@ function renderFile(){
 }
 
 /* routing */
-const VIEWS=['overview','daily','import','huddle','charts','ppt','plans','support','kpi','aop','expansion','activity','records','admin','file'];
+const VIEWS=['overview','daily','import','charts','ppt','plans','support','kpi','aop','expansion','activity','records','admin','file'];
 const view=()=>{const v=location.hash.slice(1);return VIEWS.includes(v)?v:'overview'};
 function render(){if(applyCustom())renderFields();if(sb&&ME)glancePublish();let v=view();if(v==='admin'&&ROLE!=='admin'){v='overview'}
   for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
@@ -2166,7 +2336,7 @@ hdBind($('#ovHuddle'));hdBind($('#hdBox'));
 $('#hdList').onclick=e=>{const r=e.target.closest('[data-hdo]');if(!r)return;const[m,d]=r.dataset.hdo.split('-').map(Number);hdSel={m,d};renderHuddle($('#hdBox'),'pg');$('#hdBox').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#dnSeg').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;dnF=b.dataset.f;renderNeeded()};
 $('#dnCopy').onclick=async()=>{try{await navigator.clipboard.writeText(neededText());sync('List copied')}catch(e){sync('Copy is blocked here','err')}};
-$('#pptTpl').onchange=e=>{const v=e.target.value;if(v==='__new'){PT=pptDefault();PT.name='New template';pTplName=null}else{const x=pTpls().find(t=>t.name===v);if(x){PT=clone(x);pTplName=x.name}}pSel=0;renderPpt()};
+$('#pptTpl').onchange=e=>{const v=e.target.value;if(v==='__review'){PT=pptReview();pTplName=null}else if(v==='__new'){PT=pptDefault();PT.name='New template';pTplName=null}else{const x=pTpls().find(t=>t.name===v);if(x){PT=clone(x);pTplName=x.name}}pSel=0;renderPpt()};
 $('#pptM').onchange=e=>{pM=+e.target.value;renderPpt()};
 $('#pptList').onclick=e=>{const g=(k)=>e.target.closest('[data-'+k+']');let b;
   if(b=g('ps')){pSel=+b.dataset.ps;renderPpt();return}
@@ -2177,13 +2347,14 @@ $('#pptList').onclick=e=>{const g=(k)=>e.target.closest('[data-'+k+']');let b;
  $('#pptList').addEventListener('dragover',e=>e.preventDefault());
  $('#pptList').addEventListener('drop',e=>{e.preventDefault();const li=e.target.closest('li');if(!li||dragI==null)return;const to=+li.dataset.i,[s]=PT.slides.splice(dragI,1);PT.slides.splice(to,0,s);pSel=to;dragI=null;renderPpt()})}
 $('#pptAdd').onclick=()=>{const b=$('#pptPick');b.hidden=!b.hidden};
-$('#pptPick').onclick=e=>{const b=e.target.closest('[data-add]');if(!b)return;const sec=b.dataset.add,s={id:pid(),sec,title:'',notes:''};if(PSEC_AS[sec])s.as=PSEC_AS[sec][0];if(PSEC_PER[sec])s.per='month';if(sec==='kcards')s.items=[{id:'inst',as:'card'},{id:'paid',as:'card'},{id:'accr',as:'prog'},{id:'sqi',as:'ring'}];PT.slides.splice(pSel+1,0,s);pSel++;$('#pptPick').hidden=true;renderPpt()};
+$('#pptPick').onclick=e=>{const b=e.target.closest('[data-add]');if(!b)return;const sec=b.dataset.add,s={id:pid(),sec,title:'',notes:''};if(PSEC_AS[sec])s.as=PSEC_AS[sec][0];if(PSEC_PER[sec])s.per='month';if(sec==='kcards')s.items=[{id:'inst',as:'card'},{id:'paid',as:'card'},{id:'accr',as:'prog'},{id:'sqi',as:'ring'}];if(sec==='rings')s.past='2';PT.slides.splice(pSel+1,0,s);pSel++;$('#pptPick').hidden=true;renderPpt()};
 $('#pptDup').onclick=()=>{const s=PT.slides[pSel];if(!s)return;PT.slides.splice(pSel+1,0,{...clone(s),id:pid()});pSel++;renderPpt()};
 $('#pptForm').addEventListener('change',e=>{const s=PT.slides[pSel];if(!s)return;if(e.target.dataset.kc!=null){s.items[+e.target.dataset.kc].as=e.target.value;renderPpt();return}if(e.target.id==='pfSec'){s.sec=e.target.value;s.kpis=[];s.as=PSEC_AS[s.sec]?PSEC_AS[s.sec][0]:undefined;s.per=PSEC_PER[s.sec]?(s.per||'month'):undefined;renderPpt()}});
 $('#pptForm').addEventListener('input',e=>{const s=PT.slides[pSel];if(!s)return;const id=e.target.id;if(id==='pfTitle')s.title=e.target.value;else if(id==='pfNotes')s.notes=e.target.value;else if(id==='pfText')s.text=e.target.value;else return;pRefresh()});
 $('#pptForm').addEventListener('click',e=>{const s0=PT.slides[pSel],kb=e.target.closest('[data-kcu],[data-kcx]');if(kb&&s0&&s0.items){const i=+(kb.dataset.kcu??kb.dataset.kcx);if(kb.dataset.kcx!=null){if(s0.items.length>1)s0.items.splice(i,1)}else if(i>0){[s0.items[i-1],s0.items[i]]=[s0.items[i],s0.items[i-1]]}renderPpt();return}
   const b=e.target.closest('.chips button');if(!b)return;const s=PT.slides[pSel],k=b.closest('[data-pf]').dataset.pf,v=b.dataset.v;
   if(k==='kcpick'){let it=s.items&&s.items.length?[...s.items]:[{id:'inst',as:'card'},{id:'paid',as:'card'},{id:'accr',as:'prog'},{id:'sqi',as:'ring'}];const ix=it.findIndex(x=>x.id===v);if(ix>=0){if(it.length>1)it.splice(ix,1)}else if(it.length<9)it.push({id:v,as:'card'});else{sync('Up to 9 KPIs on one slide','err')}s.items=it;renderPpt();return}
+  if(k==='rpick'){let cur=s.kpis&&s.kpis.length?[...s.kpis]:[...PRDEF];if(cur.includes(v)){if(cur.length>1)cur=cur.filter(x=>x!==v)}else if(cur.length<12)cur.push(v);else sync('Up to 12 KPIs on one slide','err');s.kpis=cur;renderPpt();return}
   if(k==='kpis'){const all=pKpiDefs(s.sec).map(d=>d.l);let cur=s.kpis&&s.kpis.length?[...s.kpis]:[...all];cur=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v];if(!cur.length)cur=[v];s.kpis=cur.length===all.length?[]:all.filter(x=>cur.includes(x))}else s[k]=v;renderPpt()});
 $('#pptBrand').addEventListener('change',e=>{if(e.target.id==='pbFile'){pLogoUpload(e.target.files[0]);e.target.value=''}else if(e.target.id==='pbC1')pBrandSave({c1:e.target.value.slice(1).toUpperCase()});else if(e.target.id==='pbC2')pBrandSave({c2:e.target.value.slice(1).toUpperCase()})});
 $('#pptBrand').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const pb=b.dataset.pb;
@@ -2192,6 +2363,7 @@ $('#pptBrand').addEventListener('click',e=>{const b=e.target.closest('button');i
   const k1=b.closest('[data-pbk]'),k2=b.closest('[data-pdk]');
   if(k1){if(!allowed('sites','ppt-brand')){sync('Your access level can\'t change the logo','err');return}pBrandSave({[k1.dataset.pbk]:b.dataset.v});return}
   if(k2){if(k2.dataset.pdk==='style')PT.style=b.dataset.v;else{PT.opts=PT.opts||{};PT.opts[b.dataset.v]=PT.opts[b.dataset.v]?0:1}renderPpt()}});
+$('#impList').addEventListener('click',e=>{const b=e.target.closest('[data-imc]');if(!b||!IMP)return;e.preventDefault();const[i,j]=b.dataset.imc.split(':').map(Number),c=IMP[i]?.ch?.[j];if(!c)return;c.skip=b.dataset.v==='keep';renderImport()});
 $('#pptDl').onclick=()=>{if(PT&&PT.slides.length)pptBuild()};
 function pSaveTpl(asNew){const L=clone(pTpls());let name=PT.name;if(asNew||!pTplName){let i=1;name=asNew?PT.name+' copy':PT.name;while(L.some(x=>x.name===name)){i++;name=(asNew?PT.name+' copy ':PT.name+' ')+i}}
   const doc={...clone(PT),name},ix=L.findIndex(x=>x.name===(asNew?null:pTplName));if(ix>=0)L[ix]=doc;else L.push(doc);put('sites','ppt-templates',{list:L});PT=clone(doc);pTplName=name;$('#pptMsg').textContent=`Saved "${name}"`;renderPpt()}
