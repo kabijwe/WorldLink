@@ -60,7 +60,6 @@ body[data-role=viewer] .ed-only,body[data-role=technical] .ed-only,body[data-rol
   <nav class="nav" id="nav">
     <a href="#overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></a>
     <a href="#daily"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3"/></svg><span>Daily and monthly update</span></a>
-    <a href="#import"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg><span>Import reports</span></a>
     <a href="#charts"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 17V11M11 17V6M16 17v-8M21 17V3"/></svg><span>Charts and PPT</span></a>
     <a href="#plans"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h8"/></svg><span>Plans and packages</span></a>
     <a href="#support"><svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="13" width="5" height="7" rx="1.5"/><rect x="17" y="13" width="5" height="7" rx="1.5"/><path d="M20 20a4 4 0 0 1-4 3h-3"/></svg><span>Support tickets</span></a>
@@ -69,8 +68,7 @@ body[data-role=viewer] .ed-only,body[data-role=technical] .ed-only,body[data-rol
     <a href="#expansion"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Expansion</span></a>
     <a href="#activity"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span>Activity log</span></a>
     <a href="#file"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg><span>AOP file</span></a>
-    <a href="#records"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/></svg><span>Records</span></a>
-    <a href="#admin" id="navAdmin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 11l2 2 4-4"/></svg><span>Admin panel</span></a>
+    <a href="#admin" id="navAdmin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 11l2 2 4-4"/></svg><span>Admin</span></a>
     <button class="nav-thm" id="thm" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg><span id="thmL">Dark mode</span></button>
   </nav>
   <div class="foot"><span id="sync" class="busy">Loading saved data…</span><div id="who" style="margin-top:6px;overflow-wrap:anywhere"></div><button id="signout" class="btn sm" hidden style="margin-top:8px">Sign out</button></div>
@@ -106,7 +104,7 @@ body[data-role=viewer] .ed-only,body[data-role=technical] .ed-only,body[data-rol
 
 <nav class="mnav" aria-label="Main">
   <a href="#overview" data-mv="overview"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
-  <a href="#import" data-mv="import"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg>Import</a>
+  <a href="#admin" data-mv="admin import records"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg>Import</a>
   <a href="#daily" data-mv="daily"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Daily</a>
   <a href="#charts" data-mv="charts ppt"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Charts</a>
   <button type="button" id="mMore" aria-expanded="false" aria-controls="mSheet"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>More</button>
@@ -202,7 +200,8 @@ table.cal td.sat{color:var(--bad)}table.cal td.today{background:#0b63b6;color:#f
 .plb{display:flex;gap:2px}.plb .btn{padding:4px 7px;min-height:30px}
 .pptform{margin:0 0 12px}.flab{display:block;font-size:13px;font-weight:600;margin-bottom:4px}.chips{display:flex;flex-wrap:wrap;gap:5px}.chips button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;min-height:32px}.chips button[aria-pressed=true]{background:var(--soft);border-color:var(--brand);color:var(--brand);font-weight:700}
 .pvrg{display:grid;gap:5px}.pvrb{display:grid;grid-template-columns:28% minmax(0,1fr);gap:5px;align-items:center;background:#f6f9fd;border:1px solid #e1e8f1;border-radius:5px;padding:2px 5px;font-size:8.5px;line-height:1.2;min-width:0}.pvrb span,.pvrb small{display:block}.pvrb small{color:#5b6b80;font-size:7.5px}.pvrb svg{width:100%;height:auto;display:block}.pvsb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:10px;font-weight:700;margin:2px 0 4px}.pvsb .gbar{position:relative}.pvsb em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#0d1b2e}.pvin{display:grid;grid-template-columns:1fr 1.2fr 1.3fr;gap:6px}.pvtile{border-radius:6px;color:#fff;padding:8px}.pvtile b{display:block;font-size:30px;line-height:1.1}.pvtile small{display:block}.pvbx{background:#f6f9fd;border:1px solid #e1e8f1;border-radius:6px;padding:5px 7px;font-size:10px}.pvbr{display:grid;grid-template-columns:30% minmax(0,1fr) 24px;gap:6px;align-items:center;margin-top:3px}.pvbr b{text-align:right}
-.uptabs{margin:0 0 14px}#umTable input,#upTable input{width:7em}#umTable td,#upTable td{padding:4px 6px}.usebar{display:flex;flex-wrap:nowrap;gap:4px;align-items:center}.usebar .gtag{white-space:nowrap}.usebar .btn[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}.impdec{display:inline-flex;gap:4px;margin-left:6px}.impdec .btn[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.uptabs{margin:0 0 14px}.adtabs{margin:0 0 14px;flex-wrap:wrap}.adtools{margin:8px 0 12px;flex-wrap:wrap}.adtools .ctl{min-width:0}#adQ{flex:1 1 220px}.adtab{max-height:70vh}.adtab th{position:sticky;top:0;background:var(--card,#fff);z-index:1}.adtab td{white-space:nowrap}tr.mute td{opacity:.55}.life{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}.life li{display:grid;grid-template-columns:110px 110px 1fr;gap:10px;align-items:start;font-size:13.5px;border-bottom:1px solid var(--line,#e5e7eb);padding:6px 0}.life .lw{color:var(--muted,#64748b)}.famail{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--bg2,#f6f8fb);padding:12px;border-radius:8px;margin:10px 0 0}.warnline{color:var(--warn)}
+#umTable input,#upTable input{width:7em}#umTable td,#upTable td{padding:4px 6px}.usebar{display:flex;flex-wrap:nowrap;gap:4px;align-items:center}.usebar .gtag{white-space:nowrap}.usebar .btn[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}.impdec{display:inline-flex;gap:4px;margin-left:6px}.impdec .btn[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
 .pptpv{max-width:900px}.pvs{aspect-ratio:16/9;background:#fff;color:#0d1b2e;border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:4% 4% 2.5%;font-size:12px;border-top:6px solid #0b63b6;color-scheme:light;--c:#5b6b80}
 .pvs .ok{--c:#14804a}.pvs .warn{--c:#b26b00}.pvs .bad{--c:#cc2b2b}.pvs .na{--c:#5b6b80}.pvs .pace{--c:#0b63b6}
 .pvh b{display:block;font-size:20px}.pvh span{color:#5b6b80}.pvb{flex:1;min-height:0;margin-top:2%;overflow:hidden}.pvf{font-size:10px;color:#5b6b80}
@@ -854,7 +853,7 @@ function put(col,id,obj){
     .then(()=>{dirty.delete(key);if(!ST[col][id])delete ST[col][id];sync(local?'Saved in this browser':'All changes saved')},e=>sync('Not saved: '+(e&&e.message||'error'),'err'))},400);
 }
 const del=(col,id)=>put(col,id,null);
-function setReady(){if(ready)return;ready=true;document.body.dataset.role=ROLE;$('#navAdmin').hidden=ROLE!=='admin';cuSig=null;render()}
+function setReady(){if(ready)return;ready=true;document.body.dataset.role=ROLE;$('#navAdmin').hidden=!ROLE;cuSig=null;render()}
 /* Supabase backend (used when the page runs outside Claude, e.g. GitHub Pages) */
 const SB_URL='https://fzdjlqbepokbnubfjyni.supabase.co',SB_KEY='sb_publishable_E5pCX3rQfuDW8zjEfZnsfA_NL-HyPp-',SBT='aop_dashboard_docs';
 let sb=null;
@@ -1364,7 +1363,7 @@ function renderPlan(all,cm,Y,D,pace){const P=ST.kpis['plan-'+mid(cm)]||{},done=P
   return h+'</div>'}
 function planWrite(fn){const id='plan-'+mid(YEST.m),o=clone(ST.kpis[id]);o.done=o.done||{};o.own=o.own||[];fn(o);put('kpis',id,o);renderOverview()}
 /* support tickets */
-const TKF=['id','mi','sd','iss','h','by','grp','pt','dg','olt','spl','u','ig','q'];
+const TKF=['id','mi','sd','iss','h','by','grp','pt','dg','olt','spl','u','ig','q','sol','sec','via'];
 let tkTab=lsGet('r7tktab')||'Overview',tkM=null,tkCache=null,tkSig='';
 function tkAll(){const meta=ST.sites['tk-meta'];const sig=meta?meta.updated+':'+meta.parts:'';if(tkCache&&sig===tkSig)return tkCache;tkSig=sig;const out=[];
   if(meta)for(let i=0;i<(meta.parts||0);i++){const p=ST.sites['tk-'+i];if(p&&Array.isArray(p.rows))for(const r of p.rows){const o={};TKF.forEach((k,j)=>o[k]=r[j]);out.push(o)}}
@@ -1373,7 +1372,7 @@ function adToBs(s){const d=new Date(String(s).slice(0,10)+'T00:00:00');if(isNaN(
 function tkParse(text){const rows=parseCSV(text.replace(/^﻿/,'')).filter(r=>r.some(c=>String(c).trim()));if(rows.length<2)return[];const h=rows[0].map(x=>String(x).trim()),ix=n=>h.indexOf(n);
   const need=['Ticket ID','Solved Date','Solve Dur Hr','Solved By'];if(need.some(n=>ix(n)<0))return null;
   return rows.slice(1).map(r=>{const g=n=>{const i=ix(n);return i<0?'':String(r[i]??'').trim()},sd=g('Solved Date').slice(0,10),fm=g('FY Month').match(/M(\d+)/),bs=adToBs(sd);
-    return[g('Ticket ID'),fm?+fm[1]-1:bs?bs.m:null,sd,g('Issued Date').slice(0,16),Math.round((parseFloat(g('Solve Dur Hr'))||0)*100)/100,g('Solved By'),g('Group'),g('Problem Type Name'),g('Diagnosed'),g('OLT'),g('Splitter'),g('Username'),g('Issued By Group'),g('Quick Support')]}).filter(r=>r[0])}
+    return[g('Ticket ID'),fm?+fm[1]-1:bs?bs.m:null,sd,g('Issued Date').slice(0,16),Math.round((parseFloat(g('Solve Dur Hr'))||0)*100)/100,g('Solved By'),g('Group'),g('Problem Type Name'),g('Diagnosed'),g('OLT'),g('Splitter'),g('Username'),g('Issued By Group'),g('Quick Support'),g('Solution'),+g('Solve Dur Sec')||null,g('Solve Via')]}).filter(r=>r[0])}
 function tkSave(newRows){const cur=tkAll().map(o=>TKF.map(k=>o[k])),byId=new Map(cur.map(r=>[r[0],r]));let added=0;for(const r of newRows){if(!byId.has(r[0]))added++;byId.set(r[0],r)}
   const all=[...byId.values()].sort((a,b)=>String(a[2]).localeCompare(String(b[2]))),CH=150,parts=Math.ceil(all.length/CH),old=(ST.sites['tk-meta']||{}).parts||0;
   for(let i=0;i<parts;i++)put('sites','tk-'+i,{rows:all.slice(i*CH,i*CH+CH)});for(let i=parts;i<old;i++)put('sites','tk-'+i,null);
@@ -1454,6 +1453,149 @@ function loadXlsx(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{c
 async function xlsxToCsv(f){await loadXlsx();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_csv(ws,{blankrows:false})}
 function impRows(text){const rows=parseCSV(String(text).replace(/^﻿/,'')).filter(r=>r.some(c=>String(c).trim()));if(rows.length<2)return null;const h=rows[0].map(x=>String(x).replace(/^﻿/,'').trim()),L=rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=String(r[i]??'').trim());return o});return{h,L}}
 const has1=(h,...n)=>n.every(x=>h.includes(x));
+/* ===== Admin data centre: uploads, records, auto KPIs, customer lifecycle, FA report cards, files ===== */
+let adTab=lsGet('r7adtab')||'up',adQ='',adFA='',adPer='mtd',luU='',adM=null;
+const AD_TABS=[['up','Uploads'],['ins','Installations'],['tk','Field tickets'],['onm','ONM TT'],['life','Customer lifecycle'],['fa','FA report cards'],['files','Slides and files'],['acc','Access and checks']];
+const KPk=k=>KP.find(x=>x.k===k);
+const usd=s=>{const m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`:String(s||'').slice(0,10)};
+function insAll(){const out=[];for(const[id,doc]of Object.entries(ST.sites)){if(!/^ins-m\d\d$/.test(id)||!doc?.rows)continue;const m=+id.slice(5)-1;doc.rows.forEach((r,i)=>out.push({...r,m,i}))}return out}
+function recAll(kind){const re=new RegExp('^'+kind+'-m\\d\\d$'),out=[];for(const[id,doc]of Object.entries(ST.sites)){if(!re.test(id)||!doc?.rows)continue;const m=+id.slice(kind.length+2)-1;doc.rows.forEach(r=>out.push({...r,m}))}return out}
+/* field visit rules (FVR and ASD): over 20 minutes, not 'auto close by sub-tt', not 'Proactive 5G Upgrade' */
+const tSec=t=>+t.sec||Math.round((+t.h||0)*3600);
+const visitWhy=t=>tSec(t)<=1200?'solved within 20 min':/auto close by sub-tt/i.test(t.sol||'')?'auto close by sub-TT':/proactive 5g upgrade/i.test((t.pt||'')+' '+(t.dg||''))?'Proactive 5G Upgrade':'';
+const isVisit=t=>!visitWhy(t);
+const isBeacon=t=>/upgrade to beacon|wants to upgrade to 6g|upgrade to wi-?fi ?6/i.test(t.dg||'')&&!/denied|not interested|refus/i.test(t.sol||'');
+const isSplice=t=>/splic/i.test(t.sol||'');
+const isDropRep=t=>/fiber cable changed|drop ?wire (changed|replaced)|cable replaced/i.test(t.sol||'');
+const is6G=r=>/\b6G\b/i.test(r.plan||'');
+function activeBase(m){const c=ST.months[mid(m)]?.a?.Closing;if(c)return[+c,'monthly active customers'];
+  for(let d=DY[m];d>=1;d--){const v=ST.days[did(m,d)]?.act;if(v)return[+v,'closing customers on day '+d]}
+  const u=new Set(recAll('bill').filter(r=>r.m===m).map(r=>r.u));return u.size?[u.size,'customers billed (billing file)']:[null,'']}
+function fvrDays(m){return m===YEST.m?YEST.d:DY[m]}
+/* KPIs worked out from the uploaded files; saved as the "Uploaded sheet" value of the month */
+function autoCalc(m){const T=tkAll().filter(t=>t.mi===m),I=insAll().filter(r=>r.m===m&&!r.test&&!r.comp),V=T.filter(isVisit),o={};
+  if(I.length||T.length){o.g6=I.filter(is6G).length+T.filter(isBeacon).length;o.g6n=`${I.filter(is6G).length} 6G installs + ${T.filter(isBeacon).length} upgrades`}
+  if(I.length){o.bizi=I.filter(r=>r.biz).length}
+  if(V.length){o.asd=Math.round(V.reduce((a,t)=>a+(+t.h||0),0)/V.length*100)/100;o.asdn=`${V.length} field visits`;
+    const[b,src]=activeBase(m);if(b){o.fvr=Math.round(V.length/b/fvrDays(m)*30*10000)/100;o.fvrn=`${V.length} visits ÷ ${N(b)} ${src} ÷ ${fvrDays(m)} days × 30`}}
+  o.dcs=T.filter(isSplice).length;o.dcr=T.filter(isDropRep).length;o.tk=T.length;o.vis=V.length;return o}
+function autoKpis(){if(!canEdit()&&ROLE!=='technical')return;const ms=new Set([...tkAll().map(t=>t.mi),...insAll().map(r=>r.m)].filter(x=>x!=null)),L=[];
+  for(const m of ms){if(m>TODAY.m)continue;const o=autoCalc(m);
+    for(const k of ['g6','bizi','asd','fvr']){if(o[k]==null)continue;const K=KPk(k);if(!K)continue;const id=kdoc(K,m);if(!allowed('kpis',id))continue;const D=ST.kpis[id]||{},old=D.sv?.[k]??null;
+      if(old!==o[k]){setPath('kpis',id,['sv',k],o[k]);L.push({l:`${MN[m]} · ${K.sl||K.l} · from uploaded files`,old,nw:o[k],src:o[k+'n']||'files',col:'kpis',id,path:['sv',k]})}
+      if(!(ST.kpis[id]?.use?.[k])&&!(ST.kpis[mid(m)]?.use?.[k]))setPath('kpis',id,['use',k],'sheet')}
+    /* drop cable spliced / replaced per day, only where the day is still empty */
+    if(allowed('days',did(m,1))){const per={};for(const t of tkAll().filter(t=>t.mi===m)){const b=adToBs(t.sd);if(!b||b.m!==m)continue;const p=per[b.d]=per[b.d]||{dcs:0,dcr:0};if(isSplice(t))p.dcs++;if(isDropRep(t))p.dcr++}
+      for(const[d,p]of Object.entries(per))for(const k of ['dcs','dcr'])if(p[k]&&ST.days[did(m,+d)]?.[k]==null)setPath('days',did(m,+d),[k],p[k])}}
+  chLog(L)}
+/* ONM TT rows (outage and expansion), kept as they are */
+function onmAll(){const meta=ST.sites['onmr-meta'];const out=[];if(meta)for(let i=0;i<(meta.parts||0);i++){const p=ST.sites['onmr-'+i];if(p&&Array.isArray(p.rows))out.push(...p.rows)}return out}
+function onmSave(rows){const key=r=>r.ID||r['TT ID']||r['Ticket ID']||JSON.stringify(r).slice(0,80);const by=new Map(onmAll().map(r=>[key(r),r]));for(const r of rows){const o={};for(const[k,v]of Object.entries(r).slice(0,40))o[k]=String(v??'').slice(0,160);by.set(key(o),o)}
+  const all=[...by.values()],CH=100,parts=Math.ceil(all.length/CH),old=(ST.sites['onmr-meta']||{}).parts||0;for(let i=0;i<parts;i++)put('sites','onmr-'+i,{rows:all.slice(i*CH,i*CH+CH)});for(let i=parts;i<old;i++)put('sites','onmr-'+i,null);
+  put('sites','onmr-meta',{parts,n:all.length,updated:new Date().toISOString(),cols:Object.keys(all[0]||{})})}
+/* files: monthly and weekly slides or any document, stored in pieces */
+function filesIdx(){return(ST.sites.files?.list)||[]}
+async function fileSave(f,m,wk,kind){if(f.size>8e6){sync('Files up to 8 MB','err');return}const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(f)});
+  const id='f'+Date.now().toString(36),CH=180000,parts=Math.ceil(b64.length/CH);for(let i=0;i<parts;i++)put('sites',`fl-${id}-${i}`,{d:b64.slice(i*CH,i*CH+CH)});
+  const idx=clone(ST.sites.files||{list:[]});idx.list=idx.list||[];idx.list.unshift({id,name:f.name,size:f.size,type:f.type||'',m,wk,kind,parts,ts:Date.now(),by:ME||''});put('sites','files',idx);chLog([{l:`File saved · ${f.name} (${MN[m]} ${wk})`,old:null,nw:null,src:'upload'}]);renderAdFiles()}
+function fileGet(e){let s='';for(let i=0;i<e.parts;i++){const p=ST.sites[`fl-${e.id}-${i}`];if(!p)return null;s+=p.d}const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:e.type||'application/octet-stream'})}
+function fileDel(e){for(let i=0;i<e.parts;i++)put('sites',`fl-${e.id}-${i}`,null);const idx=clone(ST.sites.files);idx.list=idx.list.filter(x=>x.id!==e.id);put('sites','files',idx);chLog([{l:'File deleted · '+e.name,old:null,nw:null,src:'admin'}]);renderAdFiles()}
+const dl=(name,text)=>{const a=document.createElement('a');a.href=URL.createObjectURL(text instanceof Blob?text:new Blob([text],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+const csvOf=(cols,rows)=>[cols.map(c=>c[0]),...rows.map(r=>cols.map(c=>c[1](r)))].map(r=>r.map(v=>{v=v==null?'':String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
+const adMatch=r=>!adQ||JSON.stringify(r).toLowerCase().includes(adQ.toLowerCase());
+const adMs=L=>[...new Set(L.map(x=>x.m??x.mi).filter(x=>x!=null))].sort((a,b)=>a-b);
+const adMsel=(ms)=>`<select class="ctl" id="adMs" aria-label="Month"><option value="">All months</option>${ms.map(m=>`<option value="${m}"${m===adM?' selected':''}>${MN[m]}</option>`).join('')}</select>`;
+const adTools=(ms,exp)=>`<div class="tools adtools"><input class="ctl" id="adQ" placeholder="Search username, FA, plan…" value="${esc(adQ)}" aria-label="Search">${adMsel(ms)}${exp?`<button class="btn sm" id="adExp">Download CSV</button>`:''}</div>`;
+const yn=v=>v?'<span class="gtag ok">Yes</span>':'<span class="gtag warn">No</span>';
+/* installations */
+const INSC=[['Month',r=>MN[r.m]],['Date',r=>r.ad||`${MN[r.m]} ${r.d}`],['Username',r=>r.u],['OLT',r=>r.olt],['Plan at install',r=>r.plan],['Plan now',r=>r.now||r.plan],['Mbps',r=>r.bw],['Months',r=>r.mo],['TV',r=>r.tv],['Amount',r=>r.amt],['Paid',r=>r.paid?'Paid':'Not paid'],['BIZ 24',r=>r.biz?'Yes':''],['6G plan',r=>is6G(r)?'Yes':''],['Installed by',r=>r.by],['Marketed by',r=>r.mk],['Referred by',r=>r.ref],['Lead source',r=>r.src],['Router',r=>r.rt||''],['Power level',r=>r.pw||''],['Account now',r=>r.st||''],['CRM date',r=>r.crm||''],['TT',r=>r.tt||''],['Type',r=>r.test?'Test':r.comp?'Complimentary':'Customer']];
+function renderAdIns(){const all=insAll(),ms=adMs(all),L=all.filter(r=>(adM==null||r.m===adM)&&adMatch(r)).sort((a,b)=>b.m-a.m||b.d-a.d),C=L.filter(r=>!r.test&&!r.comp);
+  const tiles=`<div class="cotiles tk5"><div class="cotile"><small>Installations</small><b>${C.length}</b><span class="src">test and complimentary left out</span></div><div class="cotile"><small>Paid</small><b>${C.filter(r=>r.paid).length}</b><span class="src">${C.filter(r=>!r.paid).length} not paid</span></div><div class="cotile"><small>6G plans</small><b>${C.filter(is6G).length}</b></div><div class="cotile"><small>BIZ 24</small><b>${C.filter(r=>r.biz).length}</b></div><div class="cotile"><small>Complimentary · test</small><b>${L.filter(r=>r.comp).length} · ${L.filter(r=>r.test).length}</b></div></div>`;
+  const head=INSC.map(c=>`<th>${c[0]}</th>`).join(''),body=L.slice(0,500).map(r=>`<tr class="${r.test||r.comp?'mute':''}">${INSC.map(c=>`<td>${c[0]==='Username'?`<a href="#admin" data-lu="${esc(r.u)}">${esc(r.u)}</a>`:c[0]==='Paid'?(r.paid?'<span class="gtag ok">Paid</span>':'<span class="gtag bad">Not paid</span>'):esc(c[1](r)??'')}</td>`).join('')}</tr>`).join('');
+  $('#adp-ins').innerHTML=`<div class="card"><div class="ch"><div><h2>Installation records</h2><p class="cap">Every installation from every upload, all details in one place to check at once. Each upload adds new customers and updates the same username; earlier ones stay.</p></div></div>${adTools(ms,1)}${tiles}<div class="scroll adtab"><table class="ctab"><thead><tr>${head}</tr></thead><tbody>${body||'<tr><td colspan="23">No installation file yet. Upload it under Uploads.</td></tr>'}</tbody></table></div>${L.length>500?`<p class="src">Showing 500 of ${L.length}. Search or pick a month to narrow.</p>`:''}</div>`;
+  adBindTools(()=>dl('installations.csv',csvOf(INSC,L)))}
+/* field tickets */
+const TKC=[['Solved',t=>t.sd],['Month',t=>MN[t.mi]??''],['Ticket',t=>t.id],['Username',t=>t.u],['OLT',t=>t.olt],['Problem',t=>t.pt],['Diagnosed',t=>t.dg],['Solution',t=>t.sol||''],['Solved by',t=>t.by],['Hours',t=>t.h],['Field visit',t=>isVisit(t)?'Yes':'No: '+visitWhy(t)],['Issued by',t=>t.ig],['Quick',t=>t.q]];
+function renderAdTk(){const all=tkAll(),ms=adMs(all),L=all.filter(t=>(adM==null||t.mi===adM)&&adMatch(t)).sort((a,b)=>String(b.sd).localeCompare(String(a.sd))),V=L.filter(isVisit),old=all.filter(t=>t.sol==null).length;
+  const tiles=`<div class="cotiles tk5"><div class="cotile"><small>Tickets solved</small><b>${L.length}</b></div><div class="cotile"><small>Field visits</small><b>${V.length}</b><span class="src">over 20 min, rules applied</span></div><div class="cotile"><small>ASD</small><b>${fh(tkAvg(V.map(t=>+t.h)))}</b><span class="src">field visits only</span></div><div class="cotile"><small>Splicing · drop wire</small><b>${L.filter(isSplice).length} · ${L.filter(isDropRep).length}</b></div><div class="cotile"><small>6G / beacon upgrades</small><b>${L.filter(isBeacon).length}</b></div></div>`;
+  $('#adp-tk').innerHTML=`<div class="card"><div class="ch"><div><h2>Field tickets solved</h2><p class="cap">All solved tickets from the solved-ticket export, kept for the daily field report. A field visit is over 20 minutes and not "auto close by sub-tt" or "Proactive 5G Upgrade".</p></div><a class="btn sm" href="#support">Ticket analysis</a></div>${old?`<p class="src warnline">${old} older tickets were saved before solutions were kept. Upload the export again to fill in their solution.</p>`:''}${adTools(ms,1)}${tiles}
+    <div class="scroll adtab"><table class="ctab"><thead><tr>${TKC.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${L.slice(0,500).map(t=>`<tr>${TKC.map(c=>`<td>${c[0]==='Username'?`<a href="#admin" data-lu="${esc(t.u)}">${esc(t.u)}</a>`:c[0]==='Field visit'?(isVisit(t)?'<span class="gtag ok">Yes</span>':`<span class="src">${esc(visitWhy(t))}</span>`):esc(c[1](t)??'')}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="13">No ticket file yet. Upload the solved-ticket export under Uploads.</td></tr>'}</tbody></table></div></div>`;
+  adBindTools(()=>dl('field-tickets.csv',csvOf(TKC,L)))}
+function renderAdOnm(){const all=onmAll(),meta=ST.sites['onmr-meta']||{},cols=(meta.cols||Object.keys(all[0]||{})).slice(0,16),L=all.filter(adMatch);
+  $('#adp-onm').innerHTML=`<div class="card"><div class="ch"><div><h2>ONM TT solved · outage and expansion</h2><p class="cap">Every ONM / NOC ticket from the uploads, kept as it is. MTTR for the month still comes from the IS_MTTR tickets.</p></div></div>${adTools([],1)}
+    <p class="src">${all.length?`${all.length} tickets on file · updated ${new Date(meta.updated).toLocaleDateString('en-GB')}`:'No ONM TT file yet. Upload it under Uploads; it is recognised from IS_MTTR and CYCLE TIME HR.'}</p>
+    ${all.length?`<div class="scroll adtab"><table class="ctab"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${L.slice(0,400).map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}</div>`;
+  adBindTools(()=>dl('onm-tt.csv',csvOf(cols.map(c=>[c,r=>r[c]]),L)))}
+/* customer lifecycle */
+function lifeOf(u){const ins=insAll().filter(r=>r.u===u).sort((a,b)=>a.m-b.m||a.d-b.d)[0]||null,tk=tkAll().filter(t=>t.u===u),art=recAll('art').filter(r=>r.u===u),bill=recAll('bill').filter(r=>r.u===u),onm=onmAll().filter(r=>Object.values(r).includes(u));
+  const ev=[];const bsKey=(m,d)=>m*40+d;
+  if(ins)ev.push({k:bsKey(ins.m,ins.d),when:`${MN[ins.m]} ${ins.d}`,t:'Installed',c:'ok',txt:`by ${ins.by||'–'} · ${ins.plan}${ins.now?' → now '+ins.now:''} · ${ins.paid?'paid':'not paid'}${ins.amt?' · Rs '+N(ins.amt):''} · lead ${ins.src||'–'} · marketed by ${ins.mk||'–'}`});
+  for(const t of tk){const b=adToBs(t.sd);ev.push({k:b?bsKey(b.m,b.d):0,when:b?`${MN[b.m]} ${b.d}`:t.sd,t:isVisit(t)?'Field visit':'Ticket',c:isVisit(t)?'warn':'',txt:`${t.dg||t.pt} · ${t.sol||'–'} · ${t.by} · ${fh(t.h)}`})}
+  for(const r of art)ev.push({k:bsKey(r.m,r.d),when:`${MN[r.m]} ${r.d}`,t:'ART visit',c:'b',txt:`${r.act||''} · ${r.by||''}${r.rem?' · '+r.rem:''}`});
+  for(const r of bill)ev.push({k:bsKey(r.m,r.d),when:`${MN[r.m]} ${r.d}`,t:'Billed',c:'ok',txt:`Rs ${N(r.gt)} · invoice ${r.no}`});
+  for(const r of onm)ev.push({k:0,when:r['SOLVED DATE']||r['Solved Date']||'',t:'ONM TT',c:'bad',txt:Object.values(r).slice(0,6).join(' · ')});
+  ev.sort((a,b)=>a.k-b.k);const after=ins?tk.filter(t=>{const b=adToBs(t.sd);return b&&bsKey(b.m,b.d)>=bsKey(ins.m,ins.d)}):tk,in30=ins?after.filter(t=>{const b=adToBs(t.sd);return b&&((b.m-ins.m)*30+(b.d-ins.d))<=30}):[];
+  return{ins,tk,art,bill,ev,after,in30,fas:[...new Set(tk.map(t=>t.by))],billed:bill.reduce((a,r)=>a+(+r.gt||0),0)}}
+function renderAdLife(){const users=[...new Set([...insAll().map(r=>r.u),...tkAll().map(t=>t.u)])].filter(Boolean).sort();
+  const rank=insAll().filter(r=>!r.test&&!r.comp).map(r=>{const L=lifeOf(r.u);return{u:r.u,n:L.after.length,n30:L.in30.length,by:r.by,m:r.m}}).filter(x=>x.n).sort((a,b)=>b.n30-a.n30||b.n-a.n).slice(0,15);
+  let h=`<div class="card"><div class="ch"><div><h2>Customer lifecycle</h2><p class="cap">Installation, every ticket and field visit, ART visits and bills for one customer, in date order.</p></div></div>
+    <div class="tools"><input class="ctl" id="luIn" list="luList" placeholder="Type a username" value="${esc(luU)}" aria-label="Username"><datalist id="luList">${users.slice(0,3000).map(u=>`<option value="${esc(u)}">`).join('')}</datalist><button class="btn sm pri" id="luGo">Show</button></div>`;
+  if(luU){const L=lifeOf(luU);h+=`<div class="cotiles tk5"><div class="cotile"><small>Installed</small><b>${L.ins?`${MN[L.ins.m]} ${L.ins.d}`:'–'}</b><span class="src">${L.ins?'by '+esc(L.ins.by):'not in installation files'}</span></div><div class="cotile"><small>Tickets after install</small><b>${L.after.length}</b><span class="src">${L.after.filter(isVisit).length} field visits</span></div><div class="cotile"><small>Within 30 days of install</small><b style="color:${L.in30.length?'var(--bad)':'inherit'}">${L.in30.length}</b><span class="src">install quality</span></div><div class="cotile"><small>FAs who visited</small><b>${L.fas.length}</b><span class="src">${esc(L.fas.join(', ')||'–')}</span></div><div class="cotile"><small>Billed</small><b>Rs ${N(L.billed)}</b><span class="src">${L.bill.length} invoices · ART ${L.art.length}</span></div></div>
+    <ol class="life">${L.ev.map(e=>`<li><span class="lw">${esc(e.when)}</span><span class="gtag ${e.c}">${esc(e.t)}</span><span>${esc(e.txt)}</span></li>`).join('')||'<li>Nothing on file for this username.</li>'}</ol>`}
+  h+=`<h3 class="mt">Installed customers with the most tickets afterwards</h3><div class="scroll"><table class="ctab"><thead><tr><th>Username</th><th>Installed</th><th>Installed by</th><th>Within 30 days</th><th>All after install</th></tr></thead><tbody>${rank.map(x=>`<tr><td><a href="#admin" data-lu="${esc(x.u)}">${esc(x.u)}</a></td><td>${MN[x.m]}</td><td>${esc(x.by)}</td><td>${x.n30}</td><td>${x.n}</td></tr>`).join('')||'<tr><td colspan="5">Upload installations and tickets to see this.</td></tr>'}</tbody></table></div></div>`;
+  $('#adp-life').innerHTML=h;const go=()=>{luU=$('#luIn').value.trim();renderAdLife()};$('#luGo').onclick=go;$('#luIn').onkeydown=e=>{if(e.key==='Enter')go()}}
+/* FA report cards */
+function faPeriod(p){const y=YEST;if(p==='yday')return{l:`Yesterday (${MN[y.m]} ${y.d})`,f:(m,d)=>m===y.m&&d===y.d};if(p==='mtd')return{l:`${MN[y.m]} so far`,f:m=>m===y.m};if(p==='prev')return{l:MN[Math.max(0,y.m-1)],f:m=>m===Math.max(0,y.m-1)};return{l:'FY 2083/84 so far',f:()=>true}}
+function faStats(p){const P=faPeriod(p),T=tkAll().map(t=>({...t,b:adToBs(t.sd)})).filter(t=>t.b&&P.f(t.b.m,t.b.d)),I=insAll().filter(r=>!r.test&&!r.comp&&P.f(r.m,r.d)),A=recAll('art').filter(r=>P.f(r.m,r.d));
+  const all=tkAll(),byU={};for(const t of all)(byU[t.u]=byU[t.u]||[]).push(t);
+  const rep=t=>(byU[t.u]||[]).some(x=>x.id!==t.id&&String(x.iss).slice(0,10)>=t.sd&&(new Date(String(x.iss).slice(0,10))-new Date(t.sd))/864e5<=7);
+  const insAllL=insAll(),fas=[...new Set([...T.map(t=>t.by),...I.map(r=>r.by),...tkAll().map(t=>t.by)])].filter(Boolean),out=[];
+  for(const fa of fas){const t=T.filter(x=>x.by===fa),v=t.filter(isVisit),i=I.filter(r=>r.by===fa);
+    const early=i.filter(r=>lifeOf(r.u).in30.length).length;
+    out.push({fa,inst:i.length,g6i:i.filter(is6G).length,bea:t.filter(isBeacon).length,tk:t.length,vis:v.length,asd:tkAvg(v.map(x=>+x.h)),in4:t.filter(x=>+x.h<=4).length,o24:t.filter(x=>+x.h>24).length,rep:t.filter(rep).length,dcs:t.filter(isSplice).length,dcr:t.filter(isDropRep).length,art:A.filter(r=>r.by===fa).length,early,top:tkCount(t,'dg').slice(0,3)})}
+  return{P,rows:out.filter(r=>r.inst||r.tk||r.art).sort((a,b)=>(b.tk+b.inst)-(a.tk+a.inst))}}
+function faMailText(r,P){return `Hi ${r.fa},\n\nYour report card for ${P.l}:\n\nInstallations: ${r.inst} (6G plans ${r.g6i})\n6G / beacon upgrades: ${r.bea}\nTickets solved: ${r.tk} · field visits ${r.vis}\nAverage solve time (field visits): ${fh(r.asd)}\nSolved within 4 hours: ${pc(r.in4,r.tk)} · over 24 hours: ${r.o24}\nRepeat within 7 days after your visit: ${r.rep}\nSplicing: ${r.dcs} · drop wire / fiber changed: ${r.dcr}\nART visits: ${r.art}\nYour installs with a ticket within 30 days: ${r.early}\n${r.top.length?'\nMost common jobs: '+r.top.map(([k,c])=>`${k} (${c})`).join(', ')+'\n':''}\nThank you,\nREGION7-NBU6`}
+function renderAdFa(){const S=faStats(adPer),mail=(ST.sites['fa-mail']?.map)||{};
+  const seg=`<div class="seg" id="faPer">${[['yday','Yesterday'],['mtd','This month'],['prev','Last month'],['fy','FY so far']].map(([k,l])=>`<button data-p="${k}" aria-pressed="${k===adPer}">${l}</button>`).join('')}</div>`;
+  let h=`<div class="card"><div class="ch"><div><h2>FA report cards · ${esc(S.P.l)}</h2><p class="cap">Installations from the installation file, jobs from the solved-ticket export, ART from the ART file. Click a name for the report card and email.</p></div>${seg}</div>
+   <div class="scroll"><table class="ctab"><thead><tr><th>FA</th><th>Installs</th><th>6G installs</th><th>6G upgrades</th><th>Tickets</th><th>Field visits</th><th>ASD</th><th>≤ 4 h</th><th>> 24 h</th><th>Repeat ≤ 7 days</th><th>Splice</th><th>Drop wire</th><th>ART</th><th>Install → ticket ≤ 30 d</th><th>Email</th></tr></thead><tbody>${S.rows.map(r=>`<tr><td><a href="#admin" data-fa="${esc(r.fa)}">${esc(r.fa)}</a></td><td>${r.inst}</td><td>${r.g6i}</td><td>${r.bea}</td><td>${r.tk}</td><td>${r.vis}</td><td>${fh(r.asd)}</td><td>${pc(r.in4,r.tk)}</td><td>${r.o24}</td><td>${r.rep}</td><td>${r.dcs}</td><td>${r.dcr}</td><td>${r.art}</td><td>${r.early}</td><td>${mail[r.fa]?esc(mail[r.fa]):'<span class="src">not set</span>'}</td></tr>`).join('')||'<tr><td colspan="15">Nothing in this period yet.</td></tr>'}</tbody></table></div></div>`;
+  const r=S.rows.find(x=>x.fa===adFA);
+  if(r){const txt=faMailText(r,S.P);h+=`<div class="card mt"><div class="ch"><div><h2>Report card · ${esc(r.fa)}</h2><p class="cap">This is the email the daily report sends. You can also open it in your mail app now.</p></div></div>
+    <div class="tools"><label class="src">Email<input class="ctl" id="faMail" type="email" value="${esc(mail[r.fa]||'')}" placeholder="name@worldlink.com.np"></label><button class="btn sm" id="faMailSave">Save email</button><a class="btn sm pri" href="mailto:${encodeURIComponent(mail[r.fa]||'')}?subject=${encodeURIComponent('Report card · '+S.P.l)}&body=${encodeURIComponent(txt)}">Open in mail app</a></div><pre class="famail">${esc(txt)}</pre></div>`}
+  h+=`<div class="card mt"><h2>Automatic daily email</h2><p class="cap">Every morning at 8:00 each FA with an email above gets yesterday's and this month's report card. It runs on your Supabase project; set it up once using the steps in <b>supabase/FA-DAILY-EMAIL.md</b> in the GitHub repo.</p><p class="src">${ST.sites['fa-mail']?.lastRun?`Last sent ${new Date(ST.sites['fa-mail'].lastRun).toLocaleString('en-GB')}`:'Not set up yet, or not run yet.'}</p></div>`;
+  $('#adp-fa').innerHTML=h;
+  $('#faPer').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;adPer=b.dataset.p;renderAdFa()};
+  if(r){$('#faMailSave').onclick=()=>{const v=$('#faMail').value.trim();const o=clone(ST.sites['fa-mail']||{map:{}});o.map=o.map||{};if(v)o.map[r.fa]=v;else delete o.map[r.fa];put('sites','fa-mail',o);sync('Email saved');renderAdFa()}}}
+/* files */
+function renderAdFiles(){const L=filesIdx(),can=canEdit();
+  $('#adFiles').innerHTML=`<div class="card"><div class="ch"><div><h2>Monthly and weekly slides</h2><p class="cap">Keep each month's and each week's presentation (PowerPoint or PDF, up to 8 MB) here to open again later.</p></div></div>
+   ${can?`<div class="tools"><select class="ctl" id="flM" aria-label="Month">${MN.map((n,i)=>`<option value="${i}"${i===YEST.m?' selected':''}>${n}</option>`).join('')}</select><select class="ctl" id="flW" aria-label="Week"><option>Monthly</option><option>Week 1</option><option>Week 2</option><option>Week 3</option><option>Week 4</option><option>Week 5</option></select><select class="ctl" id="flK" aria-label="Kind"><option>Slides</option><option>Report</option><option>Other</option></select><label class="btn sm pri">Upload file<input type="file" id="flF" hidden></label></div>`:''}
+   <div class="scroll"><table class="ctab"><thead><tr><th>Month</th><th>Week</th><th>Kind</th><th>File</th><th>Size</th><th>Saved</th><th></th></tr></thead><tbody>${L.map(e=>`<tr><td>${MN[e.m]}</td><td>${esc(e.wk)}</td><td>${esc(e.kind||'')}</td><td>${esc(e.name)}</td><td>${(e.size/1048576).toFixed(1)} MB</td><td>${new Date(e.ts).toLocaleDateString('en-GB')}${e.by?' · '+esc(e.by):''}</td><td><button class="btn sm" data-fd="${e.id}">Download</button>${can?` <button class="btn sm" data-fx="${e.id}">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">No files yet.</td></tr>'}</tbody></table></div></div>`;
+  if($('#flF'))$('#flF').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)fileSave(f,+$('#flM').value,$('#flW').value,$('#flK').value)};
+  $('#adFiles').onclick=e=>{const d=e.target.closest('[data-fd]'),x=e.target.closest('[data-fx]');const id=(d||x)?.dataset.fd||(d||x)?.dataset.fx;const en=filesIdx().find(f=>f.id===id);if(!en)return;
+    if(d){const b=fileGet(en);if(!b){sync('File is still loading, try again','err');return}dl(en.name,b)}else if(confirm(`Delete ${en.name}? This can't be undone.`))fileDel(en)}}
+function adBindTools(exp){const q=$('#adQ');if(q){q.oninput=()=>{adQ=q.value;clearTimeout(q._t);q._t=setTimeout(()=>{renderAdminHub();const n=$('#adQ');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},300)}}
+  const s=$('#adMs');if(s)s.onchange=()=>{adM=s.value===''?null:+s.value;renderAdminHub()};const x=$('#adExp');if(x&&exp)x.onclick=exp}
+function adBuild(){const sec=$('#v-admin');if(!sec||$('#adTabs'))return;const ph=sec.querySelector('.ph');
+  ph.querySelector('h1').textContent='Admin';ph.querySelector('p').textContent='Uploads, every record kept, customer lifecycle, FA report cards and access';
+  const tabs=document.createElement('div');tabs.className='seg adtabs';tabs.id='adTabs';tabs.setAttribute('role','tablist');tabs.innerHTML=AD_TABS.map(([k,l])=>`<button type="button" role="tab" data-ad="${k}">${l}</button>`).join('');ph.after(tabs);
+  const mk=k=>{const d=document.createElement('div');d.id='adp-'+k;d.className='adpane';return d};const panes=AD_TABS.map(([k])=>mk(k));let at=tabs;for(const p of panes){at.after(p);at=p}
+  const acc=$('#adp-acc');[...sec.children].filter(c=>c!==ph&&c!==tabs&&!c.classList.contains('adpane')).forEach(c=>acc.appendChild(c));
+  const imp=$('#v-import');if(imp)[...imp.children].filter(c=>!c.classList.contains('ph')).forEach(c=>$('#adp-up').appendChild(c));
+  const fl=$('#adp-files');const fd=document.createElement('div');fd.id='adFiles';fl.appendChild(fd);const rec=$('#v-records');if(rec)[...rec.children].filter(c=>!c.classList.contains('ph')).forEach(c=>fl.appendChild(c));
+  const ar=document.createElement('div');ar.className='card';ar.id='adAuto';$('#adp-up').prepend(ar);
+  tabs.onclick=e=>{const b=e.target.closest('[data-ad]');if(!b)return;adTab=b.dataset.ad;lsSet('r7adtab',adTab);renderAdminHub()};
+  sec.addEventListener('click',e=>{const a=e.target.closest('[data-lu]');if(a){e.preventDefault();luU=a.dataset.lu;adTab='life';renderAdminHub();window.scrollTo(0,0);return}const f=e.target.closest('[data-fa]');if(f){e.preventDefault();adFA=f.dataset.fa;renderAdFa()}})}
+function renderAdAuto(){const el=$('#adAuto');if(!el)return;const m=YEST.m,o=autoCalc(m),pm=m-1,p=pm>=0?autoCalc(pm):null;
+  const row=(l,v,n)=>`<div class="cotile"><small>${l}</small><b>${v}</b><span class="src">${esc(n||'')}</span></div>`;
+  el.innerHTML=`<div class="ch"><div><h2>Worked out from your uploads · ${MN[m]}</h2><p class="cap">Saved to each month as the "Uploaded sheet" value (Update › Month tab), and used unless you picked another value there.</p></div></div>
+   <div class="cotiles tk5">${row('6G upgrade',o.g6??'–',o.g6n)}${row('ASD',fh(o.asd),o.asdn)}${row('FVR',o.fvr!=null?o.fvr.toFixed(2)+'%':'–',o.fvrn||'needs active customers')}${row('BIZ 24 installs',o.bizi??'–','installation file')}${row('Splicing · drop wire',`${o.dcs} · ${o.dcr}`,'solved tickets')}</div>
+   ${p?`<p class="src">${MN[pm]}: 6G ${p.g6??'–'} · ASD ${fh(p.asd)} · FVR ${p.fvr!=null?p.fvr.toFixed(2)+'%':'–'} · BIZ ${p.bizi??'–'} · splice ${p.dcs} · drop wire ${p.dcr}</p>`:''}`}
+function renderAdminHub(){adBuild();const isA=ROLE==='admin';if(adTab==='acc'&&!isA)adTab='up';
+  document.querySelectorAll('#adTabs button').forEach(b=>{b.hidden=b.dataset.ad==='acc'&&!isA;b.setAttribute('aria-pressed',b.dataset.ad===adTab);b.setAttribute('aria-selected',b.dataset.ad===adTab)});
+  document.querySelectorAll('#v-admin .adpane').forEach(p=>p.hidden=p.id!=='adp-'+adTab);
+  ({up:()=>{renderImportView();renderAdAuto()},ins:renderAdIns,tk:renderAdTk,onm:renderAdOnm,life:renderAdLife,fa:renderAdFa,files:()=>{renderAdFiles();renderRecords()},acc:()=>{renderAdmin();renderChecks();renderNeeded()}})[adTab]()}
+
 function impDetect(h){if(has1(h,'Invoice No.','Grand Total','Username'))return'inv';if(has1(h,'CREATE_DATE','PAYMENT_STATUS','USER_NAME'))return'inst';if(has1(h,'snapshot_date','growth_on_day1'))return'grow';if(has1(h,'accrued_month','amount'))return'accr';if(has1(h,'Acquired Date','Action'))return'art';if(has1(h,'CRM CREATE AT'))return'crm';
   if(has1(h,'Ticket ID','Solved Date','Solve Dur Hr'))return'tk';if(has1(h,'IS_MTTR','CYCLE TIME HR'))return'onm';if(has1(h,'DEVICE','FY_MONTH'))return'uninst';if(has1(h,'BS MONTH','MONTHLY_ACTIVECUSTOMER'))return'act';return null}
 const IMPN={inv:'Billing (e-invoices)',inst:'New installations',grow:'Growth and churn',accr:'Accrual revenue',art:'ART visits',crm:'CRM entries',tk:'Support tickets',onm:'ONM / NOC tickets (MTTR)',uninst:'Uninstallation records',act:'Monthly active customers'};
@@ -1466,8 +1608,9 @@ function impPlan(type,R){const ch=[],dayv={},addD=(b,k,v)=>{if(!b)return;const i
       const test=isTestUser(r.USER_NAME),comp=/COMPLIMENTARY/i.test(r.curr_plancat);if(!test&&!comp){if(/^paid$/i.test(r.PAYMENT_STATUS))o.paid++;if(/BIZ/i.test(r.PLAN_NAME))o.biz++}
       o.rows.push({u:r.USER_NAME||'',d:b.d,olt:r.OLT||'',plan:r.PLAN_NAME||'',now:r.curr_plan_name1&&r.curr_plan_name1!==r.PLAN_NAME?r.curr_plan_name1:'',bw:+r.DOWN_BW3||null,mo:+r.MAX_DAYS2||null,
         paid:/^paid$/i.test(r.PAYMENT_STATUS),biz:/BIZ/i.test(r.PLAN_NAME),tv:+r.TOTAL_STB||0,amt:+String(r.usage_charge||'').replace(/,/g,'')||null,
-        test,comp,mk:r.MARKETED_BY||'',ref:r.REFERRED_BY||'',by:r.installed_by||'',src:r.LEAD_SOURCE||r.ENTRY_SOURCE||''})}
+        test,comp,mk:r.MARKETED_BY||'',ref:r.REFERRED_BY||'',by:r.installed_by||'',src:r.LEAD_SOURCE||r.ENTRY_SOURCE||'',ad:usd(r.CREATE_DATE),rt:r.DETAIL_ROUTERTYPE||r.ROUTER_TYPE||'',pw:r.power_level||'',st:r.curr_acc_status||'',tt:r.tt_ni_ticketid||'',crm:r.crm_create_date||'',dsg:r.DESIGNATION||''})}
     for(const[mm,o]of Object.entries(byM)){const m=+mm;
+      {const pr=ST.sites['ins-'+mid(m)],mp=new Map((pr?.rows||[]).map(x=>[x.u,x]));for(const x of o.rows)mp.set(x.u,x);o.rows=[...mp.values()].sort((a,b)=>a.d-b.d);const C=o.rows.filter(x=>!x.test&&!x.comp);o.paid=C.filter(x=>x.paid).length;o.biz=C.filter(x=>x.biz).length;o.last=Math.max(o.last,pr?.upto||0)}
       for(const[k,v]of[['paid',o.paid],['bizi',o.biz]]){ch.push(kch(m,k,v));ch.push({col:'kpis',id:mid(m),path:['asof',k],old:ST.kpis[mid(m)]?.asof?.[k]??null,nw:o.last,l:`${MN[m]} · ${k==='paid'?'Paid sales':'BIZ 24'} counted up to day`})}
       const rid='ins-'+mid(m),prev=ST.sites[rid];ch.push({col:'sites',id:rid,path:['rows'],old:prev?`${prev.rows?.length||0} records`:null,nw:o.rows,l:`${MN[m]} · installation records (${o.rows.filter(x=>!x.test).length})`,show:`${o.rows.filter(x=>!x.test).length} records`});
       ch.push({col:'sites',id:rid,path:['upto'],old:prev?.upto??null,nw:o.last,l:`${MN[m]} · file covers up to day`});ch.push({col:'sites',id:rid,path:['ts'],old:null,nw:new Date().toISOString(),l:'Uploaded',hide:1})}}
@@ -1496,7 +1639,7 @@ function impPlan(type,R){const ch=[],dayv={},addD=(b,k,v)=>{if(!b)return;const i
 function recDocCh(ch,kind,m,rows,last,show){const rid=kind+'-'+mid(m),prev=ST.sites[rid];ch.push({col:'sites',id:rid,path:['rows'],old:prev?.rows?`${prev.rows.length} rows`:null,nw:rows,l:`${MN[m]} · ${kind==='art'?'ART visit':'billing'} records`,show});ch.push({col:'sites',id:rid,path:['upto'],old:prev?.upto??null,nw:last,l:`${MN[m]} · file covers up to day`});ch.push({col:'sites',id:rid,path:['ts'],old:null,nw:new Date().toISOString(),l:'Uploaded',hide:1})}
 function kch(m,k,v){const K=KP.find(x=>x.k===k),id=K?kdoc(K,m):mid(m),o=ST.kpis[id]?.a?.[k]??ST.kpis[mid(m)]?.a?.[k];return{col:'kpis',id,path:['a',k],old:o??null,nw:v,l:`${MN[m]} · ${K?K.l:k}`}}
 async function impFiles(files){IMP=[];for(const f of files){let text;if(/\.xlsx?$/i.test(f.name)){try{text=await xlsxToCsv(f)}catch(e){IMP.push({name:f.name,err:e.message});continue}}else text=await f.text();const R=impRows(text);if(!R){IMP.push({name:f.name,err:'Empty or not a CSV'});continue}R.raw=text;const type=impDetect(R.h);if(!type){IMP.push({name:f.name,err:"Didn't recognise this sheet's columns"});continue}
-  const P=impPlan(type,R);IMP.push({name:f.name,...P})}renderImport()}
+  const P=impPlan(type,R);if(type==='onm'&&!P.err)P.onm=R.L;IMP.push({name:f.name,...P})}renderImport()}
 function renderImport(){const el=$('#impList');if(!el)return;if(!IMP||!IMP.length){el.innerHTML='';$('#impGo').hidden=true;return}
   let tot=0;el.innerHTML=IMP.map((x,i)=>{if(x.err)return `<div class="impf bad"><div><b>${esc(x.name)}</b><small>${esc(x.err)}</small></div><span class="gtag bad">Skipped</span></div>`;
     const n=x.tk?x.tk.length:x.ch.length;tot+=n;const changed=x.ch.filter(c=>c.old!=null).length;
@@ -1505,14 +1648,14 @@ function renderImport(){const el=$('#impList');if(!el)return;if(!IMP||!IMP.lengt
     ${x.note?`<small class="src" style="display:block">${esc(x.note)}</small>`:''}${x.ch.length?`<details${changed?' open':''}><summary>See the values${changed?' · choose for each figure that differs':''}</summary><ul>${x.ch.map((c,j)=>[c,j]).filter(([c])=>!c.hide).slice(0,80).map(([c,j])=>{const dif=c.old!=null&&typeof c.nw!=='object'&&String(c.old)!==String(c.nw);return `<li${c.old!=null?' class="chg"':''}>${esc(c.l)}: ${dif?`dashboard <b>${esc(String(c.old))}</b> · sheet <b>${esc(String(c.show??c.nw))}</b><span class="impdec"><button type="button" class="btn sm" data-imc="${i}:${j}" data-v="sheet" aria-pressed="${!c.skip}">Use sheet</button><button type="button" class="btn sm" data-imc="${i}:${j}" data-v="keep" aria-pressed="${!!c.skip}">Keep dashboard</button></span>`:`${c.old!=null?`${esc(String(c.old))} → `:''}<b>${esc(String(c.show??c.nw))}</b>${c.old!=null&&!dif?' <span class="src">matches</span>':''}`}</li>`}).join('')}${x.ch.length>80?`<li>…and ${x.ch.length-80} more</li>`:''}</ul></details>`:''}</div>`}).join('');
   $('#impGo').hidden=!tot;$('#impGo').textContent=`Confirm and save (${tot})`}
 function impApply(){if(!IMP)return;let n=0;const docs={},LOGI=[];
-  for(const x of IMP){if(x.err)continue;if(x.tk){if(!allowed('sites','tk-meta')){sync("Your access level can't upload tickets",'err');continue}tkSave(x.tk);n+=x.tk.length;continue}
+  for(const x of IMP){if(x.err)continue;if(x.onm&&allowed('sites','onmr-meta')){onmSave(x.onm);n+=x.onm.length}if(x.tk){if(!allowed('sites','tk-meta')){sync("Your access level can't upload tickets",'err');continue}tkSave(x.tk);n+=x.tk.length;continue}
     let nd=0;for(const c of x.ch){if(!allowed(c.col,c.id))continue;const key=c.col+'/'+c.id,o=docs[key]||(docs[key]={col:c.col,id:c.id,doc:clone(ST[c.col][c.id])});if(c.col==='days'){o.doc.m=c.m+1;o.doc.d=c.d}
       const sk=c.col==='kpis'&&c.path[0]==='a'&&c.path.length===2&&typeof c.nw!=='object';if(sk){o.doc.sv=o.doc.sv||{};o.doc.sv[c.path[1]]=c.nw}
       if(c.skip){LOGI.push({l:c.l+' · kept dashboard value',old:c.old,nw:c.old,src:'sheet '+x.name+' had '+c.nw});continue}
       let t=o.doc;for(let i=0;i<c.path.length-1;i++)t=t[c.path[i]]=t[c.path[i]]||{};t[c.path[c.path.length-1]]=c.nw;n++;
       if(c.col==='kpis'&&typeof c.nw!=='object'&&String(c.old)!==String(c.nw))LOGI.push({l:c.l,old:c.old,nw:c.nw,src:'sheet '+x.name,col:c.col,id:c.id,path:c.path});else if(c.col==='days')nd++}
     if(nd)LOGI.push({l:`${IMPN[x.type]} · ${nd} day value${nd>1?'s':''} saved`,old:null,nw:null,src:'sheet '+x.name})}
-  for(const o of Object.values(docs))put(o.col,o.id,o.doc);chLog(LOGI);IMP=null;renderImport();renderInsRec();$('#impMsg').textContent=`Saved ${n} value${n===1?'':'s'}.`;sync('Import saved')}
+  for(const o of Object.values(docs))put(o.col,o.id,o.doc);chLog(LOGI);IMP=null;renderImport();renderInsRec();$('#impMsg').textContent=`Saved ${n} value${n===1?'':'s'}.`;sync('Import saved');setTimeout(()=>{autoKpis();if(view()==='admin')renderAdminHub()},60)}
 /* paste targets */
 const TGM=[['paid',/paid\s*sales/i],['growth',/^growth/i],['churn',/^churn/i],['accr',/accrual|retail\s*revenue(?!.*warrior)/i],['otr',/\botr\b/i],['ent',/enterprise\s*revenue/i],['g6',/6g\s*upgrade|wi-?\s*fi\s*6/i],['bizi',/biz\s*24.*(instal|new)/i],['bizu',/biz\s*24.*upgrade/i],
   ['olt',/olt/i],['mttr',/mttr/i],['slow',/slow\s*treatment(?!.*repeat)/i],['pl',/^pl\b|power\s*level/i],['asd',/^asd|solved\s*duration/i],['fvr',/fvr|field\s*visit/i],['csi',/csat\s*instal/i],['cst',/csat\s*(trouble|support)/i],['cse',/csat\s*exper/i],['onuu',/onu\s*uninstall/i],['bill',/billing/i],['dis',/disable/i]];
@@ -2287,11 +2430,11 @@ function renderFile(){
 
 /* routing */
 const VIEWS=['overview','daily','import','charts','ppt','plans','support','kpi','aop','expansion','activity','records','admin','file'];
-const view=()=>{const v=location.hash.slice(1);return VIEWS.includes(v)?v:'overview'};
-function render(){if(applyCustom())renderFields();if(sb&&ME)glancePublish();let v=view();if(v==='admin'&&ROLE!=='admin'){v='overview'}
-  for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
+const view=()=>{let v=location.hash.slice(1);if(v==='import'||v==='records'){adTab=v==='import'?'up':'files';v='admin'}return VIEWS.includes(v)?v:'overview'};
+function render(){if(applyCustom())renderFields();if(sb&&ME)glancePublish();let v=view();
+  for(const x of VIEWS)$('#v-'+x).hidden=x!==v;$('#v-import').hidden=$('#v-records').hidden=true;
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(v==='ppt'?'charts':v)));document.querySelectorAll('.mnav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.mv.split(' ').includes(v)));if($('#mSheet')){$('#mSheet').hidden=true;$('#mMore').setAttribute('aria-expanded','false')}
-  ({overview:renderOverview,plans:renderPlans,daily:renderDaily,import:renderImportView,huddle:()=>{renderHuddle($('#hdBox'),'pg');renderHdList()},charts:renderCharts,ppt:renderPpt,support:renderSupport,kpi:renderKpi,aop:renderAop,expansion:renderExpansion,activity:renderActivity,records:renderRecords,admin:()=>{renderAdmin();renderChecks();renderNeeded()},file:()=>{}})[v]()}
+  ({overview:renderOverview,plans:renderPlans,daily:renderDaily,import:renderImportView,huddle:()=>{renderHuddle($('#hdBox'),'pg');renderHdList()},charts:renderCharts,ppt:renderPpt,support:renderSupport,kpi:renderKpi,aop:renderAop,expansion:renderExpansion,activity:renderActivity,records:renderRecords,admin:renderAdminHub,file:()=>{}})[v]()}
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 
 /* events */
@@ -2324,7 +2467,7 @@ $('#tkBody').onclick=e=>{const b=e.target.closest('button[data-ch]');if(b)chartA
 $('#tkFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const rows=tkParse(await f.text());e.target.value='';
   if(rows===null){$('#tkMsg').textContent="That file doesn't have the ticket columns (Ticket ID, Solved Date, Solve Dur Hr, Solved By).";return}
   if(!rows.length){$('#tkMsg').textContent='No tickets found in that file.';return}
-  const r=tkSave(rows);$('#tkMsg').textContent=`Read ${rows.length} tickets: ${r.added} new, ${rows.length-r.added} updated. ${r.total} on file.`;renderSupport()};
+  const r=tkSave(rows);setTimeout(autoKpis,60);$('#tkMsg').textContent=`Read ${rows.length} tickets: ${r.added} new, ${rows.length-r.added} updated. ${r.total} on file.`;renderSupport()};
 $('#impFile').onchange=e=>{const fs=[...e.target.files];e.target.value='';$('#impMsg').textContent='';if(fs.length)impFiles(fs)};
 $('#impGo').onclick=impApply;
 $('#tpRead').onclick=()=>{const tx=$('#tpText').value;if(!tx.trim()){$('#tpMsg').textContent='Paste the email first.';return}TGP=tgParse(tx);if(TGP.m>=0)$('#tpM').value=TGP.m;$('#tpMsg').textContent=TGP.m>=0?`Month found: ${MN[TGP.m]}`:'No month name found. Pick the month.';renderTgPaste()};
