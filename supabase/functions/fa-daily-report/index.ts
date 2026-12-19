@@ -40,15 +40,25 @@ function card(fa: string, T: any[], I: any[], A: any[], inPeriod: (b: Bs) => boo
     art: A.filter((r) => r.by === fa && inPeriod(r)).length,
   };
 }
-const block = (l: string, c: any) => `<h3 style="margin:18px 0 6px;color:#0B67B2">${l}</h3>
-<table cellpadding="6" style="border-collapse:collapse;font:14px Arial">
-<tr><td>Installations</td><td><b>${c.inst}</b> (6G plans ${c.g6i})</td></tr>
-<tr><td>6G / beacon upgrades</td><td><b>${c.bea}</b></td></tr>
-<tr><td>Tickets solved</td><td><b>${c.tk}</b> · field visits ${c.vis}</td></tr>
-<tr><td>Average solve time (field visits)</td><td><b>${fh(c.asd)}</b></td></tr>
-<tr><td>Solved within 4 hours</td><td><b>${pc(c.in4, c.tk)}</b> · over 24 hours ${c.o24}</td></tr>
-<tr><td>Splicing · drop wire / fiber changed</td><td><b>${c.dcs} · ${c.dcr}</b></td></tr>
-<tr><td>ART visits</td><td><b>${c.art}</b></td></tr></table>`;
+const LOGO = "https://kabijwe.github.io/WorldLink/assets/worldlink-logo.png";
+const row = (k: string, v: string) => `<tr><td style="padding:7px 10px;border-bottom:1px solid #E3EAF3">${k}</td><td style="padding:7px 10px;border-bottom:1px solid #E3EAF3;text-align:right;font-weight:bold">${v}</td></tr>`;
+const block = (l: string, c: any) => `<div style="font:bold 11px Arial;letter-spacing:1.2px;text-transform:uppercase;color:#0B67B2;margin:18px 0 6px">${l}</div>
+<table width="100%" cellspacing="0" style="border-collapse:collapse;font:13px Arial;color:#0A2A4F">
+<tr><td style="background:#0A2A4F;color:#fff;padding:7px 10px">Tasks completed</td><td style="background:#0A2A4F;color:#fff;padding:7px 10px;text-align:right">Count</td></tr>
+${row("New installations (6G plans)", `${c.inst} (${c.g6i})`)}${row("6G upgrades", String(c.bea))}${row("Tickets solved · field visits", `${c.tk} · ${c.vis}`)}
+${row("Average solve time (field visits)", fh(c.asd))}${row("Solved within 4 hours", pc(c.in4, c.tk))}${row("Over 24 hours", String(c.o24))}
+${row("Splicing · drop wire / fiber changed", `${c.dcs} · ${c.dcr}`)}${row("ART visits", String(c.art))}</table>`;
+const letter = (name: string, day: string, inner: string) => `<div style="background:#f3f6fa;padding:20px 0"><table align="center" width="640" cellspacing="0" style="background:#fff;border:1px solid #D5E2F0;font-family:Georgia,serif;color:#0A2A4F">
+<tr><td style="padding:22px 30px 12px"><table width="100%"><tr><td><img src="${LOGO}" alt="WorldLink" width="180"></td>
+<td style="text-align:right;font:13px Arial;line-height:1.4"><b style="font-size:15px">WorldLink Communications Ltd.</b><br><span style="color:#5F6F84">Region 7 · NBU-6 · Dadeldhura</span></td></tr></table></td></tr>
+<tr><td style="padding:0 30px"><div style="height:3px;background:#0B67B2"></div><div style="height:1px;background:#9CC3E6;margin-top:3px"></div></td></tr>
+<tr><td style="padding:8px 30px 0;font:12px Arial;color:#5F6F84;text-align:right">${day}</td></tr>
+<tr><td style="padding:6px 30px 18px"><div style="text-align:center;font:bold 20px Georgia,serif;letter-spacing:2px;text-transform:uppercase;margin:10px 0 4px">Daily Report Card</div>
+<div style="text-align:center;font:13px Arial;color:#0B67B2;margin-bottom:14px">${day}</div>
+<p style="font-size:14.5px;line-height:1.7;text-align:justify;margin:0 0 6px">Dear <b>${name}</b>, thank you for the care you bring to every home. Behind every number below is a family that stayed connected because you showed up. Here is your progress:</p>
+${inner}<p style="font:12px Arial;color:#5F6F84;margin:14px 0 0">Field visit = solved in over 20 minutes, not auto-closed by sub-TT, not Proactive 5G Upgrade.</p></td></tr>
+<tr><td style="border-top:3px solid #0B67B2;padding:10px 30px 12px;text-align:center;font:italic 13.5px Georgia,serif;color:#0B67B2">Keep inspiring the team.<br><span style="font:11px Arial;color:#5F6F84;font-style:normal">WorldLink Communications Ltd. · Region 7 · NBU-6 · Dadeldhura</span></td></tr></table></div>`;
+const niceName = (fa: string, names: any) => { const c = names?.[fa]; const n = c?.n || fa.split(/[._\s]+/).filter(Boolean).map((w: string) => w[0].toUpperCase() + w.slice(1)).join(" "); return `${c?.t || "Mr."} ${n}`; };
 
 Deno.serve(async (req) => {
   const secret = Deno.env.get("CRON_SECRET");
@@ -80,9 +90,8 @@ Deno.serve(async (req) => {
     const yd = card(fa, T, I, A, (b) => b.m === y.m && b.d === y.d);
     const mt = card(fa, T, I, A, (b) => b.m === y.m);
     const fy = card(fa, T, I, A, () => true);
-    const html = `<div style="font:14px Arial;color:#0A2A4F"><p>Hi ${fa},</p><p>Your report card from the REGION7-NBU6 dashboard.</p>
-${block(`Yesterday · ${MN[y.m]} ${y.d}`, yd)}${block(`${MN[y.m]} so far`, mt)}${block("FY 2083/84 so far", fy)}
-<p style="color:#5F6F84;font-size:12px">Field visit = solved in over 20 minutes, not auto-closed by sub-TT, not Proactive 5G Upgrade.</p></div>`;
+    const html = letter(niceName(fa, S["fa-mail"]?.names), `${MN[y.m]} ${y.d}, ${y.m >= 9 ? 2084 : 2083}`,
+      block(`Yesterday · ${MN[y.m]} ${y.d}`, yd) + block(`${MN[y.m]} so far`, mt) + block("FY 2083/84 so far", fy));
     if (!key) continue;
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
