@@ -34,7 +34,7 @@ create policy "Members read own row" on public.aop_dashboard_members for select 
  using (email = lower(coalesce(auth.jwt() ->> 'email', '')));
 
 -- Dashboard data: anyone with a level can read; writes depend on the level.
--- Technical people may only write technical documents (kpis rows whose id starts with "tech-"), support ticket uploads (sites rows whose id starts with "tk-") and notes (logs).
+-- Technical people may only write technical documents (kpis rows whose id starts with "tech-"), support ticket uploads (sites rows whose id starts with "tk-"), Achham field entries and photos (sites rows whose id starts with "achf-") and notes (logs).
 drop policy if exists "Admins manage AOP dashboard" on public.aop_dashboard_docs;
 drop policy if exists "Dashboard members read" on public.aop_dashboard_docs;
 drop policy if exists "Dashboard members write" on public.aop_dashboard_docs;
@@ -42,6 +42,6 @@ create policy "Dashboard members read" on public.aop_dashboard_docs for select t
  using (public.aop_dashboard_role() is not null);
 create policy "Dashboard members write" on public.aop_dashboard_docs for all to authenticated
  using (public.aop_dashboard_role() in ('admin','editor')
-        or (public.aop_dashboard_role() = 'technical' and ((col = 'kpis' and id like 'tech-%') or col = 'logs' or (col = 'sites' and id like 'tk-%'))))
+        or (public.aop_dashboard_role() = 'technical' and ((col = 'kpis' and id like 'tech-%') or col = 'logs' or (col = 'sites' and (id like 'tk-%' or id like 'achf-%')))))
  with check (public.aop_dashboard_role() in ('admin','editor')
-        or (public.aop_dashboard_role() = 'technical' and ((col = 'kpis' and id like 'tech-%') or col = 'logs' or (col = 'sites' and id like 'tk-%'))));
+        or (public.aop_dashboard_role() = 'technical' and ((col = 'kpis' and id like 'tech-%') or col = 'logs' or (col = 'sites' and (id like 'tk-%' or id like 'achf-%')))));
