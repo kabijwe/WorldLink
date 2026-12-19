@@ -35,7 +35,7 @@ function card(fa: string, T: any[], I: any[], A: any[], inPeriod: (b: Bs) => boo
   const i = I.filter((r) => r.by === fa && inPeriod(r));
   return {
     inst: i.length, g6i: i.filter((r) => /\b6G\b/i.test(r.plan || "")).length, bea: t.filter(isBeacon).length,
-    tk: t.length, vis: v.length, asd: avg(v.map((x) => +x.h)), in4: t.filter((x) => +x.h <= 4).length,
+    tk: t.length, vis: v.length, asd: avg(v.map((x) => +x.h)), in4: t.filter((x) => +x.h <= 2).length,
     o24: t.filter((x) => +x.h > 24).length, dcs: t.filter(isSplice).length, dcr: t.filter(isDrop).length,
     art: A.filter((r) => r.by === fa && inPeriod(r)).length,
   };
@@ -46,7 +46,7 @@ const block = (l: string, c: any) => `<div style="font:bold 11px Arial;letter-sp
 <table width="100%" cellspacing="0" style="border-collapse:collapse;font:13px Arial;color:#0A2A4F">
 <tr><td style="background:#0A2A4F;color:#fff;padding:7px 10px">Tasks completed</td><td style="background:#0A2A4F;color:#fff;padding:7px 10px;text-align:right">Count</td></tr>
 ${row("New installations (6G plans)", `${c.inst} (${c.g6i})`)}${row("6G upgrades", String(c.bea))}${row("Tickets solved · field visits", `${c.tk} · ${c.vis}`)}
-${row("Average solve time (field visits)", fh(c.asd))}${row("Solved within 4 hours", pc(c.in4, c.tk))}${row("Over 24 hours", String(c.o24))}
+${row("Average solve time (field visits)", fh(c.asd))}${row("Solved within 2 hours", pc(c.in4, c.tk))}${row("Over 24 hours", String(c.o24))}
 ${row("Splicing · drop wire / fiber changed", `${c.dcs} · ${c.dcr}`)}${row("ART visits", String(c.art))}</table>`;
 const letter = (name: string, day: string, inner: string) => `<div style="background:#f3f6fa;padding:20px 0"><table align="center" width="640" cellspacing="0" style="background:#fff;border:1px solid #D5E2F0;font-family:Georgia,serif;color:#0A2A4F">
 <tr><td style="padding:22px 30px 12px"><table width="100%"><tr><td><img src="${LOGO}" alt="WorldLink" width="180"></td>
