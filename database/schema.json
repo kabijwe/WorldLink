@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorldLink local database",
+  "version": 1,
+  "description": "Local testing schema only. Do not store confidential customer, staff, financial or operational data in this public application repository.",
+  "collections": {
+    "branches": {
+      "description": "Branch/office directory",
+      "fields": [
+        "id",
+        "code",
+        "name",
+        "region",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "staff": {
+      "description": "Non-sensitive staff test profiles only",
+      "fields": [
+        "id",
+        "displayName",
+        "branchCode",
+        "role",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "daily_reports": {
+      "description": "Daily KPI test records",
+      "fields": [
+        "id",
+        "branchCode",
+        "reportDate",
+        "metrics",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "monthly_reports": {
+      "description": "Monthly KPI test records",
+      "fields": [
+        "id",
+        "branchCode",
+        "period",
+        "metrics",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "activity_logs": {
+      "description": "Local change history",
+      "fields": [
+        "id",
+        "actorLabel",
+        "action",
+        "collection",
+        "recordId",
+        "timestamp"
+      ]
+    }
+  },
+  "backendCompatibility": {
+    "primaryKey": "id",
+    "timestamps": [
+      "createdAt",
+      "updatedAt"
+    ],
+    "futureAdapters": [
+      "supabase",
+      "postgresql"
+    ],
+    "notes": "Use explicit field mapping when connecting the existing Supabase tables. This schema does not replace the current SQL schema."
+  }
+}
