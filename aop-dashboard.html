@@ -1483,6 +1483,7 @@ const has1=(h,...n)=>n.every(x=>h.includes(x));
 let adTab=lsGet('r7adtab')||'up',adQ='',adFA='',adPer='mtd',luU='',adM=null;
 const AD_TABS=[['up','Uploads'],['emt','EMT KPI Upload'],['ins','Installations'],['tk','Field tickets'],['onm','ONM TT'],['bill','Billing'],['art','ART visits'],['crm','CRM entries'],['un','Uninstallation'],['life','Customer lifecycle'],['staff','Staff'],['fa','Report cards'],['files','Slides and files'],['acc','Access and checks']];
 let adEmtPending=null;
+let adEmtSelectedFile=null;
 const AD_EMT_PERIODS=['AS OF DATE','MONTH TILL DATE','YEAR TILL DATE'];
 const AD_EMT_SEGMENTS=['Q40','GROWTH','NEW_LOCATION','TOTAL'];
 const AD_EMT_DEFAULT_SELECTED=['New Installations','WIFI 6 New Installations','WIFI 6 Upgrade','BIZ-24 New Sales','BIZ-24 Upgrade Sales','Paid Sales','ATL Sales','BTL Sales','WIFI 6 Paid New','WIFI 6 Paid Renew','Growth','Churn','Daily Billing','PRR Count','Daily Disable','Cash Collection','OTR Revenue','Accrual Revenue','AR - Carried Forward','AR - Same Month','ARPU','Net Upsell (ARPU)','Upsell Count','Asset Recovery','Cost of Acquisition','Cost of Installation','Customer Life Time Value'];
@@ -1617,10 +1618,10 @@ async function adEmtReadFile(file){
 function renderAdEmt(){
  const host=$('#adp-emt');if(!host)return;
  const today=new Date(Date.now()+345*60000).toISOString().slice(0,10);
- host.innerHTML='<div class="card"><h2>EMT KPI Upload</h2><p class="cap">Select an EMT Excel workbook or CSV. The file is analysed automatically when selected; preview appears before you import.</p><div class="tools"><label>Choose EMT file <input class="ctl" id="adEmtFile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label><label>Report date <input class="ctl" id="adEmtDate" type="date" value="'+today+'"></label><label>Branch <input class="ctl" id="adEmtBranch" value="Region-7 NBU-6"></label><button class="btn sm" id="adEmtPreviewBtn" type="button">Preview again</button><button class="btn sm pri" id="adEmtImportBtn" type="button" disabled>Import new / changed data</button></div><p class="cap" id="adEmtStatus">No file selected. Choose an Excel or CSV file.</p><div id="adEmtPreview"></div></div><div class="card mt"><h2>EMT import history and saved KPI values</h2><p class="cap">Reports are stored by branch and report date. Re-uploading the same date updates only changed values; identical data is skipped.</p><div id="adEmtHistory"></div></div>';
+ host.innerHTML='<div class="card"><h2>EMT KPI Upload</h2><p class="cap">Select an EMT Excel workbook or CSV. The file is analysed automatically when selected; preview appears before you import.</p><div class="tools"><label>Choose EMT file <input class="ctl" id="adEmtFile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label><label>Report date <input class="ctl" id="adEmtDate" type="date" value="'+today+'"></label><label>Branch <input class="ctl" id="adEmtBranch" value="Region-7 NBU-6"></label><button class="btn sm" id="adEmtPreviewBtn" type="button">Preview again</button><button class="btn sm pri" id="adEmtImportBtn" type="button" disabled>Import new / changed data</button></div><p class="cap" id="adEmtStatus">'+(adEmtSelectedFile?'Selected file retained: '+esc(adEmtSelectedFile.name):'No file selected. Choose an Excel or CSV file.')+'</p><div id="adEmtPreview"></div></div><div class="card mt"><h2>EMT import history and saved KPI values</h2><p class="cap">Reports are stored by branch and report date. Re-uploading the same date updates only changed values; identical data is skipped.</p><div id="adEmtHistory"></div></div>';
  const file=$('#adEmtFile'),preview=$('#adEmtPreviewBtn'),save=$('#adEmtImportBtn'),status=$('#adEmtStatus');
  const previewSelected=async()=>{
-  const selected=file.files?.[0];if(!selected){adEmtPending=null;save.disabled=true;status.textContent='No file selected. Choose an Excel or CSV file.';adEmtPreview(null);return}
+  const selected=adEmtSelectedFile;if(!selected){adEmtPending=null;save.disabled=true;status.textContent='No file selected. Choose an Excel or CSV file.';adEmtPreview(null);return}
   save.disabled=true;status.textContent='Reading '+selected.name+'…';
   try{
    const sourceText=/\.xlsx?$/i.test(selected.name)?await adEmtReadFile(selected):await selected.text();
@@ -1638,7 +1639,7 @@ function renderAdEmt(){
    status.textContent='Preview ready: '+adEmtPending.kpi_count+' KPIs · '+adEmtPending.source_rows+' data rows · '+(existing?'existing report found; '+changed+' changed/new values and '+unchanged+' unchanged values.':'new report date; all values are new.')+' '+(adEmtPending.duplicate_rows||0)+' duplicate rows removed.';
   }catch(e){adEmtPending=null;save.disabled=true;adEmtPreview(null);status.textContent='Could not preview '+selected.name+': '+(e?.message||e)}
  };
- file.addEventListener('change',previewSelected);
+ file.addEventListener('change',()=>{adEmtSelectedFile=file.files?.[0]||null;previewSelected()});
  preview.onclick=previewSelected;
  save.onclick=async()=>{
   if(!adEmtPending){status.textContent='Preview a valid Excel or CSV file before importing.';return}
@@ -1646,7 +1647,7 @@ function renderAdEmt(){
   if(!date||!branch){status.textContent='Select the report date and enter the branch.';return}
   const keyPart=branch.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const id='emt-'+date+'-'+keyPart,previous=ST.sites[id]||null;
-  const selected=file.files?.[0];if(!selected){status.textContent='Choose the EMT file again before importing.';return}
+  const selected=adEmtSelectedFile;if(!selected){status.textContent='Choose the EMT file before importing.';return}
   const selectedNames=[...$('#adEmtPreview').querySelectorAll('[data-emt-select]:checked')].map(x=>x.dataset.emtSelect);
   let changed=0,unchanged=0;
   if(previous?.periods)for(const p of AD_EMT_PERIODS)for(const [k,segs] of Object.entries(adEmtPending.periods[p]||{}))for(const [seg,v] of Object.entries(segs)){const old=previous.periods?.[p]?.[k]?.[seg];if(old&&old.value===v.value&&old.raw===v.raw)unchanged++;else changed++}
