@@ -156,7 +156,7 @@ input:focus,textarea:focus,select:focus{border-color:#3b82f6;box-shadow:0 0 0 3p
  <div class="field"><label>REPORT DATE</label><input id="emtDate" type="date"></div>
  <div class="field"><label>BRANCH</label><input id="emtBranch" value="Region-7 NBU-6"></div>
 </div>
-<div class="actions"><button class="btn" id="emtPreviewBtn" type="button">Preview CSV</button><button class="btn" id="emtLoadBtn" type="button">Load KPIs for date</button><button class="btn primary" id="emtImportBtn" type="button" disabled>Import KPIs</button></div>
+<div class="actions"><button class="btn" id="emtPreviewBtn" type="button">Preview CSV</button><button class="btn" id="emtLoadBtn" type="button">Load KPIs for date</button><button class="btn primary" id="emtImportBtn" type="button" disabled>Import KPIs</button></div> <p class="desc">All source KPI values are retained by period and segment. Cash Collection remains a separate source KPI; it is not relabelled as Retail Revenue. Select a report date manually because the source CSV contains no calendar date.</p>
 <p class="status" id="emtStatus">Choose a CSV file and report date. Existing EMT data for the same date and branch will not be imported again.</p>
 <div class="detail-scroll" id="emtPreview"></div>
 <h2 style="margin-top:24px">EMT import history</h2><p class="desc">Previously imported EMT dates. Repeated imports for the same date and branch are blocked.</p>
@@ -260,6 +260,15 @@ function renderOverview(kind){
   summary=[['Period',periodLabel],['Branch',latest?.branch_name||'—'],['Indicators',Object.keys(m).filter(k=>k.endsWith('_target')&&m[k]!=null).length],['Notes',latest?.notes?'Available':'—']];
   const metricKeys=[...new Set(rows.flatMap(r=>Object.keys(r.metrics||{}).filter(k=>k.endsWith('_target')).map(k=>k.slice(0,-7))))];
   $('overviewDataTable').innerHTML=rows.length?rows.map(r=>{const m=r.metrics||{};let lastSection='';const body=metricKeys.map(k=>{const t=m[k+'_target'],v=m[k+'_actual']??m[k+'_achieved']??null,score=m[k+'_score'],label=m[k+'_label']||k.replaceAll('_',' '),section=m[k+'_section']||'Other indicators';let out='';if(section!==lastSection){out+='<tr class="section-row"><td colspan="6">'+escapeHtml(section)+'</td></tr>';lastSection=section}if((t==null||t==='')&&(v==null||v==='')&&(score==null||score===''))return out;const state=achievementState(t,v,k,label,section);const variance=state.variance===null?'—':state.variance.toLocaleString('en-IN',{maximumFractionDigits:2});const pct=score??(state.pct===null?'—':state.pct.toFixed(1)+'%');return out+'<tr><td>'+escapeHtml(label)+'</td><td>'+escapeHtml(fmtMetric(t))+'</td><td>'+escapeHtml(fmtMetric(v))+'</td><td>'+escapeHtml(String(pct))+'</td><td>'+escapeHtml(variance)+'</td><td><span class="'+state.cls+'">'+escapeHtml(state.label)+'</span></td></tr>'}).join('');return '<section class="period-report"><h3 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">'+escapeHtml(m.period_label||r.month_start)+' · '+escapeHtml(r.branch_name||'NBU-6')+'</h3><div class="detail-scroll"><table class="detail-table"><thead><tr><th>Indicator</th><th>TGT</th><th>ACH</th><th>Achievement %</th><th>Variance</th><th>Status</th></tr></thead><tbody>'+body+'</tbody></table></div>'+(r.notes?'<p class="desc">'+escapeHtml(r.notes)+'</p>':'')+'</section>'}).join(''):'<p class="desc">No '+kind+' reports saved yet.</p>';
+ }
+ if(kind==='daily'){
+  const emtRows=rows.filter(r=>r.metrics?.emt_import?.schema==='emt-v1');
+  const emtHtml=emtRows.length?'<section class="period-report"><h3>EMT KPI details · imported reports</h3>'+emtRows.map(r=>{
+   const emt=r.metrics.emt_import, periods=emt.periods||{};
+   const kpis=[...new Set(EMT_PERIODS.flatMap(p=>Object.keys(periods[p]||{})))].sort((a,b)=>a.localeCompare(b));
+   return '<p class="desc">'+escapeHtml(r.report_date)+' · '+escapeHtml(r.branch_name||'NBU-6')+' · '+escapeHtml(emt.source_file||'EMT CSV')+'</p><div class="detail-scroll"><table class="detail-table"><thead><tr><th>KPI</th><th>Period</th><th>Q40</th><th>Growth</th><th>New location</th><th>Total</th></tr></thead><tbody>'+kpis.map(k=>EMT_PERIODS.map(p=>{const v=periods[p]?.[k]||{};return '<tr><td>'+escapeHtml(k)+'</td><td>'+escapeHtml(p)+'</td>'+EMT_SEGMENTS.map(s=>'<td>'+escapeHtml(v[s]?.raw??'—')+'</td>').join('')+'</tr>'}).join('')).join('')+'</tbody></table></div>';
+  }).join('')+'</section>':'';
+  $('overviewDataTable').innerHTML+=emtHtml;
  }
  $('overviewSummary').innerHTML=summary.map(([label,value])=>'<div class="stat"><span>'+escapeHtml(label)+'</span><b>'+escapeHtml(fmtMetric(value))+'</b></div>').join('');
 }
