@@ -1523,15 +1523,23 @@ function adEmtView(id){
  host.innerHTML='<h3>'+esc(record.branch_name)+' · '+esc(record.report_date)+'</h3>';
  const body=document.createElement('div');host.appendChild(body);adEmtPreview(record,'#adEmtSavedView');
 }
+async function adEmtReadFile(file){
+ if(!/\.xlsx?$/i.test(file.name))return file.text();
+ await loadXlsx();const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];
+ const grid=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
+ const headerRow=grid.findIndex(row=>{const h=row.map(v=>String(v??'').replace(/^\uFEFF/,'').trim().toUpperCase());return ['KPIS','PERIOD','COLUMN1','!VALUE_DISPLAY'].every(x=>h.includes(x))});
+ if(headerRow<0)throw new Error('Could not find the EMT KPI header row (KPIs, PERIOD, Column1, !Value_Display).');
+ return XLSX.utils.sheet_to_csv(ws,{blankrows:false,range:headerRow});
+}
 function renderAdEmt(){
  const host=$('#adp-emt');if(!host)return;
  const today=new Date(Date.now()+345*60000).toISOString().slice(0,10);
- host.innerHTML='<div class="card"><h2>EMT KPI Upload</h2><p class="cap">Upload the original EMT Excel workbook or CSV, select its report date, preview all KPI values and import the complete data. The report date is selected manually.</p><div class="tools"><label class="btn sm pri">Choose EMT CSV<input id="adEmtFile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden></label><label>Report date <input class="ctl" id="adEmtDate" type="date" value="'+today+'"></label><label>Branch <input class="ctl" id="adEmtBranch" value="Region-7 NBU-6"></label><button class="btn sm" id="adEmtPreviewBtn" type="button">Preview CSV</button><button class="btn sm pri" id="adEmtImportBtn" type="button" disabled>Import KPIs</button></div><p class="cap" id="adEmtStatus">Choose an Excel or CSV file to begin. The original file and imported KPI values are retained in history below.</p><div id="adEmtPreview"></div></div><div class="card mt"><h2>EMT import history and saved KPI values</h2><p class="cap">Select View KPIs to display the complete saved values for that report date and branch.</p><div id="adEmtHistory"></div></div>';
+ host.innerHTML='<div class="card"><h2>EMT KPI Upload</h2><p class="cap">Upload the original EMT Excel workbook or CSV, select its report date, preview all KPI values and import the complete data. The report date is selected manually.</p><div class="tools"><label class="btn sm pri">Choose EMT Excel / CSV<input id="adEmtFile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden></label><label>Report date <input class="ctl" id="adEmtDate" type="date" value="'+today+'"></label><label>Branch <input class="ctl" id="adEmtBranch" value="Region-7 NBU-6"></label><button class="btn sm" id="adEmtPreviewBtn" type="button">Preview file</button><button class="btn sm pri" id="adEmtImportBtn" type="button" disabled>Import KPIs</button></div><p class="cap" id="adEmtStatus">Choose an Excel or CSV file to begin. The original file and imported KPI values are retained in history below.</p><div id="adEmtPreview"></div></div><div class="card mt"><h2>EMT import history and saved KPI values</h2><p class="cap">Select View KPIs to display the complete saved values for that report date and branch.</p><div id="adEmtHistory"></div></div>';
  const file=$('#adEmtFile'),preview=$('#adEmtPreviewBtn'),save=$('#adEmtImportBtn'),status=$('#adEmtStatus');
- file.onchange=()=>{adEmtPending=null;save.disabled=true;status.textContent=file.files?.[0]?'File selected. Select Preview CSV to validate the workbook.':'Choose a CSV file to begin.';adEmtPreview(null)};
+ file.onchange=()=>{adEmtPending=null;save.disabled=true;status.textContent=file.files?.[0]?'File selected. Select Preview CSV to validate the workbook.':'Choose an Excel or CSV file to begin.';adEmtPreview(null)};
  preview.onclick=async()=>{
-  const selected=file.files?.[0];if(!selected){status.textContent='Choose an EMT CSV file first.';return}
-  try{const sourceText=/\.xlsx?$/i.test(selected.name)?await xlsxToCsv(selected):await selected.text();adEmtPending=adEmtParse(sourceText,selected.name);adEmtPreview(adEmtPending);save.disabled=false;status.textContent='File validated: '+adEmtPending.kpi_count+' KPIs and '+adEmtPending.source_rows+' rows. Review the table before importing.'}
+  const selected=file.files?.[0];if(!selected){status.textContent='Choose an EMT Excel or CSV file first.';return}
+  try{const sourceText=/\.xlsx?$/i.test(selected.name)?await adEmtReadFile(selected):await selected.text();adEmtPending=adEmtParse(sourceText,selected.name);adEmtPreview(adEmtPending);save.disabled=false;status.textContent='File validated: '+adEmtPending.kpi_count+' KPIs and '+adEmtPending.source_rows+' rows. Review the table before importing.'}
   catch(e){adEmtPending=null;save.disabled=true;adEmtPreview(null);status.textContent='File validation failed: '+e.message}
  };
  save.onclick=async()=>{
