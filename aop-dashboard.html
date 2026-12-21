@@ -1566,8 +1566,8 @@ function adEmtConnect(record,selectedNames){
     list.push({k:key,l:kpi,c:cfg.cat||'ops',f:'m',d:cfg.dir||'up',u:cfg.unit||undefined,w:0});added++;
    }
    doc.a=doc.a||{};doc.emt_source=doc.emt_source||{};
-   const marker=doc.emt_source[key],current=doc.a[key];
-   if(current==null||marker&&current===marker.value){doc.a[key]=value;doc.emt_source[key]={value,report_date:record.report_date,period:'MONTH TILL DATE',segment:'TOTAL'};connected++;monthChanged=true}
+   const marker=doc.emt_source[key],current=doc.a[key],currentUse=doc.use?.[key];
+   if((current==null&&!currentUse)||(marker&&current===marker.value&&(!currentUse||currentUse==='sheet'))){doc.a[key]=value;doc.sv=doc.sv||{};doc.use=doc.use||{};doc.sv[key]=value;doc.use[key]='sheet';doc.emt_source[key]={value,report_date:record.report_date,period:'MONTH TILL DATE',segment:'TOTAL'};connected++;monthChanged=true}
    else conflicts++;
   }
   if(cfg.daily){
