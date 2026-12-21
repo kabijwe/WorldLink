@@ -103,7 +103,7 @@ input:focus,textarea:focus,select:focus{border-color:#3b82f6;box-shadow:0 0 0 3p
 </section>
 <section id="dashboard" class="hidden">
 <div class="stats"><div class="stat"><b id="dailyCount">—</b><span>Daily reports loaded</span></div><div class="stat"><b id="monthlyCount">—</b><span>Monthly / quarterly / yearly reports loaded</span></div><div class="stat"><b id="adminEmail">—</b><span>Signed-in administrator</span></div></div>
-<nav class="tabs"><button class="btn tab" data-tab="overview" aria-selected="true">Overview</button><a class="btn" href="./data-entry.html">＋ Data Update Portal (Daily / Monthly / Quarterly / Yearly)</a><button class="btn tab" data-tab="history" aria-selected="false">Report history</button><button class="btn tab" data-tab="calculator" aria-selected="false">Discount calculator</button><button class="btn" id="refreshBtn">↻ Refresh</button><button class="btn" id="logoutBtn">Sign out</button></nav>
+<nav class="tabs"><button class="btn tab" data-tab="overview" aria-selected="true">Overview</button><a class="btn" href="./data-entry.html">＋ Data Update Portal (Daily / Monthly / Quarterly / Yearly)</a><button class="btn tab" data-tab="emt" aria-selected="false">EMT KPI Upload</button><button class="btn tab" data-tab="history" aria-selected="false">Report history</button><button class="btn tab" data-tab="calculator" aria-selected="false">Discount calculator</button><button class="btn" id="refreshBtn">↻ Refresh</button><button class="btn" id="logoutBtn">Sign out</button></nav>
 <section id="overviewView" class="panel">
 <h2 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">Region 7 · NBU-6 Performance Overview</h2>
 <p class="desc">Choose a reporting period to view saved figures. Target achievement is colour-marked; no charts are displayed.</p>
@@ -147,6 +147,20 @@ input:focus,textarea:focus,select:focus{border-color:#3b82f6;box-shadow:0 0 0 3p
 <div class="field wide"><label>REVENUE SCORECARD · MANGSIR 2082–83</label><div class="desc">Target and actual values from the supplied monthly report. Achievement is calculated automatically.</div><div id="monthlyRevenueScorecard" class="records"></div></div>
 <div class="field wide"><label>MONTHLY REVIEW / NOTES</label><textarea id="mNotes" placeholder="Performance review, gaps, action plan..."></textarea></div>
 </div><div class="actions"><button class="btn primary" id="saveMonthly">Save monthly report</button></div><p class="status" id="monthlyStatus"></p>
+</section>
+<section id="emtView" class="panel hidden">
+<h2>EMT KPI CSV Upload</h2>
+<p class="desc">Upload the EMT export, select its report date, preview all source KPIs and import them into the daily KPI record. The source CSV does not contain a calendar date, so the date must be selected here.</p>
+<div class="grid">
+ <div class="field"><label>EMT CSV FILE</label><input id="emtFile" type="file" accept=".csv,text/csv"></div>
+ <div class="field"><label>REPORT DATE</label><input id="emtDate" type="date"></div>
+ <div class="field"><label>BRANCH</label><input id="emtBranch" value="Region-7 NBU-6"></div>
+</div>
+<div class="actions"><button class="btn" id="emtPreviewBtn" type="button">Preview CSV</button><button class="btn primary" id="emtImportBtn" type="button" disabled>Import KPIs</button></div>
+<p class="status" id="emtStatus">Choose a CSV file and report date. Existing EMT data for the same date and branch will not be imported again.</p>
+<div class="detail-scroll" id="emtPreview"></div>
+<h2 style="margin-top:24px">EMT import history</h2><p class="desc">Previously imported EMT dates. Repeated imports for the same date and branch are blocked.</p>
+<div class="records" id="emtHistory"><p class="desc">No EMT imports loaded.</p></div>
 </section>
 <section id="historyView" class="panel hidden"><h2>Saved branch reports</h2><p class="desc">Private administrator view · Daily and monthly records saved in Supabase. This information is not displayed on the public staff rate calculator.</p><div class="records" id="records"></div></section>
 <section id="calculatorView" class="panel hidden" style="padding:0;overflow:hidden"><iframe src="./admin-calculator.html" title="WorldLink discounted rate calculator" style="display:block;width:100%;height:1800px;border:0;background:#090909" loading="lazy"></iframe></section>
@@ -217,7 +231,7 @@ async function login(){
  if(pe||!profile||!profile.is_active){await client.auth.signOut();status('loginStatus','This account is not an active WorldLink administrator. Check the admin registration SQL.','error');return}
  $('adminEmail').textContent=data.user.email;show('loginPanel',false);show('dashboard',true);setTab('overview');await refresh();
 }
-function setTab(tab){activeTab=tab;['overview','history','calculator'].forEach(t=>{ $(t+'View').classList.toggle('hidden',t!==tab);document.querySelector('[data-tab="'+t+'"]').setAttribute('aria-selected',String(t===tab));});$('dailyView').classList.add('hidden');$('monthlyView').classList.add('hidden');}
+function setTab(tab){activeTab=tab;['overview','emt','history','calculator'].forEach(t=>{ $(t+'View').classList.toggle('hidden',t!==tab);document.querySelector('[data-tab="'+t+'"]').setAttribute('aria-selected',String(t===tab));});$('dailyView').classList.add('hidden');$('monthlyView').classList.add('hidden');if(tab==='emt')renderEmtHistory();}
 
 let activeOverview='daily';
 function fmtMetric(v){if(v===null||v===undefined||v==='')return '—';if(typeof v==='string'&&!/^-?\d+(\.\d+)?$/.test(v))return v;return Number(v).toLocaleString('en-IN',{maximumFractionDigits:2})}
@@ -268,6 +282,61 @@ async function refresh(){
  const all=[...d.data.map(x=>({kind:'Daily',date:x.report_date,branch:x.branch_name,metrics:x.metrics,notes:x.notes})),...records].sort((x,y)=>y.date.localeCompare(x.date)).slice(0,100);
  $('records').innerHTML=all.length?all.map(x=>'<article class="record"><strong>'+escapeHtml(x.kind)+' · '+escapeHtml(x.date)+' · '+escapeHtml(x.branch||'NBU-6')+'</strong><small>'+Object.entries(x.metrics||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>escapeHtml(k.replaceAll('_',' '))+': '+escapeHtml(String(v))).join(' · ')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''):'<p class="desc">No reports saved yet.</p>';
 }function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// EMT CSV ingestion: preserve all KPI / period / segment values in the existing JSON metrics column.
+let pendingEmtImport=null;
+const EMT_PERIODS=['AS OF DATE','MONTH TILL DATE','YEAR TILL DATE'];
+const EMT_SEGMENTS=['Q40','GROWTH','NEW_LOCATION','TOTAL'];
+function parseCsvRows(input){
+ const text=String(input||'').replace(/^\\uFEFF/,'');const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}
+ else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='\\n'){row.push(cell.replace(/\\r$/,''));rows.push(row);row=[];cell=''}else cell+=c}
+ if(cell.length||row.length){row.push(cell.replace(/\\r$/,''));rows.push(row)}return rows;
+}
+function parseEmtCsv(input,fileName){
+ const rows=parseCsvRows(input);if(rows.length<2)throw new Error('The CSV is empty or has no data rows.');
+ const headers=rows[0].map(x=>x.trim());const ix={kpi:headers.indexOf('KPIs'),period:headers.indexOf('PERIOD'),segment:headers.indexOf('Column1'),value:headers.indexOf('!Value_Display')};
+ if(Object.values(ix).some(v=>v<0))throw new Error('Expected columns: KPIs, PERIOD, Column1 and !Value_Display.');
+ const periods={};const kpis=new Set();let sourceRows=0;
+ for(const row of rows.slice(1)){if(!row||row.every(v=>String(v||'').trim()===''))continue;
+  const kpi=String(row[ix.kpi]||'').trim(),period=String(row[ix.period]||'').trim().toUpperCase(),segment=String(row[ix.segment]||'').trim().toUpperCase(),raw=String(row[ix.value]??'').trim();
+  if(!kpi)continue;if(!EMT_PERIODS.includes(period))throw new Error('Unsupported period "'+period+'" for KPI '+kpi+'.');if(!EMT_SEGMENTS.includes(segment))throw new Error('Unsupported segment "'+segment+'" for KPI '+kpi+'.');
+  periods[period]??={};periods[period][kpi]??={};if(periods[period][kpi][segment])throw new Error('Duplicate source row: '+kpi+' / '+period+' / '+segment+'.');
+  periods[period][kpi][segment]={raw,value:parseMetric(raw)};kpis.add(kpi);sourceRows++;
+ }
+ if(!sourceRows)throw new Error('No KPI data rows were found.');
+ for(const p of EMT_PERIODS)if(!periods[p])throw new Error('Missing period: '+p+'.');
+ return {schema:'emt-v1',source_file:fileName,source_rows:sourceRows,kpi_count:kpis.size,periods};
+}
+function renderEmtPreview(data){
+ const host=$('emtPreview');if(!data){host.innerHTML='';return}
+ const names=[...new Set(EMT_PERIODS.flatMap(p=>Object.keys(data.periods[p]||{})))].sort((a,b)=>a.localeCompare(b));
+ const cells=(p,k)=>EMT_SEGMENTS.map(seg=>{const v=data.periods[p]?.[k]?.[seg];return '<span><b>'+escapeHtml(seg.replace('_',' '))+':</b> '+escapeHtml(v?.raw??'—')+'</span>'}).join('<br>');
+ host.innerHTML='<p class="desc">Validated '+data.kpi_count+' KPIs · '+data.source_rows+' source rows · '+escapeHtml(data.source_file)+'</p><table class="detail-table"><thead><tr><th>KPI</th>'+EMT_PERIODS.map(p=>'<th>'+escapeHtml(p)+'</th>').join('')+'</tr></thead><tbody>'+names.map(k=>'<tr><td>'+escapeHtml(k)+'</td>'+EMT_PERIODS.map(p=>'<td>'+cells(p,k)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+async function previewEmtFile(){
+ const file=$('emtFile').files?.[0];if(!file){status('emtStatus','Choose an EMT CSV file first.','error');return}
+ try{const parsed=parseEmtCsv(await file.text(),file.name);pendingEmtImport=parsed;renderEmtPreview(parsed);$('emtImportBtn').disabled=false;status('emtStatus','CSV validated. Select the report date and import when ready.','ok')}
+ catch(e){pendingEmtImport=null;$('emtImportBtn').disabled=true;renderEmtPreview(null);status('emtStatus','CSV validation failed: '+e.message,'error')}
+}
+async function importEmtKpis(){
+ if(!pendingEmtImport){status('emtStatus','Preview a valid CSV before importing.','error');return}
+ const date=$('emtDate').value,branch=$('emtBranch').value.trim();if(!date||!branch){status('emtStatus','Select the report date and enter the branch.','error');return}
+ const btn=$('emtImportBtn');btn.disabled=true;
+ try{
+  const {data,error}=await client.from('daily_branch_reports').select('id,metrics').eq('report_date',date).eq('branch_name',branch).order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  const existing=(data||[]).find(r=>r.metrics?.emt_import?.schema==='emt-v1');
+  if(existing)throw new Error('EMT data is already imported for '+date+' · '+branch+'. Duplicate import was blocked.');
+  const target=(data||[])[0];const emt={...pendingEmtImport,report_date:date,branch_name:branch,imported_at:new Date().toISOString()};
+  if(target){const metrics={...(target.metrics||{}),emt_import:emt};const result=await client.from('daily_branch_reports').update({metrics}).eq('id',target.id);if(result.error)throw result.error}
+  else{const result=await client.from('daily_branch_reports').insert({report_date:date,branch_name:branch,metrics:{emt_import:emt},notes:'EMT KPI CSV import · '+pendingEmtImport.source_file});if(result.error)throw result.error}
+  pendingEmtImport=null;$('emtImportBtn').disabled=true;status('emtStatus','Imported '+emt.kpi_count+' EMT KPIs ('+emt.source_rows+' source rows) for '+date+'.','ok');await refresh();renderEmtHistory();
+ }catch(e){status('emtStatus','Import not completed: '+(e.message||String(e)),'error');btn.disabled=false}
+}
+function renderEmtHistory(){
+ const host=$('emtHistory');if(!host)return;const rows=(window.wlOverviewData?.daily||[]).filter(r=>r.metrics?.emt_import?.schema==='emt-v1');
+ host.innerHTML=rows.length?rows.map(r=>{const x=r.metrics.emt_import;return '<article class="record"><strong>'+escapeHtml(r.report_date)+' · '+escapeHtml(r.branch_name||'NBU-6')+'</strong><small>'+escapeHtml(x.kpi_count)+' KPIs · '+escapeHtml(x.source_rows)+' source rows · '+escapeHtml(x.source_file||'CSV')+'</small><small>Imported '+escapeHtml(x.imported_at||'—')+'</small></article>'}).join(''):'<p class="desc">No EMT imports found in the loaded daily report history.</p>';
+}
 async function saveDaily(){
  const metrics={installation:number('dInstallation'),growth:number('dGrowth'),art:number('dArt'),crm:number('dCrm'),biz:number('dBiz'),opportunity:number('dOpportunity'),paid_sales:number('dPaidSales'),churn:number('dChurn'),olt_uptime:number('dOlt'),mttr:number('dMttr'),retail_revenue_npr:number('dRetail'),enterprise_revenue_npr:number('dEnterprise')};
  const {error}=await client.from('daily_branch_reports').insert({report_date:$('dDate').value,branch_name:$('dBranch').value.trim()||null,metrics,notes:$('dNotes').value.trim()||null});
@@ -280,7 +349,7 @@ async function saveMonthly(){
  const {error}=await client.from('monthly_performance').insert({month_start:month+'-01',branch_name:$('mBranch').value.trim()||null,metrics,notes:$('mNotes').value.trim()||null});
  status('monthlyStatus',error?error.message:'Monthly report saved successfully.',''+(error?'error':'ok'));if(!error)await refresh();
 }
-$('connectBtn').addEventListener('click',connect);$('loginBtn').addEventListener('click',login);$('saveDaily').addEventListener('click',saveDaily);$('saveMonthly').addEventListener('click',saveMonthly);$('refreshBtn').addEventListener('click',refresh);$('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();show('dashboard',false);show('loginPanel',true)});
+$('emtPreviewBtn').addEventListener('click',previewEmtFile);$('emtImportBtn').addEventListener('click',importEmtKpis);$('emtDate').value=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);$('connectBtn').addEventListener('click',connect);$('loginBtn').addEventListener('click',login);$('saveDaily').addEventListener('click',saveDaily);$('saveMonthly').addEventListener('click',saveMonthly);$('refreshBtn').addEventListener('click',refresh);$('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();show('dashboard',false);show('loginPanel',true)});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));document.querySelectorAll('[data-overview]').forEach(b=>b.addEventListener('click',()=>renderOverview(b.dataset.overview)));
 renderMonthlyKpis();
 (function init(){const url='https://fzdjlqbepokbnubfjyni.supabase.co';const key='sb_publishable_E5pCX3rQfuDW8zjEfZnsfA_NL-HyPp-';$('projectUrl').value=url;$('publicKey').value=key;client=window.supabase.createClient(url,key);show('setupPanel',false);show('loginPanel',true);client.auth.getSession().then(async({data})=>{if(data.session){$('email').value=data.session.user.email||'';const {data:profile,error}=await client.from('worldlink_admins').select('role,is_active').eq('user_id',data.session.user.id).maybeSingle();if(error||!profile||!profile.is_active){await client.auth.signOut();status('loginStatus','Your saved session is not authorized as an active administrator. Please sign in again.','error');return}$('adminEmail').textContent=data.session.user.email||'Administrator';show('loginPanel',false);show('dashboard',true);setTab('overview');await refresh()}})})();
