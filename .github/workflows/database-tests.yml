@@ -1,0 +1,27 @@
+name: WorldLink database tests
+
+on:
+  push:
+    branches: ["feature/git-local-database"]
+    paths:
+      - "database/**"
+      - ".github/workflows/database-tests.yml"
+  pull_request:
+    paths:
+      - "database/**"
+      - ".github/workflows/database-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  database-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run local database tests
+        run: node --test database/local-db.test.mjs

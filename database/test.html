@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WorldLink Local Database Test</title>
+<style>
+:root{color-scheme:light;font:16px system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+body{max-width:820px;margin:32px auto;padding:0 18px}
+main{background:white;border:1px solid #dce2e8;border-radius:12px;padding:24px}
+h1{margin-top:0;font-size:1.5rem}p{line-height:1.5;color:#52606d}
+button{border:0;border-radius:7px;padding:10px 16px;background:#d92332;color:white;font-weight:600;cursor:pointer}
+pre{background:#101820;color:#e7eef5;border-radius:8px;padding:16px;overflow:auto;min-height:120px}
+.note{border-left:4px solid #e39a25;padding:10px 14px;background:#fff8e8}
+</style>
+</head>
+<body><main>
+<h1>WorldLink · Local Database Test</h1>
+<p>Runs in this browser only. The test records are synthetic and stored in localStorage.</p>
+<p class="note"><strong>Important:</strong> This is a local development test, not a shared or encrypted production database. Do not enter real staff, customer, financial or operational information.</p>
+<button id="run">Run database self-tests</button>
+<pre id="output" aria-live="polite">Ready. Click the button to test persistence, CRUD, backup/restore and validation.</pre>
+</main>
+<script type="module">
+import { createLocalDatabase } from "./local-db.js";
+const output = document.querySelector("#output");
+document.querySelector("#run").addEventListener("click", () => {
+  const lines = [];
+  const assert = (condition, label) => { if (!condition) throw new Error("FAIL: " + label); lines.push("PASS: " + label); };
+  try {
+    const key = "worldlink.database.selftest";
+    const storage = {
+      data: new Map(),
+      getItem(k) { return this.data.get(k) ?? null; },
+      setItem(k,v) { this.data.set(k,v); },
+      removeItem(k) { this.data.delete(k); }
+    };
+    const db = createLocalDatabase({ storage, key });
+    assert(db.collections.length === 5, "initialises five collections");
+    db.insert("branches", { id:"TEST", name:"Synthetic branch" });
+    assert(createLocalDatabase({ storage, key }).get("branches","TEST").name === "Synthetic branch", "persists across adapter instances");
+    db.insert("daily_reports", { id:"R-TEST", reportDate:"2026-12-20", metrics:{ paidSales:3 } });
+    assert(db.update("daily_reports","R-TEST",{ notes:"test update" }).notes === "test update", "updates a record");
+    assert(db.list("daily_reports").length === 1, "lists records");
+    const backup = db.exportData();
+    db.reset();
+    db.importData(backup);
+    assert(db.get("daily_reports","R-TEST") !== null, "exports and restores JSON backup");
+    db.importData({ meta:{version:1}, collections:{ branches:[{id:"TEST2",name:"Merged"}] } }, "merge");
+    assert(db.get("branches","TEST2") !== null, "merges imported records");
+    let duplicateRejected = false;
+    try { db.insert("branches",{id:"TEST",name:"Duplicate"}); } catch { duplicateRejected = true; }
+    assert(duplicateRejected, "rejects duplicate IDs");
+    let unknownRejected = false;
+    try { db.list("unknown"); } catch { unknownRejected = true; }
+    assert(unknownRejected, "rejects unknown collections");
+    output.textContent = lines.join("\n") + "\n\nAll " + lines.length + " checks passed.";
+  } catch (error) {
+    output.textContent = lines.join("\n") + "\n\n" + error.message;
+  }
+});
+</script>
+</body></html>
