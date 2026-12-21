@@ -1518,6 +1518,15 @@ const AD_EMT_KPI_MAP={
  'catchup run rate':{key:'emt_catchup_run_rate',cat:'sales'}
 };
 let adEmtWorkbookMeta={sheets:[],filters:[]};
+const adEmtNormBranch=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function adEmtFindExisting(date,branch){
+ const target=adEmtNormBranch(branch);
+ for(const [id,v] of Object.entries(ST.sites||{})){
+  if(!id.startsWith('emt-')||v?.schema!=='emt-v1'||String(v.report_date)!==String(date))continue;
+  if(adEmtNormBranch(v.branch_name)===target||adEmtNormBranch(id.split('-').slice(3).join(''))===target)return{id,record:v};
+ }
+ return null;
+}
 function adEmtParse(input,fileName){
  const rows=parseCSV(String(input||'').replace(/^\uFEFF/,'')).filter(r=>r.some(v=>String(v||'').trim()));
  if(rows.length<2)throw new Error('The file is empty or has no data rows.');
@@ -1619,7 +1628,7 @@ function renderAdEmt(){
    const filters=(adEmtWorkbookMeta.filters||[]).flat().join(' ').toUpperCase();
    if(/YESTERDAY/.test(filters)){const d=new Date(Date.now()+345*60000);d.setUTCDate(d.getUTCDate()-1);$('#adEmtDate').value=d.toISOString().slice(0,10)}
    const branchMatch=filters.match(/BRANCH_NAME\s+IS\s+([A-Z0-9 _-]+)/);if(branchMatch&&branchMatch[1].trim())$('#adEmtBranch').value=branchMatch[1].trim();
-   const date=$('#adEmtDate').value,branch=$('#adEmtBranch').value.trim(),keyPart=branch.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),id='emt-'+date+'-'+keyPart,existing=ST.sites[id];
+   const date=$('#adEmtDate').value,branch=$('#adEmtBranch').value.trim(),keyPart=branch.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),match=adEmtFindExisting(date,branch),id=match?.id||('emt-'+date+'-'+keyPart),existing=match?.record||null;
    adEmtPending.report_date=date;adEmtPending.branch_name=branch;adEmtPending.id=id;
    let changed=0,unchanged=0;
    if(existing?.periods)for(const p of AD_EMT_PERIODS)for(const [k,segs] of Object.entries(adEmtPending.periods[p]||{}))for(const [seg,v] of Object.entries(segs)){const old=existing.periods?.[p]?.[k]?.[seg];if(old&&old.value===v.value&&old.raw===v.raw)unchanged++;else changed++}
