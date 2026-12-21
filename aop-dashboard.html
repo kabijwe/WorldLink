@@ -1555,7 +1555,7 @@ function adEmtPreview(data,target='adEmtPreview'){
 function adEmtConnect(record,selectedNames){
  const bs=adToBs(record.report_date);if(!bs)throw new Error('The report date is outside the dashboard financial year, so it cannot be connected to a dashboard month.');
  const m=bs.m,monthId=mid(m),doc=clone(ST.kpis[monthId]),dayId=did(m,bs.d),dayDoc=clone(ST.days[dayId]),custom=clone(ST.kpis.custom),list=Array.isArray(custom.list)?custom.list:[],selected=new Set(selectedNames.map(x=>String(x).toLowerCase()));
- let connected=0,conflicts=0,added=0;
+ let connected=0,conflicts=0,added=0,monthChanged=false,dayChanged=false;
  for(const name of selectedNames){
   const kpi=String(name),cfg=AD_EMT_KPI_MAP[kpi.toLowerCase()]||{key:'emt_'+kpi.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''),cat:/revenue|collection|cost|arpu|asset recovery|lifetime value/i.test(kpi)?'revenue':/sales|install|growth|churn|wifi|biz|upsell/i.test(kpi)?'sales':'ops'};
   const monthly=record.periods?.['MONTH TILL DATE']?.[kpi]?.TOTAL;
@@ -1567,20 +1567,20 @@ function adEmtConnect(record,selectedNames){
    }
    doc.a=doc.a||{};doc.emt_source=doc.emt_source||{};
    const marker=doc.emt_source[key],current=doc.a[key];
-   if(current==null||marker&&current===marker.value){doc.a[key]=value;doc.emt_source[key]={value,report_date:record.report_date,period:'MONTH TILL DATE',segment:'TOTAL'};connected++}
+   if(current==null||marker&&current===marker.value){doc.a[key]=value;doc.emt_source[key]={value,report_date:record.report_date,period:'MONTH TILL DATE',segment:'TOTAL'};connected++;monthChanged=true}
    else conflicts++;
   }
   if(cfg.daily){
    const daily=record.periods?.['AS OF DATE']?.[kpi]?.TOTAL?.value;
    if(daily!=null){
     dayDoc.emt_source=dayDoc.emt_source||{};const marker=dayDoc.emt_source[cfg.daily],current=dayDoc[cfg.daily];
-    if(current==null||marker!=null&&current===marker){dayDoc[cfg.daily]=daily;dayDoc.emt_source[cfg.daily]=daily;connected++}else conflicts++;
+    if(current==null||marker!=null&&current===marker){dayDoc[cfg.daily]=daily;dayDoc.emt_source[cfg.daily]=daily;connected++;dayChanged=true}else conflicts++;
    }
   }
  }
  if(added)put('kpis','custom',{list});
- if(connected||conflicts)put('kpis',monthId,doc);
- if(Object.keys(dayDoc).length)put('days',dayId,dayDoc);
+ if(monthChanged)put('kpis',monthId,doc);
+ if(dayChanged)put('days',dayId,dayDoc);
  return{month:MN[m],day:bs.d,connected,conflicts,added};
 }
 function adEmtHistory(){
