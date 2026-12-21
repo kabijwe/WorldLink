@@ -1488,47 +1488,53 @@ const AD_EMT_SEGMENTS=['Q40','GROWTH','NEW_LOCATION','TOTAL'];
 function adEmtParse(input,fileName){
  const rows=parseCSV(String(input||'').replace(/^\uFEFF/,'')).filter(r=>r.some(v=>String(v||'').trim()));
  if(rows.length<2)throw new Error('The CSV is empty or has no data rows.');
- const headers=rows[0].map(v=>String(v).trim()),ix={kpi:headers.indexOf('KPIs'),period:headers.indexOf('PERIOD'),segment:headers.indexOf('Column1'),value:headers.indexOf('!Value_Display')};
- if(Object.values(ix).some(v=>v<0))throw new Error('Expected columns: KPIs, PERIOD, Column1 and !Value_Display.');
+ const norm=v=>String(v??'').replace(/^\uFEFF/,'').trim().toUpperCase();
+ const headers=rows[0].map(norm),ix={kpi:headers.indexOf('KPIS'),period:headers.indexOf('PERIOD'),segment:headers.indexOf('COLUMN1'),value:headers.indexOf('!VALUE_DISPLAY')};
+ if(Object.values(ix).some(v=>v<0))throw new Error('Required headers were not found. Expected KPIs, PERIOD, Column1 and !Value_Display. Found: '+rows[0].map(v=>String(v).trim()).join(', '));
  const periods={},kpis=new Set();let sourceRows=0;
  for(const row of rows.slice(1)){
-  const kpi=String(row[ix.kpi]||'').trim(),period=String(row[ix.period]||'').trim().toUpperCase(),segment=String(row[ix.segment]||'').trim().toUpperCase(),raw=String(row[ix.value]??'').trim();
+  const kpi=String(row[ix.kpi]||'').trim(),period=norm(row[ix.period]),segment=norm(row[ix.segment]),raw=String(row[ix.value]??'').trim();
   if(!kpi)continue;
   if(!AD_EMT_PERIODS.includes(period))throw new Error('Unsupported period "'+period+'" for KPI '+kpi+'.');
   if(!AD_EMT_SEGMENTS.includes(segment))throw new Error('Unsupported segment "'+segment+'" for KPI '+kpi+'.');
   periods[period]??={};periods[period][kpi]??={};
-  if(periods[period][kpi][segment])throw new Error('Duplicate source row: '+kpi+' / '+period+' / '+segment+'.');
-  const numeric=raw===''?null:Number(raw.replace(/,/g,'').replace(/%$/,''));
-  periods[period][kpi][segment]={raw,value:Number.isFinite(numeric)?numeric:null};
+  if(Object.prototype.hasOwnProperty.call(periods[period][kpi],segment))throw new Error('Duplicate source row: '+kpi+' / '+period+' / '+segment+'.');
+  const cleaned=raw.replace(/,/g,'').replace(/%$/,'').trim(),numeric=cleaned===''?null:Number(cleaned);
+  periods[period][kpi][segment]={raw,value:cleaned!==''&&Number.isFinite(numeric)?numeric:null};
   kpis.add(kpi);sourceRows++;
  }
- if(!sourceRows)throw new Error('No KPI data rows were found.');
+ if(!sourceRows)throw new Error('No KPI data rows were found. Check the CSV delimiter and header row.');
  for(const p of AD_EMT_PERIODS)if(!periods[p])throw new Error('Missing period: '+p+'.');
  return {schema:'emt-v1',source_file:fileName,source_rows:sourceRows,kpi_count:kpis.size,periods};
 }
 function adEmtPreview(data,target='adEmtPreview'){
  const host=$(target);if(!host)return;if(!data){host.innerHTML='';return}
- const names=[...new Set(AD_EMT_PERIODS.flatMap(p=>Object.keys(data.periods[p]||{})))].sort((a,b)=>a.localeCompare(b));
- const cells=(p,k)=>AD_EMT_SEGMENTS.map(seg=>{const v=data.periods[p]?.[k]?.[seg];return '<span><b>'+esc(seg)+':</b> '+esc(v?.raw??'—')+'</span>'}).join('<br>');
- host.innerHTML='<p class="cap">Validated '+data.kpi_count+' KPIs · '+data.source_rows+' source rows · '+esc(data.source_file)+'</p><div class="scroll"><table class="ctab"><thead><tr><th>KPI</th>'+AD_EMT_PERIODS.map(p=>'<th>'+esc(p)+'</th>').join('')+'</tr></thead><tbody>'+names.map(k=>'<tr><td>'+esc(k)+'</td>'+AD_EMT_PERIODS.map(p=>'<td>'+cells(p,k)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ const names=[...new Set(AD_EMT_PERIODS.flatMap(p=>Object.keys(data.periods?.[p]||{})))].sort((a,b)=>a.localeCompare(b));
+ const cells=(p,k)=>AD_EMT_SEGMENTS.map(seg=>{const v=data.periods?.[p]?.[k]?.[seg];return '<span><b>'+esc(seg)+':</b> '+esc(v?.raw??'—')+'</span>'}).join('<br>');
+ host.innerHTML='<p class="cap">Showing '+names.length+' KPIs · '+data.source_rows+' source rows · '+esc(data.source_file||'Saved EMT data')+'</p><div class="scroll"><table class="ctab"><thead><tr><th>KPI</th>'+AD_EMT_PERIODS.map(p=>'<th>'+esc(p)+'</th>').join('')+'</tr></thead><tbody>'+names.map(k=>'<tr><td>'+esc(k)+'</td>'+AD_EMT_PERIODS.map(p=>'<td>'+cells(p,k)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
 function adEmtHistory(){
  const host=$('#adEmtHistory');if(!host)return;
  const rows=Object.entries(ST.sites).filter(([id,v])=>id.startsWith('emt-')&&v?.schema==='emt-v1').map(([id,v])=>({id,...v})).sort((a,b)=>String(b.report_date).localeCompare(String(a.report_date)));
- host.innerHTML=rows.length?'<div class="scroll"><table class="ctab"><thead><tr><th>Report date</th><th>Branch</th><th>KPIs</th><th>Source rows</th><th>File</th><th>Imported</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.report_date)+'</td><td>'+esc(r.branch_name)+'</td><td>'+esc(r.kpi_count)+'</td><td>'+esc(r.source_rows)+'</td><td>'+esc(r.source_file)+'</td><td>'+esc(r.imported_at?new Date(r.imported_at).toLocaleString():'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="empty-s">No EMT KPI files imported yet.</p>';
+ host.innerHTML=rows.length?'<div class="scroll"><table class="ctab"><thead><tr><th>Report date</th><th>Branch</th><th>KPIs</th><th>Source rows</th><th>File</th><th>Imported</th><th>Data</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.report_date)+'</td><td>'+esc(r.branch_name)+'</td><td>'+esc(r.kpi_count)+'</td><td>'+esc(r.source_rows)+'</td><td>'+esc(r.source_file)+'</td><td>'+esc(r.imported_at?new Date(r.imported_at).toLocaleString():'—')+'</td><td><button class="btn sm" type="button" data-emt-view="'+esc(r.id)+'">View KPIs</button></td></tr>').join('')+'</tbody></table></div><div id="adEmtSavedView" class="mt"></div>':'<p class="empty-s">No EMT KPI files imported yet.</p>';
+}
+function adEmtView(id){
+ const record=ST.sites[id],host=$('#adEmtSavedView');if(!record||record.schema!=='emt-v1'||!host)return;
+ host.innerHTML='<h3>'+esc(record.branch_name)+' · '+esc(record.report_date)+'</h3>';
+ const body=document.createElement('div');host.appendChild(body);adEmtPreview(record,'#adEmtSavedView');
 }
 function renderAdEmt(){
  const host=$('#adp-emt');if(!host)return;
  const today=new Date(Date.now()+345*60000).toISOString().slice(0,10);
- host.innerHTML='<div class="card"><h2>EMT KPI CSV Upload</h2><p class="cap">Upload the EMT export, select its report date, preview the KPI values and save the complete source data. The source CSV does not contain a calendar date, so select the date manually.</p><div class="tools"><label class="btn sm pri">Choose EMT CSV<input id="adEmtFile" type="file" accept=".csv,text/csv" hidden></label><label>Report date <input class="ctl" id="adEmtDate" type="date" value="'+today+'"></label><label>Branch <input class="ctl" id="adEmtBranch" value="Region-7 NBU-6"></label><button class="btn sm" id="adEmtPreviewBtn" type="button">Preview CSV</button><button class="btn sm pri" id="adEmtImportBtn" type="button" disabled>Import KPIs</button></div><p class="cap" id="adEmtStatus">Choose a CSV file to begin. Duplicate imports for the same date and branch are blocked.</p><div id="adEmtPreview"></div></div><div class="card mt"><h2>EMT import history</h2><p class="cap">Previously imported EMT KPI files and dates.</p><div id="adEmtHistory"></div></div>';
+ host.innerHTML='<div class="card"><h2>EMT KPI CSV Upload</h2><p class="cap">Upload the EMT export, select its report date, preview all KPI values and import the complete data. The CSV does not contain a calendar date, so select the report date manually.</p><div class="tools"><label class="btn sm pri">Choose EMT CSV<input id="adEmtFile" type="file" accept=".csv,text/csv" hidden></label><label>Report date <input class="ctl" id="adEmtDate" type="date" value="'+today+'"></label><label>Branch <input class="ctl" id="adEmtBranch" value="Region-7 NBU-6"></label><button class="btn sm" id="adEmtPreviewBtn" type="button">Preview CSV</button><button class="btn sm pri" id="adEmtImportBtn" type="button" disabled>Import KPIs</button></div><p class="cap" id="adEmtStatus">Choose a CSV file to begin. Imported KPI values can be reopened from the history below.</p><div id="adEmtPreview"></div></div><div class="card mt"><h2>EMT import history and saved KPI values</h2><p class="cap">Select View KPIs to display the complete saved values for that report date and branch.</p><div id="adEmtHistory"></div></div>';
  const file=$('#adEmtFile'),preview=$('#adEmtPreviewBtn'),save=$('#adEmtImportBtn'),status=$('#adEmtStatus');
  file.onchange=()=>{adEmtPending=null;save.disabled=true;status.textContent=file.files?.[0]?'File selected. Select Preview CSV to validate it.':'Choose a CSV file to begin.';adEmtPreview(null)};
  preview.onclick=async()=>{
   const selected=file.files?.[0];if(!selected){status.textContent='Choose an EMT CSV file first.';return}
-  try{adEmtPending=adEmtParse(await selected.text(),selected.name);adEmtPreview(adEmtPending);save.disabled=false;status.textContent='CSV validated. Check the preview, then import.'}
+  try{adEmtPending=adEmtParse(await selected.text(),selected.name);adEmtPreview(adEmtPending);save.disabled=false;status.textContent='CSV validated: '+adEmtPending.kpi_count+' KPIs and '+adEmtPending.source_rows+' rows. Review the table before importing.'}
   catch(e){adEmtPending=null;save.disabled=true;adEmtPreview(null);status.textContent='CSV validation failed: '+e.message}
  };
- save.onclick=()=>{
+ save.onclick=async()=>{
   if(!adEmtPending){status.textContent='Preview a valid CSV before importing.';return}
   const date=$('#adEmtDate').value,branch=$('#adEmtBranch').value.trim();
   if(!date||!branch){status.textContent='Select the report date and enter the branch.';return}
@@ -1536,8 +1542,18 @@ function renderAdEmt(){
   const id='emt-'+date+'-'+keyPart;
   if(ST.sites[id]){status.textContent='EMT data is already imported for '+date+' · '+branch+'. Duplicate import was blocked.';return}
   const saved={...adEmtPending,report_date:date,branch_name:branch,imported_at:new Date().toISOString(),imported_by:ME||''};
-  put('sites',id,saved);adEmtPending=null;renderAdEmt();$('#adEmtStatus').textContent='Imported '+saved.kpi_count+' EMT KPIs ('+saved.source_rows+' source rows) for '+date+'.';
+  save.disabled=true;status.textContent='Saving EMT KPI data…';
+  try{
+   const key='sites/'+id;put('sites',id,saved);
+   await new Promise(resolve=>setTimeout(resolve,450));
+   if(chains[key])await chains[key];
+   if(dirty.has(key)||ST.sites[id]!==saved)throw new Error('The save could not be confirmed. Check the connection and try again.');
+   adEmtPending=null;renderAdEmt();
+   $('#adEmtStatus').textContent='Saved successfully: '+saved.kpi_count+' EMT KPIs ('+saved.source_rows+' rows) for '+date+' · '+branch+'. Use View KPIs below to inspect the imported values.';
+   adEmtView(id);
+  }catch(e){save.disabled=false;status.textContent='Import not confirmed: '+(e?.message||'Please check the connection and retry.')}
  };
+ $('#adEmtHistory').onclick=e=>{const b=e.target.closest('[data-emt-view]');if(b)adEmtView(b.dataset.emtView)};
  adEmtHistory();
 }
 const KPk=k=>KP.find(x=>x.k===k);
