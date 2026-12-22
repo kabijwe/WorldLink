@@ -1,6 +1,6 @@
 {
   "name": "worldlink-office-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Office-hosted API foundation for the WorldLink dashboard",
   "type": "module",
@@ -10,6 +10,12 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
+    "migrate": "node src/migrate.js",
+    "create-admin": "node src/create-admin.js",
     "test": "node --test"
+  },
+  "dependencies": {
+    "argon2": "^0.31.2",
+    "pg": "^8.16.3"
   }
 }
