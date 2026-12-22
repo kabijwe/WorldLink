@@ -9,6 +9,7 @@ import {
   SESSION_COOKIE, hashPassword, verifyPassword, revokeOtherSessions, authorizationResult, canWriteAopDocument, canUpdatePublicGlance
 } from "./auth.js";
 import { handleDataRoute } from "./data-routes.js";
+import { handlePage } from "./pages.js";
 
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 // EMT records carry the original workbook, so dashboard documents need more room.
@@ -99,6 +100,8 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
 
     const url = new URL(request.url || "/", "http://localhost");
     try {
+      if (await handlePage({ request, response, pathname: url.pathname })) return;
+
       if ((url.pathname === "/" || url.pathname === "/staff") && (request.method === "GET" || request.method === "HEAD")) {
         const html = await readFile(new URL("../public/index.html", import.meta.url));
         response.writeHead(200, {
