@@ -3,72 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d4f86">
 <title>WorldLink Staff Portal</title>
 <style>
-:root{color-scheme:light;--blue:#0878c9;--blue-dark:#075fa3;--blue-soft:#eaf5fc;--line:#dce6ee;--muted:#687887;--text:#172b3a;--white:#fff}
+:root{color-scheme:light;--blue:#0869a9;--blue-dark:#07558b;--navy:#14243a;--muted:#78838e;--line:#d9e1e8}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#f4f8fb;color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:28px}
-.shell{width:min(100%,900px);display:grid;grid-template-columns:1fr 1fr;min-height:520px;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.brand{padding:42px;display:flex;flex-direction:column;justify-content:space-between;background:var(--blue-soft);border-right:1px solid var(--line)}
-.mark img{display:block;width:190px;height:auto;max-width:100%}
-.eyebrow{color:var(--blue);text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:750;margin:0 0 14px}
-h1{font-size:clamp(30px,4vw,42px);line-height:1.12;letter-spacing:-.035em;margin:0 0 14px;color:#173b57}
-.intro{max-width:360px;color:#526a7c;font-size:15px}
-.brand-foot{color:#6a7d8c;font-size:12px}.brand-foot strong{color:#31536b;font-weight:650}
-.login{padding:48px;display:flex;flex-direction:column;justify-content:center}
-.login h2{font-size:24px;margin:0 0 7px;letter-spacing:-.025em;color:#18364d}.sub{color:var(--muted);margin:0 0 27px}
-label{display:block;color:#31495b;font-size:13px;font-weight:650;margin:17px 0 7px}
-input{width:100%;height:47px;padding:0 13px;border:1px solid #cbd8e2;border-radius:7px;background:#fff;color:#172b3a;font:inherit;outline:none}
-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #0878c91a}input::placeholder{color:#94a3af}
-.password-wrap{position:relative}.password-wrap input{padding-right:68px}
-.show{position:absolute;right:8px;top:7px;border:0;background:transparent;color:var(--blue-dark);padding:7px 8px;cursor:pointer;font:inherit;font-size:12px}
-.submit{width:100%;height:47px;margin-top:23px;border:0;border-radius:7px;background:var(--blue);color:white;font:inherit;font-weight:700;cursor:pointer}
-.submit:hover{background:var(--blue-dark)}.submit:disabled{opacity:.6;cursor:wait}
-.message{display:none;margin-top:15px;padding:11px 13px;border-radius:7px;font-size:13px}.message.error{display:block;color:#a12c36;background:#fff0f1;border:1px solid #f0c9cd}.message.ok{display:block;color:#17633c;background:#edf9f1;border:1px solid #c7e8d2}
-.small{margin-top:24px;color:#7b8994;font-size:12px;text-align:center}
-.session{display:none}.session h2{margin-bottom:8px}.role{display:inline-block;margin:9px 0 18px;padding:5px 10px;border-radius:5px;background:var(--blue-soft);color:var(--blue-dark);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-.logout{background:#fff;border:1px solid #cbd8e2;color:#29475d;border-radius:7px;padding:10px 17px;font:inherit;cursor:pointer}
-@media(max-width:700px){body{padding:14px}.shell{grid-template-columns:1fr;min-height:0}.brand{padding:27px;gap:28px;border-right:0;border-bottom:1px solid var(--line)}.brand h1{font-size:32px}.login{padding:30px 26px}.brand-foot{display:none}}
+body{margin:0;min-height:100vh;padding:24px;display:grid;place-items:center;background:linear-gradient(135deg,#155f99 0%,#0b4779 58%,#083b68 100%);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--navy)}
+.card{width:min(100%,360px);padding:28px 25px 27px;background:#fff;border-radius:17px;box-shadow:0 18px 55px #062b4b45}
+.logo{display:block;width:154px;height:auto;max-width:75%;margin:0 0 18px}
+h1{font-size:21px;line-height:1.25;letter-spacing:-.025em;margin:0 0 7px;font-weight:750}
+.sub{margin:0 0 18px;color:var(--muted);font-size:13px}
+label{display:block;margin:13px 0 5px;color:#59636d;font-size:12px;font-weight:600}
+input{display:block;width:100%;height:42px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#172333;font:inherit;font-size:14px;outline:none}
+input:focus{border-color:#2788c5;box-shadow:0 0 0 3px #1682c51b}
+input::placeholder{color:#a1aab2}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:58px}
+.show{position:absolute;right:5px;top:4px;height:34px;padding:0 8px;border:0;background:transparent;color:var(--blue);font:inherit;font-size:12px;cursor:pointer}
+.submit{width:100%;height:42px;margin-top:17px;border:0;border-radius:8px;background:var(--navy);color:#fff;font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:background .15s}
+.submit:hover{background:var(--blue-dark)}
+.submit:disabled{opacity:.65;cursor:wait}
+.message{display:none;margin-top:12px;padding:9px 11px;border-radius:7px;font-size:12px}
+.message.error{display:block;color:#a12c36;background:#fff0f1;border:1px solid #f0c9cd}
+.message.ok{display:block;color:#17633c;background:#edf9f1;border:1px solid #c7e8d2}
+.foot{margin:18px 0 0;text-align:center;color:#8a949d;font-size:11px}
+.session{display:none}
+.role{display:inline-block;margin:5px 0 13px;padding:4px 9px;border-radius:5px;background:#eaf4fb;color:var(--blue-dark);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.logout{height:39px;padding:0 15px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#33485b;font:inherit;font-size:13px;cursor:pointer}
+@media(max-width:420px){body{padding:17px}.card{padding:25px 22px;border-radius:15px}}
 </style>
 </head>
 <body>
-<main class="shell">
-<section class="brand">
-  <div>
-    <div class="mark"><img src="/assets/worldlink-logo-blue.svg" alt="WorldLink Communications"></div>
-  </div>
-  <div>
-    <p class="eyebrow">Internal workspace</p>
-    <h1>Staff Portal</h1>
-    <p class="intro">A secure workspace for staff profiles, certificates, reports and essential office information.</p>
-  </div>
-  <div class="brand-foot"><strong>WorldLink Communications Ltd.</strong><br>Authorized staff access only</div>
-</section>
-<section class="login">
+<main class="card">
   <div id="loginPanel">
-    <p class="eyebrow">Welcome back</p>
-    <h2>Sign in to your account</h2>
-    <p class="sub">Use your registered WorldLink account credentials.</p>
+    <img class="logo" src="/assets/worldlink-logo-blue.svg" alt="WorldLink Communications">
+    <h1>Staff Portal</h1>
+    <p class="sub">Sign in with your WorldLink account.</p>
     <form id="loginForm">
-      <label for="email">Email address</label>
+      <label for="email">Email</label>
       <input id="email" name="email" type="email" autocomplete="username" placeholder="name@worldlink.com.np" required maxlength="254">
       <label for="password">Password</label>
       <div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="show" id="togglePassword" type="button">Show</button></div>
       <button class="submit" id="submitButton" type="submit">Sign in</button>
       <div id="message" class="message" role="status" aria-live="polite"></div>
     </form>
-    <p class="small">If you cannot access your account, contact your system administrator.</p>
+    <p class="foot">WorldLink Communications Ltd. · Authorized access only</p>
   </div>
   <div class="session" id="sessionPanel">
-    <p class="eyebrow">Authentication successful</p>
-    <h2 id="welcome">Welcome</h2>
+    <img class="logo" src="/assets/worldlink-logo-blue.svg" alt="WorldLink Communications">
+    <h1 id="welcome">Welcome</h1>
     <p class="sub">You are signed in to the WorldLink Staff Portal.</p>
     <span class="role" id="role"></span>
-    <p class="sub">Your secure session is active. Staff profile, certificates and reporting modules will be enabled as they are completed.</p>
+    <p class="sub">Staff profile, certificates and reporting modules will be enabled as they are completed.</p>
     <button class="logout" id="logoutButton" type="button">Sign out</button>
     <div id="sessionMessage" class="message" role="status" aria-live="polite"></div>
   </div>
-</section>
 </main>
 <script>
 const form=document.getElementById('loginForm');
