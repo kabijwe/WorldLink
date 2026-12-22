@@ -1527,11 +1527,12 @@ function adEmtParse(sheets,fileName){
 function adEmtPreview(data,target='#adEmtPreview'){
  const host=$(target);if(!host)return;if(!data){host.innerHTML='';return}
  const periods=Object.keys(data.periods||{}),names=[...new Set(periods.flatMap(p=>Object.keys(data.periods[p])))];
- const cells=(p,k)=>Object.entries(data.periods[p]?.[k]||{}).map(([seg,v])=>'<span><b>'+esc(seg)+':</b> '+esc(v.raw===''?'(blank)':v.raw)+(v.extra?' · '+esc(Object.entries(v.extra).map(x=>x.join(': ')).join(', ')):'')+'</span>').join('<br>')||'—';
+ const total=(p,k)=>{const r=data.periods[p]?.[k]?.TOTAL?.raw;return r==null||r===''||r==='-'?'—':!isNaN(+r)?(+r).toLocaleString('en-IN',{maximumFractionDigits:2}):r};
+ const parts=k=>periods.map(p=>p+': '+Object.entries(data.periods[p]?.[k]||{}).map(([seg,v])=>seg+' '+(v.raw===''?'(blank)':v.raw)+(v.extra?' '+Object.entries(v.extra).map(x=>x.join(' ')).join(', '):'')).join(', ')).join('\n');
  const meta=data.source_metadata||{};
  host.innerHTML='<p class="cap">'+names.length+' KPIs · '+data.source_rows+' rows · '+esc(data.source_file||'')+' · sheets read: '+esc((meta.sheets||[]).join(', ')||'1')+(meta.ignored_sheets?.length?' · <b>not read (no KPI header): '+esc(meta.ignored_sheets.join(', '))+'</b>':'')+(meta.skipped_rows?.length?' · <b>'+meta.skipped_rows.length+' incomplete rows: '+esc(meta.skipped_rows.slice(0,5).join(', '))+'</b>':'')+'</p>'
   +(meta.filters?.length?'<p class="cap">Report filters: '+esc(meta.filters.flat().join(' · '))+'</p>':'')
-  +'<div class="scroll mt"><table class="ctab"><thead><tr><th>KPI</th>'+periods.map(p=>'<th>'+esc(p)+'</th>').join('')+'</tr></thead><tbody>'+names.map(k=>'<tr><td>'+esc(k)+'</td>'+periods.map(p=>'<td>'+cells(p,k)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  +'<h3 class="mt">All KPIs (totals)</h3><p class="cap">Hold the pointer over a KPI name to see Q40, GROWTH and NEW_LOCATION.</p><div class="scroll"><table class="ctab"><thead><tr><th>KPI</th>'+periods.map(p=>'<th>'+esc(p)+'</th>').join('')+'<th>Daily record?</th></tr></thead><tbody>'+names.map(k=>'<tr><td title="'+esc(parts(k))+'">'+esc(k)+'</td>'+periods.map(p=>'<td>'+esc(total(p,k))+'</td>').join('')+'<td>'+(AD_EMT_DAILY[k.toLowerCase()]?'Yes':'Kept with file')+'</td></tr>').join('')+'</tbody></table></div>';
 }
 /* "Custom Date is 01-poush-2083" in the report filters gives the report date; "YESTERDAY" does not */
 function adEmtFileDate(data){
