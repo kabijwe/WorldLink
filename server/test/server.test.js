@@ -142,3 +142,75 @@ test("admin user directory returns users only to an admin role", async (t) => {
   assert.equal(payload.users.length, 1);
   assert.equal(payload.users[0].email, "admin@example.invalid");
 });
+
+function aopReadPool(role, docs = []) {
+  return {
+    async query(sql) {
+      if (sql.includes("SELECT s.user_id")) {
+        return {
+          rows: [{
+            user_id: "00000000-0000-4000-8000-000000000001",
+            csrf_token: "b".repeat(64),
+            email: "member@example.invalid",
+            display_name: "Test Member",
+            is_active: true,
+            must_reset_password: false,
+            role
+          }]
+        };
+      }
+      if (sql.includes("UPDATE app_sessions")) return { rowCount: 1, rows: [] };
+      if (sql.includes("FROM aop_dashboard_docs")) return { rows: docs };
+      if (sql.includes("FROM aop_public_glance")) return { rows: [{ id: "nbu6", data: { paidSales: 18 } }] };
+      throw new Error("Unexpected SQL in test: " + sql);
+    }
+  };
+}
+
+test("viewer can read AOP documents after authentication", async (t) => {
+  const server = createAppServer({
+    pool: aopReadPool("viewer", [{ col: "days", id: "day-1", data: { paidSales: 2 } }])
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise((resolve, reject) =>
+    server.close((error) => error ? reject(error) : resolve())
+  ));
+
+  const address = server.address();
+  const response = await fetch(`http://127.0.0.1:${address.port}/api/aop/docs?col=days`, {
+    headers: { Cookie: "wl_session=" + "a".repeat(64) }
+  });
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.equal(payload.docs[0].id, "day-1");
+  assert.equal(payload.docs[0].data.paidSales, 2);
+});
+
+test("unassigned account cannot read protected AOP documents", async (t) => {
+  const server = createAppServer({ pool: aopReadPool(null) });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise((resolve, reject) =>
+    server.close((error) => error ? reject(error) : resolve())
+  ));
+
+  const address = server.address();
+  const response = await fetch(`http://127.0.0.1:${address.port}/api/aop/docs`, {
+    headers: { Cookie: "wl_session=" + "a".repeat(64) }
+  });
+  assert.equal(response.status, 403);
+  assert.deepEqual(await response.json(), { error: "forbidden" });
+});
+
+test("public glance is readable without authentication", async (t) => {
+  const server = createAppServer({ pool: aopReadPool(null) });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise((resolve, reject) =>
+    server.close((error) => error ? reject(error) : resolve())
+  ));
+
+  const address = server.address();
+  const response = await fetch(`http://127.0.0.1:${address.port}/api/aop/public-glance`);
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.equal(payload.glance.id, "nbu6");
+});
