@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorldLink Staff Portal</title>
+<style>
+:root{color-scheme:dark;--bg:#080b10;--panel:#111821;--line:#263342;--muted:#91a0b2;--text:#f4f7fb;--red:#e32636;--red2:#b91929}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 18% 10%,#182332 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
+.shell{width:min(100%,980px);display:grid;grid-template-columns:1.05fr .95fr;min-height:570px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#0d131c;box-shadow:0 28px 90px #0008}
+.brand{padding:48px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,#182432,#0d141d 72%);border-right:1px solid var(--line)}
+.mark{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.12em}.symbol{width:42px;height:42px;border-radius:12px;background:var(--red);display:grid;place-items:center;font-weight:900;font-size:21px;box-shadow:0 8px 28px #e3263640}
+.eyebrow{color:#ff6b76;text-transform:uppercase;letter-spacing:.18em;font-size:11px;font-weight:800;margin:0 0 18px}
+h1{font-size:clamp(32px,4vw,48px);line-height:1.08;letter-spacing:-.04em;margin:0 0 18px}.intro{max-width:390px;color:#b5c0cc;font-size:16px}
+.brand-foot{color:#718093;font-size:12px}.brand-foot strong{color:#dbe2ea;font-weight:600}
+.login{padding:52px 46px;display:flex;flex-direction:column;justify-content:center}.login h2{font-size:25px;margin:0 0 8px;letter-spacing:-.02em}.sub{color:var(--muted);margin:0 0 30px}
+label{display:block;color:#dce4ed;font-size:13px;font-weight:650;margin:18px 0 8px}input{width:100%;height:49px;padding:0 14px;border:1px solid #344354;border-radius:10px;background:#0a1018;color:#fff;font:inherit;outline:none}input:focus{border-color:#ed4654;box-shadow:0 0 0 3px #e3263624}input::placeholder{color:#657487}
+.password-wrap{position:relative}.password-wrap input{padding-right:76px}.show{position:absolute;right:10px;top:8px;border:0;background:transparent;color:#aab7c5;padding:7px 8px;cursor:pointer}
+.submit{width:100%;height:49px;margin-top:25px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--red),var(--red2));color:white;font:inherit;font-weight:750;cursor:pointer}.submit:disabled{opacity:.6;cursor:wait}
+.message{display:none;margin-top:17px;padding:12px 14px;border-radius:9px;font-size:13px}.message.error{display:block;color:#ffb8bf;background:#421b23;border:1px solid #79313d}.message.ok{display:block;color:#b9f4d0;background:#153426;border:1px solid #286244}
+.small{margin-top:26px;color:#758497;font-size:12px;text-align:center}
+.session{display:none}.session h2{margin-bottom:8px}.role{display:inline-block;margin:10px 0 20px;padding:5px 10px;border-radius:20px;background:#202d3b;color:#dce8f5;font-size:12px;text-transform:uppercase;letter-spacing:.08em}.logout{background:#263342;border:1px solid #3a4b5d;color:#fff;border-radius:9px;padding:11px 18px;font:inherit;cursor:pointer}
+@media(max-width:700px){body{padding:12px}.shell{grid-template-columns:1fr;min-height:0}.brand{padding:28px;gap:34px;border-right:0;border-bottom:1px solid var(--line)}.brand h1{font-size:34px}.login{padding:32px 26px}.brand-foot{display:none}}
+</style>
+</head>
+<body>
+<main class="shell">
+<section class="brand">
+  <div>
+    <div class="mark"><span class="symbol">W</span><span>WORLDLINK</span></div>
+  </div>
+  <div>
+    <p class="eyebrow">Internal workspace</p>
+    <h1>Staff Portal</h1>
+    <p class="intro">A secure workspace for staff profiles, certificates, reports and essential office information.</p>
+  </div>
+  <div class="brand-foot"><strong>WorldLink Communications Ltd.</strong><br>Authorized staff access only</div>
+</section>
+<section class="login">
+  <div id="loginPanel">
+    <p class="eyebrow">Welcome back</p>
+    <h2>Sign in to your account</h2>
+    <p class="sub">Use your registered WorldLink account credentials.</p>
+    <form id="loginForm">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="username" placeholder="name@worldlink.com.np" required maxlength="254">
+      <label for="password">Password</label>
+      <div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="show" id="togglePassword" type="button">Show</button></div>
+      <button class="submit" id="submitButton" type="submit">Sign in</button>
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+    </form>
+    <p class="small">If you cannot access your account, contact your system administrator.</p>
+  </div>
+  <div class="session" id="sessionPanel">
+    <p class="eyebrow">Authentication successful</p>
+    <h2 id="welcome">Welcome</h2>
+    <p class="sub">You are signed in to the WorldLink Staff Portal.</p>
+    <span class="role" id="role"></span>
+    <p class="sub">Your secure session is active. Staff profile, certificates and reporting modules will be enabled as they are completed.</p>
+    <button class="logout" id="logoutButton" type="button">Sign out</button>
+    <div id="sessionMessage" class="message" role="status" aria-live="polite"></div>
+  </div>
+</section>
+</main>
+<script>
+const form=document.getElementById('loginForm');
+const button=document.getElementById('submitButton');
+const message=document.getElementById('message');
+const loginPanel=document.getElementById('loginPanel');
+const sessionPanel=document.getElementById('sessionPanel');
+let csrfToken='';
+function showMessage(text,type='error'){message.textContent=text;message.className='message '+type}
+function showUser(user){loginPanel.style.display='none';sessionPanel.style.display='block';document.getElementById('welcome').textContent='Welcome, '+(user.displayName||user.email);document.getElementById('role').textContent=user.role||'staff'}
+async function loadSession(){try{const r=await fetch('/api/auth/me',{credentials:'same-origin'});if(!r.ok)return;const d=await r.json();csrfToken=d.csrfToken||'';showUser(d.user)}catch{}}
+form.addEventListener('submit',async e=>{e.preventDefault();button.disabled=true;button.textContent='Signing in…';message.className='message';try{const r=await fetch('/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value})});const d=await r.json();if(!r.ok){showMessage(r.status===401?'Email or password is incorrect.':r.status===429?'Too many attempts. Please wait before trying again.':d.error==='not_found'?'The login service is unavailable.':'Unable to sign in. Please try again.');return}csrfToken=d.csrfToken||'';showUser(d.user)}catch{showMessage('Could not connect to the server. Check that it is running and try again.')}finally{button.disabled=false;button.textContent='Sign in'}});
+document.getElementById('togglePassword').addEventListener('click',()=>{const p=document.getElementById('password');const visible=p.type==='password';p.type=visible?'text':'password';document.getElementById('togglePassword').textContent=visible?'Hide':'Show'});
+document.getElementById('logoutButton').addEventListener('click',async()=>{const box=document.getElementById('sessionMessage');try{const r=await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin',headers:{'X-CSRF-Token':csrfToken}});if(!r.ok){box.textContent='Could not sign out. Refresh the page and try again.';box.className='message error';return}csrfToken='';sessionPanel.style.display='none';loginPanel.style.display='block';form.reset();showMessage('You have signed out.','ok')}catch{box.textContent='Could not connect to the server.';box.className='message error'}});
+loadSession();
+</script>
+</body>
+</html>
