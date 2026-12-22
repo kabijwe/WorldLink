@@ -140,7 +140,7 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
                     ELSE COALESCE((
                       SELECT m.role FROM aop_dashboard_members m
                       WHERE lower(m.email) = lower(u.email)
-                    ), 'viewer')
+                    ), NULL)
                   END AS role
              FROM app_users u
             ORDER BY lower(u.email)`
