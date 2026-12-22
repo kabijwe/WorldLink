@@ -1484,41 +1484,6 @@ let adTab=lsGet('r7adtab')||'up',adQ='',adFA='',adPer='mtd',luU='',adM=null;
 const AD_TABS=[['up','Uploads'],['emt','EMT KPI Upload'],['ins','Installations'],['tk','Field tickets'],['onm','ONM TT'],['bill','Billing'],['art','ART visits'],['crm','CRM entries'],['un','Uninstallation'],['life','Customer lifecycle'],['staff','Staff'],['fa','Report cards'],['files','Slides and files'],['acc','Access and checks']];
 let adEmtPending=null;
 let adEmtSelectedFile=null;
-const AD_EMT_PERIODS=['AS OF DATE','MONTH TILL DATE','YEAR TILL DATE'];
-const AD_EMT_SEGMENTS=['Q40','GROWTH','NEW_LOCATION','TOTAL'];
-const AD_EMT_DEFAULT_SELECTED=['New Installations','WIFI 6 New Installations','WIFI 6 Upgrade','BIZ-24 New Sales','BIZ-24 Upgrade Sales','Paid Sales','ATL Sales','BTL Sales','WIFI 6 Paid New','WIFI 6 Paid Renew','Growth','Churn','Daily Billing','PRR Count','Daily Disable','Cash Collection','OTR Revenue','Accrual Revenue','AR - Carried Forward','AR - Same Month','ARPU','Net Upsell (ARPU)','Upsell Count','Asset Recovery','Cost of Acquisition','Cost of Installation','Customer Life Time Value'];
-const AD_EMT_KPI_MAP={
- 'new installations':{key:'emt_new_installations',daily:'inst',cat:'sales'},
- 'wifi 6 new installations':{key:'emt_wifi6_new',cat:'sales'},
- 'wifi 6 upgrade':{key:'g6',cat:'sales'},
- 'biz-24 new sales':{key:'bizi',cat:'sales'},
- 'biz-24 upgrade sales':{key:'bizu',cat:'sales'},
- 'paid sales':{key:'paid',cat:'sales'},
- 'atl sales':{key:'emt_atl_sales',cat:'sales'},
- 'btl sales':{key:'emt_btl_sales',cat:'sales'},
- 'wifi 6 paid new':{key:'emt_wifi6_paid_new',cat:'sales'},
- 'wifi 6 paid renew':{key:'emt_wifi6_paid_renew',cat:'sales'},
- 'growth':{key:'growth',daily:'grow',cat:'sales'},
- 'churn':{key:'churn',cat:'sales',dir:'down'},
- 'daily billing':{key:'emt_daily_billing',daily:'bill',cat:'ops'},
- 'prr count':{key:'emt_prr_count',cat:'ops'},
- 'daily disable':{key:'emt_daily_disable',daily:'dis',cat:'ops'},
- 'cash collection':{key:'emt_cash_collection',cat:'revenue',unit:'npr'},
- 'otr revenue':{key:'otr',cat:'revenue',unit:'npr'},
- 'accrual revenue':{key:'accr',cat:'revenue',unit:'npr'},
- 'ar - carried forward':{key:'emt_ar_carried',cat:'revenue',unit:'npr'},
- 'ar - same month':{key:'emt_ar_same_month',cat:'revenue',unit:'npr'},
- 'arpu':{key:'emt_arpu',cat:'revenue',unit:'npr'},
- 'net upsell (arpu)':{key:'emt_net_upsell',cat:'revenue',unit:'npr'},
- 'upsell count':{key:'emt_upsell_count',cat:'sales'},
- 'asset recovery':{key:'emt_asset_recovery',cat:'revenue',unit:'npr'},
- 'cost of acquisition':{key:'emt_cost_acquisition',cat:'revenue',unit:'npr',dir:'down'},
- 'cost of installation':{key:'emt_cost_installation',cat:'revenue',unit:'npr',dir:'down'},
- 'customer life time value':{key:'emt_customer_ltv',cat:'revenue',unit:'npr'},
- 'current run rate':{key:'emt_current_run_rate',cat:'sales'},
- 'catchup run rate':{key:'emt_catchup_run_rate',cat:'sales'}
-};
-let adEmtWorkbookMeta={sheets:[],filters:[]};
 const adEmtNormBranch=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 function adEmtFindExisting(date,branch){
  const target=adEmtNormBranch(branch);
@@ -1528,147 +1493,140 @@ function adEmtFindExisting(date,branch){
  }
  return null;
 }
-function adEmtParse(input,fileName){
- const rows=parseCSV(String(input||'').replace(/^\uFEFF/,'')).filter(r=>r.some(v=>String(v||'').trim()));
- if(rows.length<2)throw new Error('The file is empty or has no data rows.');
- const norm=v=>String(v??'').replace(/^\uFEFF/,'').trim().toUpperCase();
- const headerRow=rows.findIndex(row=>{const h=row.map(norm);return ['KPIS','PERIOD','COLUMN1','!VALUE_DISPLAY'].every(x=>h.includes(x))});
- if(headerRow<0)throw new Error('Required EMT columns were not found. Expected KPIs, PERIOD, Column1 and !Value_Display.');
- const headers=rows[headerRow].map(norm),ix={kpi:headers.indexOf('KPIS'),period:headers.indexOf('PERIOD'),segment:headers.indexOf('COLUMN1'),value:headers.indexOf('!VALUE_DISPLAY')};
- const periods={},kpis=new Set(),seen=new Map();let sourceRows=0,duplicateRows=0;
- for(const row of rows.slice(headerRow+1)){
-  const kpi=String(row[ix.kpi]||'').trim(),period=norm(row[ix.period]),segment=norm(row[ix.segment]),raw=String(row[ix.value]??'').trim();
-  if(!kpi)continue;
-  if(!AD_EMT_PERIODS.includes(period))continue;
-  if(!AD_EMT_SEGMENTS.includes(segment))continue;
-  periods[period]??={};periods[period][kpi]??={};
-  const cleaned=raw.replace(/,/g,'').replace(/%$/,'').trim(),numeric=cleaned!==''&&Number.isFinite(Number(cleaned))?Number(cleaned):null;
-  const key=period+'|'+kpi.toLowerCase()+'|'+segment;
-  if(seen.has(key)){duplicateRows++;periods[period][kpi][segment]={raw,value:numeric};continue}
-  seen.set(key,true);periods[period][kpi][segment]={raw,value:numeric};kpis.add(kpi);sourceRows++;
+/* AS OF DATE · TOTAL of these KPIs goes into the daily record; every KPI stays saved with the report */
+const AD_EMT_DAILY={'new installations':'inst','paid sales':'paid','biz-24 new sales':'biz','biz-24 upgrade sales':'bizu','wifi 6 upgrade':'g6','growth':'grow','churn':'churn','accrual revenue':'accr','otr revenue':'otr','daily billing':'bill','daily disable':'dis'};
+function adEmtParse(sheets,fileName){
+ const norm=v=>String(v??'').replace(/^\uFEFF/,'').trim().toUpperCase(),need=['KPIS','PERIOD','COLUMN1','!VALUE_DISPLAY'];
+ const periods={},kpis=new Map(),seen=new Map(),used=[],ignored=[],skipped=[],clashes=[],filters=[];let sourceRows=0,duplicateRows=0;
+ for(const {name,grid} of sheets){
+  const at=grid.findIndex(row=>{const h=row.map(norm);return need.every(x=>h.includes(x))});
+  if(at<0){if(grid.some(r=>r.some(v=>String(v??'').trim())))ignored.push(name);continue}
+  used.push(name);
+  grid.slice(0,at).forEach(r=>{const t=r.map(v=>String(v??'').trim()).filter(Boolean);if(t.length)filters.push(t)});
+  const head=grid[at].map(v=>String(v??'').trim()),H=head.map(norm),ix=need.map(x=>H.indexOf(x));
+  grid.slice(at+1).forEach((row,n)=>{
+   if(!row.some(v=>String(v??'').trim()))return;
+   const [kpiRaw,periodRaw,segRaw,valueRaw]=ix.map(i=>String(row[i]??'').trim()),period=norm(periodRaw),segment=norm(segRaw);
+   if(!kpiRaw||!period||!segment){skipped.push(name+' row '+(at+n+2));return}
+   const kpi=kpis.get(kpiRaw.toLowerCase())||kpiRaw;kpis.set(kpiRaw.toLowerCase(),kpi);
+   const cleaned=valueRaw.replace(/,/g,'').replace(/%$/,'').trim(),value=cleaned!==''&&Number.isFinite(Number(cleaned))?Number(cleaned):null;
+   const entry={raw:valueRaw,value},extra={};
+   head.forEach((h,i)=>{const v=String(row[i]??'').trim();if(!ix.includes(i)&&v)extra[h||'Column '+(i+1)]=v});
+   if(Object.keys(extra).length)entry.extra=extra;
+   const key=[period,kpi.toLowerCase(),segment].join('|');
+   if(seen.has(key)){duplicateRows++;if(seen.get(key)!==valueRaw)clashes.push(kpi+' · '+period+' · '+segment);return}
+   seen.set(key,valueRaw);((periods[period]??={})[kpi]??={})[segment]=entry;sourceRows++;
+  });
  }
- if(!sourceRows)throw new Error('No EMT KPI rows were found. Check the workbook header and data.');
- for(const p of AD_EMT_PERIODS)periods[p]??={};
- return {schema:'emt-v1',source_file:fileName,source_rows:sourceRows,duplicate_rows:duplicateRows,kpi_count:kpis.size,periods};
+ if(!used.length)throw new Error('No sheet has the columns KPIs, PERIOD, Column1 and !Value_Display.');
+ if(!sourceRows)throw new Error('No EMT KPI rows were found.');
+ if(clashes.length)throw new Error('The same KPI appears twice with different values: '+clashes.slice(0,5).join('; '));
+ return {schema:'emt-v1',source_file:fileName,source_rows:sourceRows,duplicate_rows:duplicateRows,kpi_count:kpis.size,periods,
+  source_metadata:{sheets:used,ignored_sheets:ignored,skipped_rows:skipped,filters}};
 }
-function adEmtPreview(data,target='adEmtPreview'){
+function adEmtPreview(data,target='#adEmtPreview'){
  const host=$(target);if(!host)return;if(!data){host.innerHTML='';return}
- const names=[...new Set(AD_EMT_PERIODS.flatMap(p=>Object.keys(data.periods?.[p]||{})))].sort((a,b)=>a.localeCompare(b));
- const chosen=new Set((data.selected_kpis||AD_EMT_DEFAULT_SELECTED).map(x=>String(x).toLowerCase()));
- const cells=(p,k)=>AD_EMT_SEGMENTS.map(seg=>{const v=data.periods?.[p]?.[k]?.[seg];return '<span><b>'+esc(seg)+':</b> '+esc(v?.raw??'—')+'</span>'}).join('<br>');
+ const periods=Object.keys(data.periods||{}),names=[...new Set(periods.flatMap(p=>Object.keys(data.periods[p])))];
+ const cells=(p,k)=>Object.entries(data.periods[p]?.[k]||{}).map(([seg,v])=>'<span><b>'+esc(seg)+':</b> '+esc(v.raw===''?'(blank)':v.raw)+(v.extra?' · '+esc(Object.entries(v.extra).map(x=>x.join(': ')).join(', ')):'')+'</span>').join('<br>')||'—';
  const meta=data.source_metadata||{};
- host.innerHTML='<p class="cap">Complete preview · '+names.length+' KPIs · '+data.source_rows+' KPI rows · '+esc(data.source_file||'Saved EMT data')+' · '+(meta.sheets?.length?esc(meta.sheets.join(', ')):'1 worksheet')+'</p>'
- +(meta.filters?.length?'<div class="mt"><b>Workbook report filters</b><ul>'+meta.filters.map(x=>'<li>'+esc(x.join(' · '))+'</li>').join('')+'</ul></div>':'')
- +'<div class="scroll mt"><table class="ctab"><thead><tr><th>KPI</th>'+AD_EMT_PERIODS.map(p=>'<th>'+esc(p)+'</th>').join('')+'</tr></thead><tbody>'+names.map(k=>'<tr><td>'+esc(k)+'</td>'+AD_EMT_PERIODS.map(p=>'<td>'+cells(p,k)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
- +'<div class="mt"><h3>KPIs connected to the dashboard</h3><p class="cap">The selected KPIs use MONTH TILL DATE · TOTAL for monthly achievements. AS OF DATE · TOTAL is used for supported daily fields. All other KPIs remain saved and can be connected later.</p><div class="tools">'+names.map(k=>'<label class="chip" style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px"><input type="checkbox" data-emt-select="'+esc(k)+'" '+(chosen.has(k.toLowerCase())?'checked':'')+'> '+esc(k)+'</label>').join('')+'</div>'
- +(data.id?'<p class="mt"><button class="btn sm pri" type="button" data-emt-connect="'+esc(data.id)+'">Apply selected KPIs to dashboard</button></p>':'')+'</div>';
+ host.innerHTML='<p class="cap">'+names.length+' KPIs · '+data.source_rows+' rows · '+esc(data.source_file||'')+' · sheets read: '+esc((meta.sheets||[]).join(', ')||'1')+(meta.ignored_sheets?.length?' · <b>not read (no KPI header): '+esc(meta.ignored_sheets.join(', '))+'</b>':'')+(meta.skipped_rows?.length?' · <b>'+meta.skipped_rows.length+' incomplete rows: '+esc(meta.skipped_rows.slice(0,5).join(', '))+'</b>':'')+'</p>'
+  +(meta.filters?.length?'<p class="cap">Report filters: '+esc(meta.filters.flat().join(' · '))+'</p>':'')
+  +'<div class="scroll mt"><table class="ctab"><thead><tr><th>KPI</th>'+periods.map(p=>'<th>'+esc(p)+'</th>').join('')+'</tr></thead><tbody>'+names.map(k=>'<tr><td>'+esc(k)+'</td>'+periods.map(p=>'<td>'+cells(p,k)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
-function adEmtConnect(record,selectedNames){
- const bs=adToBs(record.report_date);if(!bs)throw new Error('The report date is outside the dashboard financial year, so it cannot be connected to a dashboard month.');
- const m=bs.m,monthId=mid(m),doc=clone(ST.kpis[monthId]),dayId=did(m,bs.d),dayDoc=clone(ST.days[dayId]),custom=clone(ST.kpis.custom),list=Array.isArray(custom.list)?custom.list:[],selected=new Set(selectedNames.map(x=>String(x).toLowerCase()));
- let connected=0,conflicts=0,added=0,monthChanged=false,dayChanged=false;
- for(const name of selectedNames){
-  const kpi=String(name),cfg=AD_EMT_KPI_MAP[kpi.toLowerCase()]||{key:'emt_'+kpi.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''),cat:/revenue|collection|cost|arpu|asset recovery|lifetime value/i.test(kpi)?'revenue':/sales|install|growth|churn|wifi|biz|upsell/i.test(kpi)?'sales':'ops'};
-  const monthly=record.periods?.['MONTH TILL DATE']?.[kpi]?.TOTAL;
-  const value=monthly?.value;
-  if(value!=null){
-   const key=cfg.key;
-   if(!KP.some(x=>x.k===key)&&!list.some(x=>x.k===key)){
-    list.push({k:key,l:kpi,c:cfg.cat||'ops',f:'m',d:cfg.dir||'up',u:cfg.unit||undefined,w:0});added++;
-   }
-   doc.a=doc.a||{};doc.emt_source=doc.emt_source||{};
-   const marker=doc.emt_source[key],current=doc.a[key],currentUse=doc.use?.[key];
-   if((current==null&&!currentUse)||(marker&&current===marker.value&&(!currentUse||currentUse==='sheet'))){doc.a[key]=value;doc.sv=doc.sv||{};doc.use=doc.use||{};doc.sv[key]=value;doc.use[key]='sheet';doc.emt_source[key]={value,report_date:record.report_date,period:'MONTH TILL DATE',segment:'TOTAL'};connected++;monthChanged=true}
-   else conflicts++;
-  }
-  if(cfg.daily){
-   const daily=record.periods?.['AS OF DATE']?.[kpi]?.TOTAL?.value;
-   if(daily!=null){
-    dayDoc.emt_source=dayDoc.emt_source||{};const marker=dayDoc.emt_source[cfg.daily],current=dayDoc[cfg.daily];
-    if(current==null||marker!=null&&current===marker){dayDoc[cfg.daily]=daily;dayDoc.emt_source[cfg.daily]=daily;connected++;dayChanged=true}else conflicts++;
-   }
-  }
+/* What an import would change in the daily record for the chosen date */
+function adEmtPlan(data,date){
+ const bs=date?adToBs(date):null;if(!bs)return null;
+ const id=did(bs.m,bs.d),doc=ST.days[id]||{},asOf=data.periods?.['AS OF DATE']||{},rows=[];
+ for(const [kpi,segs] of Object.entries(asOf)){
+  const field=AD_EMT_DAILY[kpi.toLowerCase()],value=segs.TOTAL?.value;
+  if(!field||value==null)continue;
+  const current=has(doc[field])?+doc[field]:null;
+  rows.push({kpi,field,value,current,state:current==null?'new':current===value?'same':'differs'});
  }
- if(added)put('kpis','custom',{list});
- if(monthChanged)put('kpis',monthId,doc);
- if(dayChanged)put('days',dayId,dayDoc);
- return{month:MN[m],day:bs.d,connected,conflicts,added};
+ return{bs,id,rows};
+}
+function adEmtPlanShow(plan){
+ const host=$('#adEmtPlan');if(!host)return;
+ if(!plan){host.innerHTML=adEmtPending?'<p class="cap"><b>Choose the report date</b> (inside this financial year) to see what will change.</p>':'';return}
+ host.innerHTML='<h3>Daily values for '+esc(MN[plan.bs.m])+' '+plan.bs.d+' · AS OF DATE · TOTAL</h3><p class="cap">New values are ticked. A value that differs from what is already saved is replaced only if you tick it.</p><div class="scroll"><table class="ctab"><thead><tr><th>Update</th><th>KPI</th><th>Saved now</th><th>In file</th><th></th></tr></thead><tbody>'
+  +plan.rows.map(r=>'<tr><td><input type="checkbox" data-emt-field="'+r.field+'" '+(r.state==='new'?'checked':'')+(r.state==='same'?' disabled':'')+'></td><td>'+esc(r.kpi)+'</td><td>'+(r.current==null?'—':esc(r.current))+'</td><td>'+esc(r.value)+'</td><td>'+(r.state==='same'?'already saved':r.state==='differs'?'<b>differs</b>':'new')+'</td></tr>').join('')+'</tbody></table></div>';
 }
 function adEmtHistory(){
   const host=$('#adEmtHistory');if(!host)return;
-  const rows=Object.entries(ST.sites).filter(([id,v])=>id.startsWith('emt-')&&v?.schema==='emt-v1').map(([id,v])=>({id,...v})).sort((a,b)=>String(b.report_date).localeCompare(String(a.report_date)));
-  host.innerHTML=rows.length?'<div class="scroll"><table class="ctab"><thead><tr><th>Report date</th><th>Branch</th><th>KPIs</th><th>Source rows</th><th>Original file</th><th>Imported</th><th>Data</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.report_date)+'</td><td>'+esc(r.branch_name)+'</td><td>'+esc(r.kpi_count)+'</td><td>'+esc(r.source_rows)+'</td><td>'+(r.source_file_data?'<a class="btn sm" download="'+esc(r.source_file||'EMT-report.xlsx')+'" href="data:'+esc(r.source_file_type||'application/octet-stream')+';base64,'+r.source_file_data+'">Download file</a>':esc(r.source_file||'—'))+'</td><td>'+esc(r.imported_at?new Date(r.imported_at).toLocaleString():'—')+'</td><td><button class="btn sm" type="button" data-emt-view="'+esc(r.id)+'">View KPIs</button></td></tr>').join('')+'</tbody></table></div><div id="adEmtSavedView" class="mt"></div>':'<p class="empty-s">No EMT KPI files imported yet.</p>';
+  const rows=Object.entries(ST.sites).filter(([id,v])=>/^emt(old)?-/.test(id)&&v?.schema==='emt-v1').map(([id,v])=>({id,...v})).sort((a,b)=>String(b.report_date).localeCompare(String(a.report_date))||String(b.imported_at).localeCompare(String(a.imported_at)));
+  host.innerHTML=rows.length?'<div class="scroll"><table class="ctab"><thead><tr><th>Report date</th><th>Branch</th><th>KPIs</th><th>Rows</th><th>Original file</th><th>Imported</th><th>Data</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.report_date)+(r.id.startsWith('emtold-')?' (earlier version)':'')+'</td><td>'+esc(r.branch_name)+'</td><td>'+esc(r.kpi_count)+'</td><td>'+esc(r.source_rows)+'</td><td>'+(r.source_file_data?'<a class="btn sm" download="'+esc(r.source_file||'EMT-report.xlsx')+'" href="data:'+esc(r.source_file_type||'application/octet-stream')+';base64,'+r.source_file_data+'">Download file</a>':esc(r.source_file||'—'))+'</td><td>'+esc(r.imported_at?new Date(r.imported_at).toLocaleString():'—')+'</td><td><button class="btn sm" type="button" data-emt-view="'+esc(r.id)+'">View KPIs</button></td></tr>').join('')+'</tbody></table></div><div id="adEmtSavedView" class="mt"></div>':'<p class="empty-s">No EMT KPI files imported yet.</p>';
 }
 function adEmtView(id){
  const record=ST.sites[id],host=$('#adEmtSavedView');if(!record||record.schema!=='emt-v1'||!host)return;
- host.innerHTML='<h3>'+esc(record.branch_name)+' · '+esc(record.report_date)+'</h3>';
- const body=document.createElement('div');host.appendChild(body);adEmtPreview({...record,id},'#adEmtSavedView');
+ host.innerHTML='<h3>'+esc(record.branch_name)+' · '+esc(record.report_date)+'</h3><div id="adEmtSavedBody"></div>';
+ adEmtPreview(record,'#adEmtSavedBody');
 }
 async function adEmtReadFile(file){
- adEmtWorkbookMeta={sheets:[],filters:[]};
- if(!/\.xlsx?$/i.test(file.name))return file.text();
+ if(!/\.xlsx?$/i.test(file.name))return[{name:file.name,grid:parseCSV((await file.text()).replace(/^\uFEFF/,''))}];
  await loadXlsx();const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
- adEmtWorkbookMeta.sheets=wb.SheetNames.slice();
- const ws=wb.Sheets[wb.SheetNames[0]],grid=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
- const headerRow=grid.findIndex(row=>{const h=row.map(v=>String(v??'').replace(/^\uFEFF/,'').trim().toUpperCase());return ['KPIS','PERIOD','COLUMN1','!VALUE_DISPLAY'].every(x=>h.includes(x))});
- if(headerRow<0)throw new Error('Could not find the EMT KPI header row (KPIs, PERIOD, Column1, !Value_Display).');
- adEmtWorkbookMeta.filters=grid.slice(0,headerRow).filter(row=>row.some(v=>String(v??'').trim())).map(row=>row.map(v=>String(v??'').trim()).filter(Boolean));
- return XLSX.utils.sheet_to_csv(ws,{blankrows:false,range:headerRow});
+ return wb.SheetNames.map(name=>({name,grid:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false})}));
+}
+/* Re-reads the database so success is only reported for what is really stored */
+async function adEmtStored(writes){
+ await new Promise(r=>setTimeout(r,550));await Promise.all(Object.values(chains));
+ if(writes.some(([c,i])=>dirty.has(c+'/'+i)))throw new Error('The database did not accept the save.');
+ if(sb)await sbLoadAll();
+ for(const[c,i,check]of writes)if(!ST[c][i]||!check(ST[c][i]))throw new Error('The saved record could not be read back.');
 }
 function renderAdEmt(){
  const host=$('#adp-emt');if(!host)return;
- const today=new Date(Date.now()+345*60000).toISOString().slice(0,10);
- host.innerHTML='<div class="card"><h2>EMT KPI Upload</h2><p class="cap">Select an EMT Excel workbook or CSV. The file is analysed automatically when selected; preview appears before you import.</p><div class="tools"><label>Choose EMT file <input class="ctl" id="adEmtFile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label><label>Report date <input class="ctl" id="adEmtDate" type="date" value="'+today+'"></label><label>Branch <input class="ctl" id="adEmtBranch" value="Region-7 NBU-6"></label><button class="btn sm" id="adEmtPreviewBtn" type="button">Preview again</button><button class="btn sm pri" id="adEmtImportBtn" type="button" disabled>Import new / changed data</button></div><p class="cap" id="adEmtStatus">'+(adEmtSelectedFile?'Selected file retained: '+esc(adEmtSelectedFile.name):'No file selected. Choose an Excel or CSV file.')+'</p><div id="adEmtPreview"></div></div><div class="card mt"><h2>EMT import history and saved KPI values</h2><p class="cap">Reports are stored by branch and report date. Re-uploading the same date updates only changed values; identical data is skipped.</p><div id="adEmtHistory"></div></div>';
- const file=$('#adEmtFile'),preview=$('#adEmtPreviewBtn'),save=$('#adEmtImportBtn'),status=$('#adEmtStatus');
- const previewSelected=async()=>{
-  const selected=adEmtSelectedFile;if(!selected){adEmtPending=null;save.disabled=true;status.textContent='No file selected. Choose an Excel or CSV file.';adEmtPreview(null);return}
-  save.disabled=true;status.textContent='Reading '+selected.name+'…';
+ /* the dashboard redraws itself regularly: keep the chosen file, date, ticks and message */
+ if($('#adEmtFile')){if(!$('#adEmtSavedBody'))adEmtHistory();return}
+ host.innerHTML='<div class="card"><h2>EMT KPI Upload</h2><p class="cap">Choose the EMT workbook and the date it reports on. Only the AS OF DATE figures update the daily record; all KPIs are kept with the original file.</p><div class="tools"><label>Choose EMT file <input class="ctl" id="adEmtFile" type="file" accept=".xlsx,.xls,.csv"></label><label>Report date <input class="ctl" id="adEmtDate" type="date"></label><label>Branch <input class="ctl" id="adEmtBranch" value="Region-7 NBU-6"></label><button class="btn sm pri" id="adEmtImportBtn" type="button" disabled>Import</button></div><p class="cap" id="adEmtStatus">No file selected.</p><div id="adEmtPlan"></div><div id="adEmtPreview"></div></div><div class="card mt"><h2>EMT import history</h2><div id="adEmtHistory"></div></div>';
+ const file=$('#adEmtFile'),dateEl=$('#adEmtDate'),save=$('#adEmtImportBtn'),status=$('#adEmtStatus');
+ adEmtPending=null;adEmtSelectedFile=null;
+ const refresh=()=>{const plan=adEmtPending&&adEmtPlan(adEmtPending,dateEl.value);adEmtPlanShow(plan);save.disabled=!plan};
+ dateEl.onchange=refresh;
+ file.onchange=async()=>{
+  adEmtSelectedFile=file.files?.[0]||null;adEmtPending=null;adEmtPreview(null);refresh();
+  if(!adEmtSelectedFile){status.textContent='No file selected.';return}
+  status.textContent='Reading '+adEmtSelectedFile.name+'…';
   try{
-   const sourceText=/\.xlsx?$/i.test(selected.name)?await adEmtReadFile(selected):await selected.text();
-   adEmtPending=adEmtParse(sourceText,selected.name);adEmtPending.source_metadata=clone(adEmtWorkbookMeta);
-   const filters=(adEmtWorkbookMeta.filters||[]).flat().join(' ').toUpperCase();
-   if(/YESTERDAY/.test(filters)){const d=new Date(Date.now()+345*60000);d.setUTCDate(d.getUTCDate()-1);$('#adEmtDate').value=d.toISOString().slice(0,10)}
-   const branchMatch=filters.match(/BRANCH_NAME\s+IS\s+([A-Z0-9 _-]+)/);if(branchMatch&&branchMatch[1].trim())$('#adEmtBranch').value=branchMatch[1].trim();
-   const date=$('#adEmtDate').value,branch=$('#adEmtBranch').value.trim(),keyPart=branch.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),match=adEmtFindExisting(date,branch),id=match?.id||('emt-'+date+'-'+keyPart),existing=match?.record||null;
-   adEmtPending.report_date=date;adEmtPending.branch_name=branch;adEmtPending.id=id;
-   let changed=0,unchanged=0;
-   if(existing?.periods)for(const p of AD_EMT_PERIODS)for(const [k,segs] of Object.entries(adEmtPending.periods[p]||{}))for(const [seg,v] of Object.entries(segs)){const old=existing.periods?.[p]?.[k]?.[seg];if(old&&old.value===v.value&&old.raw===v.raw)unchanged++;else changed++}
-   adEmtPending.compare={existing:!!existing,changed,unchanged,duplicateRows:adEmtPending.duplicate_rows||0};
-   adEmtPreview(adEmtPending);
-   save.disabled=false;
-   status.textContent='Preview ready: '+adEmtPending.kpi_count+' KPIs · '+adEmtPending.source_rows+' data rows · '+(existing?'existing report found; '+changed+' changed/new values and '+unchanged+' unchanged values.':'new report date; all values are new.')+' '+(adEmtPending.duplicate_rows||0)+' duplicate rows removed.';
-  }catch(e){adEmtPending=null;save.disabled=true;adEmtPreview(null);status.textContent='Could not preview '+selected.name+': '+(e?.message||e)}
+   adEmtPending=adEmtParse(await adEmtReadFile(adEmtSelectedFile),adEmtSelectedFile.name);
+   const branch=adEmtPending.source_metadata.filters.flat().join('\n').match(/BRANCH_NAME\s+IS\s+([^\n]+)/i);if(branch)$('#adEmtBranch').value=branch[1].trim();
+   adEmtPreview(adEmtPending);refresh();
+   status.textContent='Read '+adEmtPending.kpi_count+' KPIs and '+adEmtPending.source_rows+' rows. The file does not state a date, so choose the date it reports on.';
+  }catch(e){status.textContent='Could not read the file: '+(e?.message||e)}
  };
- file.addEventListener('change',()=>{adEmtSelectedFile=file.files?.[0]||null;previewSelected()});
- preview.onclick=previewSelected;
  save.onclick=async()=>{
-  if(!adEmtPending){status.textContent='Preview a valid Excel or CSV file before importing.';return}
-  const date=$('#adEmtDate').value,branch=$('#adEmtBranch').value.trim();
-  if(!date||!branch){status.textContent='Select the report date and enter the branch.';return}
-  const keyPart=branch.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-  const id='emt-'+date+'-'+keyPart,previous=ST.sites[id]||null;
-  const selected=adEmtSelectedFile;if(!selected){status.textContent='Choose the EMT file before importing.';return}
-  const selectedNames=[...$('#adEmtPreview').querySelectorAll('[data-emt-select]:checked')].map(x=>x.dataset.emtSelect);
-  let changed=0,unchanged=0;
-  if(previous?.periods)for(const p of AD_EMT_PERIODS)for(const [k,segs] of Object.entries(adEmtPending.periods[p]||{}))for(const [seg,v] of Object.entries(segs)){const old=previous.periods?.[p]?.[k]?.[seg];if(old&&old.value===v.value&&old.raw===v.raw)unchanged++;else changed++}
-  if(previous&&changed===0){status.textContent='No new data: this report date is already imported and all '+unchanged+' compared KPI values are identical. Duplicate upload skipped.';save.disabled=false;return}
-  const bytes=new Uint8Array(await selected.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
-  const saved={...(previous||{}),...adEmtPending,selected_kpis:selectedNames,source_file_data:btoa(binary),source_file_type:selected.type||(/\.xlsx?$/i.test(selected.name)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'text/csv'),report_date:date,branch_name:branch,imported_at:new Date().toISOString(),imported_by:ME||'',import_count:(previous?.import_count||0)+1,previous_source_file:previous?.source_file||null,source_file:selected.name};
-  save.disabled=true;status.textContent='Saving EMT KPI data…';
+  const date=dateEl.value,branch=$('#adEmtBranch').value.trim(),plan=adEmtPending&&adEmtPlan(adEmtPending,date);
+  if(!plan||!branch){status.textContent='Choose a file, a report date and a branch.';return}
+  const chosen=new Set([...$('#adEmtPlan').querySelectorAll('[data-emt-field]:checked')].map(x=>x.dataset.emtField)),updates=plan.rows.filter(r=>chosen.has(r.field));
+  const match=adEmtFindExisting(date,branch),id=match?.id||('emt-'+date+'-'+branch.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')).slice(0,60),previous=ST.sites[id]||null;
+  const changed=!previous||JSON.stringify(adEmtStable(previous.periods))!==JSON.stringify(adEmtStable(adEmtPending.periods));
+  if(!changed&&!updates.length){status.textContent='Nothing to do: this report is already saved and no daily value is ticked.';return}
+  const replaced=updates.filter(r=>r.state==='differs');
+  if((previous&&changed||replaced.length)&&!confirm((previous&&changed?'A different report is already saved for this date. It will be kept as an earlier version.\n':'')+(replaced.length?'Replace saved values: '+replaced.map(r=>r.kpi+' '+r.current+' → '+r.value).join(', ')+'\n':'')+'Continue?'))return;
+  save.disabled=true;status.textContent='Saving…';
   try{
-   const key='sites/'+id;put('sites',id,saved);
-   const linked=adEmtConnect(saved,selectedNames);
-   await new Promise(resolve=>setTimeout(resolve,550));
-   await Promise.all(Object.values(chains));
-   if(dirty.has(key)||ST.sites[id]!==saved)throw new Error('The save could not be confirmed. Check the connection and try again.');
-   adEmtPending=null;renderAdEmt();
-   $('#adEmtStatus').textContent=(previous?'Updated existing report date':'Imported new report date')+': '+saved.kpi_count+' KPIs retained; '+changed+' new/changed values and '+unchanged+' unchanged values. '+linked.connected+' dashboard values applied for '+linked.month+' '+linked.day+'. '+linked.conflicts+' manual values protected; '+linked.added+' KPI cards added.';
-   adEmtView(id);render();
-  }catch(e){save.disabled=false;status.textContent='Import not confirmed: '+(e?.message||'Please check the connection and retry.')}
+   const writes=[];
+   if(changed){
+    const bytes=new Uint8Array(await adEmtSelectedFile.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+    if(previous){const old='emtold-'+date+'-'+Date.now();put('sites',old,previous);writes.push(['sites',old,v=>v.source_rows===previous.source_rows]);await adEmtStored(writes)}
+    const stamp=new Date().toISOString();
+    put('sites',id,{...adEmtPending,report_date:date,branch_name:branch,source_file_data:btoa(binary),source_file_type:adEmtSelectedFile.type||'application/octet-stream',imported_at:stamp,imported_by:ME||''});
+    writes.push(['sites',id,v=>v.imported_at===stamp]);
+   }
+   if(updates.length){
+    const doc=clone(ST.days[plan.id]);doc.m??=plan.bs.m+1;doc.d??=plan.bs.d;doc.emt_source=doc.emt_source||{};
+    for(const r of updates){doc[r.field]=r.value;doc.emt_source[r.field]=r.value}
+    put('days',plan.id,doc);writes.push(['days',plan.id,v=>updates.every(r=>+v[r.field]===r.value)]);
+   }
+   await adEmtStored(writes);
+   const done=(changed?'Report saved. ':'Report was already saved. ')+updates.length+' daily values updated for '+MN[plan.bs.m]+' '+plan.bs.d+', confirmed from the database.';
+   file.value='';adEmtSelectedFile=null;adEmtPending=null;adEmtPreview(null);adEmtPlanShow(null);status.textContent=done;adEmtHistory();render();
+  }catch(e){save.disabled=false;status.textContent='Import not confirmed: '+(e?.message||e)}
  };
- $('#adEmtHistory').onclick=e=>{const v=e.target.closest('[data-emt-view]');if(v){adEmtView(v.dataset.emtView);return}const b=e.target.closest('[data-emt-connect]');if(b){const id=b.dataset.emtConnect,record=ST.sites[id];if(!record)return;const host=$('#adEmtSavedView'),selectedNames=[...host.querySelectorAll('[data-emt-select]:checked')].map(x=>x.dataset.emtSelect);record.selected_kpis=selectedNames;const linked=adEmtConnect(record,selectedNames);put('sites',id,record);setTimeout(()=>{adEmtHistory();adEmtView(id);render();sync('EMT connection updated: '+linked.connected+' values connected; '+linked.conflicts+' existing manual values kept unchanged.')},550)}};
+ $('#adEmtHistory').onclick=e=>{const v=e.target.closest('[data-emt-view]');if(v)adEmtView(v.dataset.emtView)};
  adEmtHistory();
 }
+/* key order differs after a database round trip, so compare in sorted order */
+function adEmtStable(o){return o&&typeof o==='object'?Object.keys(o).sort().map(k=>[k,adEmtStable(o[k])]):o}
 const KPk=k=>KP.find(x=>x.k===k);
 const usd=s=>{const m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`:String(s||'').slice(0,10)};
 function insAll(){const out=[];for(const[id,doc]of Object.entries(ST.sites)){if(!/^ins-m\d\d$/.test(id)||!doc?.rows)continue;const m=+id.slice(5)-1;doc.rows.forEach((r,i)=>out.push({...r,m,i}))}return out}
