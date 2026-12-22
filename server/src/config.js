@@ -10,9 +10,11 @@ function parsePort(value) {
 }
 
 export function loadConfig(env = process.env) {
+  const environment = env.NODE_ENV?.trim() || "development";
   return Object.freeze({
     host: env.HOST?.trim() || "127.0.0.1",
     port: parsePort(env.PORT),
-    environment: env.NODE_ENV?.trim() || "development"
+    environment,
+    cookieSecure: env.COOKIE_SECURE === "true" || (env.COOKIE_SECURE !== "false" && environment === "production")
   });
 }
