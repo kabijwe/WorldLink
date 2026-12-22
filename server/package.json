@@ -8,10 +8,10 @@
     "node": ">=22"
   },
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
-    "migrate": "node src/migrate.js",
-    "create-admin": "node src/create-admin.js",
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "migrate": "node --env-file-if-exists=.env src/migrate.js",
+    "create-admin": "node --env-file-if-exists=.env src/create-admin.js",
     "test": "node --test"
   },
   "dependencies": {
