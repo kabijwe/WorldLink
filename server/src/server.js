@@ -8,8 +8,11 @@ import {
   parseCookies, sessionCookie, clearSessionCookie, csrfMatches,
   SESSION_COOKIE, hashPassword, verifyPassword, revokeOtherSessions, authorizationResult, canWriteAopDocument, canUpdatePublicGlance
 } from "./auth.js";
+import { handleDataRoute } from "./data-routes.js";
 
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
+// EMT records carry the original workbook, so dashboard documents need more room.
+const MAX_DOC_BYTES = 15 * 1024 * 1024;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_LIMIT = 5;
 const loginAttempts = new Map();
@@ -25,12 +28,12 @@ function sendJson(response, status, data, extraHeaders = {}) {
   response.end(body);
 }
 
-async function readJson(request) {
+async function readJson(request, maxBytes = MAX_BODY_BYTES) {
   const chunks = [];
   let bytes = 0;
   for await (const chunk of request) {
     bytes += chunk.length;
-    if (bytes > MAX_BODY_BYTES) {
+    if (bytes > maxBytes) {
       const error = new Error("Request body is too large.");
       error.statusCode = 413;
       throw error;
@@ -234,7 +237,7 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
         }
 
         if (request.method === "PUT") {
-          const body = await readJson(request);
+          const body = await readJson(request, col === "sites" ? MAX_DOC_BYTES : MAX_BODY_BYTES);
           if (!body || typeof body !== "object" || Array.isArray(body) ||
               !body.data || typeof body.data !== "object" || Array.isArray(body.data)) {
             sendJson(response, 400, { error: "invalid_document_data" });
@@ -425,6 +428,8 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
         sendJson(response, 200, { ok: true, message: "Password updated. Sign in again on other devices." });
         return;
       }
+
+      if (url.pathname.startsWith("/api/") && await handleDataRoute({ request, response, url, pool: getDatabase(), readJson, sendJson, originAllowed })) return;
 
       sendJson(response, 404, { error: "not_found" });
     } catch (error) {

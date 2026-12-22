@@ -12,6 +12,8 @@
     "dev": "node --env-file-if-exists=.env --watch src/server.js",
     "migrate": "node --env-file-if-exists=.env src/migrate.js",
     "create-admin": "node --env-file-if-exists=.env src/create-admin.js",
+    "import-supabase": "node --env-file-if-exists=.env src/import-supabase.js",
+    "set-password": "node --env-file-if-exists=.env src/set-password.js",
     "test": "node --test"
   },
   "dependencies": {
