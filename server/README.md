@@ -53,13 +53,14 @@ By default it binds to `127.0.0.1:8080`. The process liveness endpoint is `http:
 
 - `POST /api/auth/login`: email/password login, Argon2id verification, rate-limited by source IP, and an HttpOnly session cookie.
 - `GET /api/auth/me`: current session and role.
+- `GET /api/admin/users`: admin/super_admin-only user directory; Viewer, Technical, and Editor roles receive 403.
 - `POST /api/auth/logout`: CSRF-protected session revocation.
 - `POST /api/auth/password`: CSRF-protected password change and revocation of other sessions.
 - `GET /api/health/ready`: PostgreSQL connectivity check.
 
 State-changing authentication requests require a same-host Origin and CSRF token. The login response and `/api/auth/me` return the CSRF token; send it in the `X-CSRF-Token` header for logout and password changes.
 
-Roles are resolved from the existing local schema:
+Role checks are enforced on the admin user-directory endpoint and are reusable for subsequent API routes. Roles are resolved from the existing local schema:
 - Admin / super_admin from `worldlink_admins`
 - Editor, Technical, Viewer from `aop_dashboard_members`
 - Unlisted active accounts default to Viewer
