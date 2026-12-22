@@ -103,7 +103,7 @@ export async function getSession(pool, token) {
             u.email, u.display_name, u.is_active, u.must_reset_password,
             CASE
               WHEN EXISTS (SELECT 1 FROM worldlink_admins a WHERE a.user_id = u.id AND a.is_active)
-                THEN 'admin'
+                THEN COALESCE((SELECT a.role FROM worldlink_admins a WHERE a.user_id = u.id AND a.is_active LIMIT 1), 'admin')
               ELSE COALESCE((
                 SELECT m.role FROM aop_dashboard_members m
                 WHERE lower(m.email) = lower(u.email)
