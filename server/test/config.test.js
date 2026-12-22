@@ -6,7 +6,8 @@ test("uses safe local defaults", () => {
   assert.deepEqual(loadConfig({}), {
     host: "127.0.0.1",
     port: 8080,
-    environment: "development"
+    environment: "development",
+    cookieSecure: false
   });
 });
 
@@ -18,7 +19,8 @@ test("accepts explicit host, port, and environment", () => {
   }), {
     host: "0.0.0.0",
     port: 9090,
-    environment: "test"
+    environment: "test",
+    cookieSecure: false
   });
 });
 
