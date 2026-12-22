@@ -77,3 +77,68 @@ test("database readiness reports unavailable when PostgreSQL is not reachable", 
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { status: "not_ready" });
 });
+
+function sessionPool(role) {
+  return {
+    async query(sql) {
+      if (sql.includes("SELECT s.user_id")) {
+        return {
+          rows: [{
+            user_id: "00000000-0000-4000-8000-000000000001",
+            csrf_token: "b".repeat(64),
+            email: "member@example.invalid",
+            display_name: "Test Member",
+            is_active: true,
+            must_reset_password: false,
+            role
+          }]
+        };
+      }
+      if (sql.includes("UPDATE app_sessions")) return { rowCount: 1, rows: [] };
+      if (sql.includes("SELECT u.id, u.email")) {
+        return {
+          rows: [{
+            id: "00000000-0000-4000-8000-000000000001",
+            email: "admin@example.invalid",
+            display_name: "Test Admin",
+            is_active: true,
+            role: "admin"
+          }]
+        };
+      }
+      throw new Error("Unexpected SQL in test: " + sql);
+    }
+  };
+}
+
+test("admin user directory denies viewer role", async (t) => {
+  const server = createAppServer({ pool: sessionPool("viewer") });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise((resolve, reject) =>
+    server.close((error) => error ? reject(error) : resolve())
+  ));
+
+  const address = server.address();
+  const response = await fetch(`http://127.0.0.1:${address.port}/api/admin/users`, {
+    headers: { Cookie: "wl_session=" + "a".repeat(64) }
+  });
+  assert.equal(response.status, 403);
+  assert.deepEqual(await response.json(), { error: "forbidden" });
+});
+
+test("admin user directory returns users only to an admin role", async (t) => {
+  const server = createAppServer({ pool: sessionPool("admin") });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise((resolve, reject) =>
+    server.close((error) => error ? reject(error) : resolve())
+  ));
+
+  const address = server.address();
+  const response = await fetch(`http://127.0.0.1:${address.port}/api/admin/users`, {
+    headers: { Cookie: "wl_session=" + "a".repeat(64) }
+  });
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.equal(payload.users.length, 1);
+  assert.equal(payload.users[0].email, "admin@example.invalid");
+});
