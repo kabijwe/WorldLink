@@ -86,4 +86,3 @@ CREATE INDEX IF NOT EXISTS aop_docs_updated_idx
 CREATE INDEX IF NOT EXISTS aop_docs_data_gin_idx
   ON aop_dashboard_docs USING gin (data);
 
-COMMIT;
