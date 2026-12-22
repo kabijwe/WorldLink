@@ -54,6 +54,10 @@ By default it binds to `127.0.0.1:8080`. The process liveness endpoint is `http:
 - `POST /api/auth/login`: email/password login, Argon2id verification, rate-limited by source IP, and an HttpOnly session cookie.
 - `GET /api/auth/me`: current session and role.
 - `GET /api/admin/users`: admin/super_admin-only user directory; Viewer, Technical, and Editor roles receive 403.
+- `GET /api/aop/docs`: authenticated dashboard-member read with bounded pagination.
+- `PUT /api/aop/docs/:collection/:id` and `DELETE /api/aop/docs/:collection/:id`: CSRF-protected writes with the existing Admin/Editor/Technical scope rules.
+- `GET /api/aop/public-glance`: public read of the single `nbu6` summary.
+- `PUT /api/aop/public-glance`: CSRF-protected Admin/Editor/Technical update of `nbu6` only.
 - `POST /api/auth/logout`: CSRF-protected session revocation.
 - `POST /api/auth/password`: CSRF-protected password change and revocation of other sessions.
 - `GET /api/health/ready`: PostgreSQL connectivity check.
@@ -63,7 +67,7 @@ State-changing authentication requests require a same-host Origin and CSRF token
 Role checks are enforced on the admin user-directory endpoint and are reusable for subsequent API routes. Roles are resolved from the existing local schema:
 - Admin / super_admin from `worldlink_admins`
 - Editor, Technical, Viewer from `aop_dashboard_members`
-- Unlisted active accounts default to Viewer
+- Accounts not listed in the membership table have no dashboard role and cannot read protected AOP documents
 
 This is not yet a complete dashboard API or staff administration UI. Server-side authorization must be applied to every future data endpoint; hiding controls in the browser is not security.
 
