@@ -5,7 +5,7 @@ import { getPool, checkDatabase, closePool } from "./db.js";
 import {
   authenticate, createSession, getSession, revokeSession,
   parseCookies, sessionCookie, clearSessionCookie, csrfMatches,
-  SESSION_COOKIE, hashPassword, verifyPassword, revokeOtherSessions
+  SESSION_COOKIE, hashPassword, verifyPassword, revokeOtherSessions, authorizationResult
 } from "./auth.js";
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -119,6 +119,33 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
         } catch {
           sendJson(response, 503, { status: "not_ready" });
         }
+        return;
+      }
+
+      if (url.pathname === "/api/admin/users" && request.method === "GET") {
+        const token = parseCookies(request.headers.cookie)[SESSION_COOKIE];
+        const session = await getSession(getDatabase(), token);
+        const authorization = authorizationResult(session?.user, ["admin", "super_admin"]);
+        if (!authorization.allowed) {
+          sendJson(response, authorization.status, {
+            error: authorization.status === 401 ? "unauthenticated" : "forbidden"
+          });
+          return;
+        }
+        const result = await getDatabase().query(
+          `SELECT u.id, u.email, u.display_name, u.is_active, u.must_reset_password, u.created_at,
+                  CASE
+                    WHEN EXISTS (SELECT 1 FROM worldlink_admins a WHERE a.user_id = u.id AND a.is_active)
+                      THEN 'admin'
+                    ELSE COALESCE((
+                      SELECT m.role FROM aop_dashboard_members m
+                      WHERE lower(m.email) = lower(u.email)
+                    ), 'viewer')
+                  END AS role
+             FROM app_users u
+            ORDER BY lower(u.email)`
+        );
+        sendJson(response, 200, { users: result.rows });
         return;
       }
 
