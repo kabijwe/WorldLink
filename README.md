@@ -36,7 +36,7 @@ The approved replacement architecture uses an office-hosted Node.js server and P
 
 ### Initial server foundation
 
-Requirements: Node.js 22 or newer. No npm packages are needed for the initial health-check foundation.
+Requirements: Node.js 22 or newer. The server uses PostgreSQL (`pg`) and Argon2id (`argon2`) dependencies.
 
 ```bash
 cd server
@@ -52,8 +52,8 @@ Run its tests with:
 npm test
 ```
 
-The first PostgreSQL schema migration is available at `server/db/migrations/001_initial_schema.sql`. It creates a fresh local destination schema, but the Node.js server is not yet connected to PostgreSQL and no production records have been imported. See [database migration notes](server/db/README.md).
+The PostgreSQL schema migrations are available under `server/db/migrations/`. The server now has a local PostgreSQL connection, migration runner, Argon2id administrator bootstrap, session-based login/logout/password endpoints, CSRF checks, and reusable role authorization helpers. No production records have been imported and existing dashboard pages have not yet been switched to this API. See [database migration notes](server/db/README.md).
 
-**Important:** the initial server only provides a process-liveness endpoint. It does not yet serve the dashboard, authenticate staff, or replace Supabase. Do not expose it to the office LAN or change production hosting until HTTPS, authentication, authorization, and firewall protections have been implemented and reviewed.
+**Important:** the initial server only provides a process-liveness endpoint. It does not yet serve the dashboard or replace its Supabase data access. Local authentication APIs are an initial backend foundation; staff administration and all existing feature endpoints remain to be migrated. Do not expose it to the office LAN or change production hosting until HTTPS, authentication, authorization, and firewall protections have been implemented and reviewed.
 
 See [server setup](server/README.md) and [local migration architecture](docs/LOCAL-MIGRATION-ARCHITECTURE.md) for details.
