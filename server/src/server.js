@@ -133,6 +133,10 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
           return;
         }
         const body = await readJson(request);
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+          sendJson(response, 400, { error: "invalid_request" });
+          return;
+        }
         const user = await authenticate(getDatabase(), body.email, body.password);
         if (!user) {
           await audit(getDatabase(), null, "auth.login_failed", request, {
@@ -191,6 +195,10 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
           return;
         }
         const body = await readJson(request);
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+          sendJson(response, 400, { error: "invalid_request" });
+          return;
+        }
         if (typeof body.newPassword !== "string" || body.newPassword.length < 12 || body.newPassword.length > 256) {
           sendJson(response, 400, { error: "password_policy" });
           return;
@@ -208,7 +216,8 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
           "UPDATE app_users SET password_hash = $1, must_reset_password = false, updated_at = now() WHERE id = $2",
           [passwordHash, session.user.id]
         );
-        await revokeOtherSessions(getDatabase(), session.user.id, token);\n        await audit(getDatabase(), session.user.id, "auth.password_changed", request);
+        await revokeOtherSessions(getDatabase(), session.user.id, token);
+        await audit(getDatabase(), session.user.id, "auth.password_changed", request);
         sendJson(response, 200, { ok: true, message: "Password updated. Sign in again on other devices." });
         return;
       }
