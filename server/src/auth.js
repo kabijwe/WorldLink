@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import argon2 from "argon2";
 
 const SESSION_COOKIE = "wl_session";
@@ -13,7 +13,7 @@ function safeEqualText(a, b) {
   if (typeof a !== "string" || typeof b !== "string") return false;
   const aa = Buffer.from(a);
   const bb = Buffer.from(b);
-  return aa.length === bb.length && aa.equals(bb);
+  return aa.length === bb.length && timingSafeEqual(aa, bb);
 }
 
 export function parseCookies(header = "") {
@@ -130,7 +130,7 @@ export async function getSession(pool, token) {
   };
 }
 
-export async function revokeSession(pool, token) {
+export async function revokeOtherSessions(pool, userId, currentToken) {\n  if (typeof currentToken !== "string" || !TOKEN_PATTERN.test(currentToken)) return;\n  await pool.query("DELETE FROM app_sessions WHERE user_id = $1 AND token_hash <> $2", [userId, hashToken(currentToken)]);\n}\n\nexport async function revokeSession(pool, token) {
   if (typeof token !== "string" || !TOKEN_PATTERN.test(token)) return;
   await pool.query("DELETE FROM app_sessions WHERE token_hash = $1", [hashToken(token)]);
 }
