@@ -130,7 +130,12 @@ export async function getSession(pool, token) {
   };
 }
 
-export async function revokeOtherSessions(pool, userId, currentToken) {\n  if (typeof currentToken !== "string" || !TOKEN_PATTERN.test(currentToken)) return;\n  await pool.query("DELETE FROM app_sessions WHERE user_id = $1 AND token_hash <> $2", [userId, hashToken(currentToken)]);\n}\n\nexport async function revokeSession(pool, token) {
+export async function revokeOtherSessions(pool, userId, currentToken) {
+  if (typeof currentToken !== "string" || !TOKEN_PATTERN.test(currentToken)) return;
+  await pool.query("DELETE FROM app_sessions WHERE user_id = $1 AND token_hash <> $2", [userId, hashToken(currentToken)]);
+}
+
+export async function revokeSession(pool, token) {
   if (typeof token !== "string" || !TOKEN_PATTERN.test(token)) return;
   await pool.query("DELETE FROM app_sessions WHERE token_hash = $1", [hashToken(token)]);
 }
