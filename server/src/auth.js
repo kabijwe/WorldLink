@@ -67,7 +67,7 @@ export async function authenticate(pool, email, password) {
               ELSE COALESCE((
                 SELECT m.role FROM aop_dashboard_members m
                 WHERE lower(m.email) = lower(u.email)
-              ), 'viewer')
+              ), NULL)
             END AS role
        FROM app_users u
       WHERE lower(u.email) = $1
@@ -107,7 +107,7 @@ export async function getSession(pool, token) {
               ELSE COALESCE((
                 SELECT m.role FROM aop_dashboard_members m
                 WHERE lower(m.email) = lower(u.email)
-              ), 'viewer')
+              ), NULL)
             END AS role
        FROM app_sessions s
        JOIN app_users u ON u.id = s.user_id
@@ -142,6 +142,19 @@ export async function revokeSession(pool, token) {
 
 export function hasRole(user, allowedRoles) {
   return Boolean(user && Array.isArray(allowedRoles) && allowedRoles.includes(user.role));
+}
+
+export function canWriteAopDocument(user, col, id) {
+  if (!user) return false;
+  if (user.role === "admin" || user.role === "super_admin" || user.role === "editor") return true;
+  if (user.role !== "technical") return false;
+  return (col === "kpis" && id.startsWith("tech-")) ||
+    col === "logs" ||
+    (col === "sites" && (id.startsWith("tk-") || id.startsWith("achf-")));
+}
+
+export function canUpdatePublicGlance(user, id = "nbu6") {
+  return id === "nbu6" && Boolean(user) && ["admin", "super_admin", "editor", "technical"].includes(user.role);
 }
 
 export function authorizationResult(user, allowedRoles) {
