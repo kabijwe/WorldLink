@@ -52,6 +52,8 @@ Run its tests with:
 npm test
 ```
 
-**Important:** this initial server only provides a process-liveness endpoint. It does not yet connect to PostgreSQL, serve the dashboard, authenticate staff, or replace Supabase. Do not expose it to the office LAN or change production hosting until HTTPS, authentication, authorization, and firewall protections have been implemented and reviewed.
+The first PostgreSQL schema migration is available at `server/db/migrations/001_initial_schema.sql`. It creates a fresh local destination schema, but the Node.js server is not yet connected to PostgreSQL and no production records have been imported. See [database migration notes](server/db/README.md).
+
+**Important:** the initial server only provides a process-liveness endpoint. It does not yet serve the dashboard, authenticate staff, or replace Supabase. Do not expose it to the office LAN or change production hosting until HTTPS, authentication, authorization, and firewall protections have been implemented and reviewed.
 
 See [server setup](server/README.md) and [local migration architecture](docs/LOCAL-MIGRATION-ARCHITECTURE.md) for details.
