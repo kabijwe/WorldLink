@@ -108,6 +108,18 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
         return;
       }
 
+      if (url.pathname === "/assets/worldlink-logo-blue.svg" && (request.method === "GET" || request.method === "HEAD")) {
+        const logo = await readFile(new URL("../../assets/worldlink-logo-blue.svg", import.meta.url));
+        response.writeHead(200, {
+          "Content-Type": "image/svg+xml; charset=utf-8",
+          "Content-Length": logo.length,
+          "Cache-Control": "public, max-age=86400",
+          "X-Content-Type-Options": "nosniff"
+        });
+        response.end(request.method === "HEAD" ? undefined : logo);
+        return;
+      }
+
       if (url.pathname === "/healthz") {
         if (request.method !== "GET" && request.method !== "HEAD") {
           sendJson(response, 405, { error: "method_not_allowed" }, { Allow: "GET, HEAD" });
