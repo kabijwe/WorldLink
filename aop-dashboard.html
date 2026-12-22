@@ -1533,6 +1533,23 @@ function adEmtPreview(data,target='#adEmtPreview'){
   +(meta.filters?.length?'<p class="cap">Report filters: '+esc(meta.filters.flat().join(' · '))+'</p>':'')
   +'<div class="scroll mt"><table class="ctab"><thead><tr><th>KPI</th>'+periods.map(p=>'<th>'+esc(p)+'</th>').join('')+'</tr></thead><tbody>'+names.map(k=>'<tr><td>'+esc(k)+'</td>'+periods.map(p=>'<td>'+cells(p,k)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
+/* "Custom Date is 01-poush-2083" in the report filters gives the report date; "YESTERDAY" does not */
+function adEmtFileDate(data){
+ const t=data.source_metadata?.filters?.flat().join('\n')||'',f=t.match(/Custom Date is\s+(\d{1,2})[-\s]([A-Za-z]+)[-\s](\d{4})/i);if(!f)return null;
+ const d=+f[1],m=mOfName(f[2]);
+ if(m<0||d<1||d>DY[m]||+f[3]!==(m<9?2083:2084))return null;
+ const x=new Date(anchor);x.setDate(x.getDate()+DY.slice(0,m).reduce((a,b)=>a+b,0)+d-1);
+ const two=n=>String(n).padStart(2,'0');
+ return{iso:x.getFullYear()+'-'+two(x.getMonth()+1)+'-'+two(x.getDate()),label:MN[m]+' '+d+', '+f[3]};
+}
+/* Imported AS OF DATE values, one row per report date */
+function adEmtByDate(){
+ const list=Object.entries(ST.sites).filter(([id,v])=>id.startsWith('emt-')&&v?.schema==='emt-v1').map(([,v])=>v).sort((a,b)=>String(b.report_date).localeCompare(String(a.report_date)));
+ if(!list.length)return'';
+ const get=(r,name)=>Object.entries(r.periods?.['AS OF DATE']||{}).find(([k])=>k.toLowerCase()===name)?.[1]?.TOTAL?.raw;
+ const cols=Object.keys(AD_EMT_DAILY),title=n=>list.flatMap(r=>Object.keys(r.periods?.['AS OF DATE']||{})).find(k=>k.toLowerCase()===n)||n;
+ return'<h3>KPIs by date (as imported)</h3><div class="scroll"><table class="ctab"><thead><tr><th>Date</th>'+cols.map(c=>'<th>'+esc(title(c))+'</th>').join('')+'</tr></thead><tbody>'+list.map(r=>{const bs=adToBs(r.report_date);return'<tr><td>'+esc(bs?MN[bs.m]+' '+bs.d:r.report_date)+'</td>'+cols.map(c=>'<td>'+esc(get(r,c)??'—')+'</td>').join('')+'</tr>'}).join('')+'</tbody></table></div><h3 class="mt">Files</h3>';
+}
 /* What an import would change in the daily record for the chosen date */
 function adEmtPlan(data,date){
  const bs=date?adToBs(date):null;if(!bs)return null;
@@ -1554,7 +1571,7 @@ function adEmtPlanShow(plan){
 function adEmtHistory(){
   const host=$('#adEmtHistory');if(!host)return;
   const rows=Object.entries(ST.sites).filter(([id,v])=>/^emt(old)?-/.test(id)&&v?.schema==='emt-v1').map(([id,v])=>({id,...v})).sort((a,b)=>String(b.report_date).localeCompare(String(a.report_date))||String(b.imported_at).localeCompare(String(a.imported_at)));
-  host.innerHTML=rows.length?'<div class="scroll"><table class="ctab"><thead><tr><th>Report date</th><th>Branch</th><th>KPIs</th><th>Rows</th><th>Original file</th><th>Imported</th><th>Data</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.report_date)+(r.id.startsWith('emtold-')?' (earlier version)':'')+'</td><td>'+esc(r.branch_name)+'</td><td>'+esc(r.kpi_count)+'</td><td>'+esc(r.source_rows)+'</td><td>'+(r.source_file_data?'<a class="btn sm" download="'+esc(r.source_file||'EMT-report.xlsx')+'" href="data:'+esc(r.source_file_type||'application/octet-stream')+';base64,'+r.source_file_data+'">Download file</a>':esc(r.source_file||'—'))+'</td><td>'+esc(r.imported_at?new Date(r.imported_at).toLocaleString():'—')+'</td><td><button class="btn sm" type="button" data-emt-view="'+esc(r.id)+'">View KPIs</button></td></tr>').join('')+'</tbody></table></div><div id="adEmtSavedView" class="mt"></div>':'<p class="empty-s">No EMT KPI files imported yet.</p>';
+  host.innerHTML=rows.length?adEmtByDate()+'<div class="scroll"><table class="ctab"><thead><tr><th>Report date</th><th>Branch</th><th>KPIs</th><th>Rows</th><th>Original file</th><th>Imported</th><th>Data</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.report_date)+(r.id.startsWith('emtold-')?' (earlier version)':'')+'</td><td>'+esc(r.branch_name)+'</td><td>'+esc(r.kpi_count)+'</td><td>'+esc(r.source_rows)+'</td><td>'+(r.source_file_data?'<a class="btn sm" download="'+esc(r.source_file||'EMT-report.xlsx')+'" href="data:'+esc(r.source_file_type||'application/octet-stream')+';base64,'+r.source_file_data+'">Download file</a>':esc(r.source_file||'—'))+'</td><td>'+esc(r.imported_at?new Date(r.imported_at).toLocaleString():'—')+'</td><td><button class="btn sm" type="button" data-emt-view="'+esc(r.id)+'">View KPIs</button></td></tr>').join('')+'</tbody></table></div><div id="adEmtSavedView" class="mt"></div>':'<p class="empty-s">No EMT KPI files imported yet.</p>';
 }
 function adEmtView(id){
  const record=ST.sites[id],host=$('#adEmtSavedView');if(!record||record.schema!=='emt-v1'||!host)return;
@@ -1589,8 +1606,9 @@ function renderAdEmt(){
   try{
    adEmtPending=adEmtParse(await adEmtReadFile(adEmtSelectedFile),adEmtSelectedFile.name);
    const branch=adEmtPending.source_metadata.filters.flat().join('\n').match(/BRANCH_NAME\s+IS\s+([^\n]+)/i);if(branch)$('#adEmtBranch').value=branch[1].trim();
+   const found=adEmtFileDate(adEmtPending);dateEl.value=found?found.iso:'';
    adEmtPreview(adEmtPending);refresh();
-   status.textContent='Read '+adEmtPending.kpi_count+' KPIs and '+adEmtPending.source_rows+' rows. The file does not state a date, so choose the date it reports on.';
+   status.textContent='Read '+adEmtPending.kpi_count+' KPIs and '+adEmtPending.source_rows+' rows. '+(found?'Report date from the file: '+found.label+'. Check the values below, then click Import.':'The file does not state a date, so choose the date it reports on.');
   }catch(e){status.textContent='Could not read the file: '+(e?.message||e)}
  };
  save.onclick=async()=>{
