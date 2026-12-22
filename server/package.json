@@ -15,7 +15,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "argon2": "^0.31.2",
+    "argon2": "^0.44.0",
     "pg": "^8.16.3"
   }
 }
