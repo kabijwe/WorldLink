@@ -5,7 +5,7 @@ import { getPool, checkDatabase, closePool } from "./db.js";
 import {
   authenticate, createSession, getSession, revokeSession,
   parseCookies, sessionCookie, clearSessionCookie, csrfMatches,
-  SESSION_COOKIE, hashPassword, verifyPassword
+  SESSION_COOKIE, hashPassword, verifyPassword, revokeOtherSessions
 } from "./auth.js";
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -208,7 +208,7 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
           "UPDATE app_users SET password_hash = $1, must_reset_password = false, updated_at = now() WHERE id = $2",
           [passwordHash, session.user.id]
         );
-        await audit(getDatabase(), session.user.id, "auth.password_changed", request);
+        await revokeOtherSessions(getDatabase(), session.user.id, token);\n        await audit(getDatabase(), session.user.id, "auth.password_changed", request);
         sendJson(response, 200, { ok: true, message: "Password updated. Sign in again on other devices." });
         return;
       }
