@@ -34,26 +34,35 @@ Daily update, KPI scorecard, AOP tracking (month / quarter / year), new-location
 
 The approved replacement architecture uses an office-hosted Node.js server and PostgreSQL as the shared database. IndexedDB may be added as an offline cache. Existing dashboard features will be migrated in stages; the production Supabase integration remains in place until parity tests pass.
 
-### Initial server foundation
+### Current office-server foundation
 
-Requirements: Node.js 22 or newer. The server uses PostgreSQL (`pg`) and Argon2id (`argon2`) dependencies.
+Requirements: Node.js 22 or newer and PostgreSQL 16 or newer. The server uses PostgreSQL (`pg`) and Argon2id (`argon2`).
+
+1. Create a new, empty local PostgreSQL database. Do not use a Supabase connection string.
+2. From the repository root:
 
 ```bash
 cd server
 cp .env.example .env
-node src/server.js
+# Edit .env with the local DATABASE_URL and private administrator bootstrap values.
+npm install
+npm run migrate
+npm run create-admin
+npm start
 ```
 
-The server binds to `127.0.0.1:8080` by default. Check process liveness at `http://127.0.0.1:8080/healthz`.
+The server binds to `127.0.0.1:8080` by default. Check process liveness at `http://127.0.0.1:8080/healthz` and database readiness at `http://127.0.0.1:8080/api/health/ready`.
 
-Run its tests with:
+Implemented API foundation:
+- PostgreSQL connection pool and versioned migrations.
+- Argon2id password hashing and initial administrator bootstrap.
+- Session login, current-session lookup, logout and password change.
+- HttpOnly/SameSite session cookies, CSRF checks and login rate limiting.
+- Role lookup for Admin, Editor, Technical and Viewer.
+- Admin-only `GET /api/admin/users` endpoint.
 
-```bash
-npm test
-```
+Run tests with `npm test`. GitHub Actions validates the PostgreSQL migrations and runs the Node test suite.
 
-The PostgreSQL schema migrations are available under `server/db/migrations/`. The server now has a local PostgreSQL connection, migration runner, Argon2id administrator bootstrap, session-based login/logout/password endpoints, CSRF checks, and reusable role authorization helpers. No production records have been imported and existing dashboard pages have not yet been switched to this API. See [database migration notes](server/db/README.md).
-
-**Important:** the initial server only provides a process-liveness endpoint. It does not yet serve the dashboard or replace its Supabase data access. Local authentication APIs are an initial backend foundation; staff administration and all existing feature endpoints remain to be migrated. Do not expose it to the office LAN or change production hosting until HTTPS, authentication, authorization, and firewall protections have been implemented and reviewed.
+**Migration status:** existing dashboard pages are not yet connected to this server. Daily/monthly/AOP records, EMT uploads, staff management, attachments and scheduled emails have not yet been migrated. Supabase is still used by the current production dashboard; no Supabase data or configuration has been deleted. Do not expose the local server to the office LAN until HTTPS, firewall rules and the remaining authorization/data endpoints have been completed and reviewed.
 
 See [server setup](server/README.md) and [local migration architecture](docs/LOCAL-MIGRATION-ARCHITECTURE.md) for details.
