@@ -5,10 +5,10 @@ import { getPool, checkDatabase, closePool } from "./db.js";
 import {
   authenticate, createSession, getSession, revokeSession,
   parseCookies, sessionCookie, clearSessionCookie, csrfMatches,
-  SESSION_COOKIE, hashPassword, verifyPassword, revokeOtherSessions, authorizationResult
+  SESSION_COOKIE, hashPassword, verifyPassword, revokeOtherSessions, authorizationResult, canWriteAopDocument, canUpdatePublicGlance
 } from "./auth.js";
 
-const MAX_BODY_BYTES = 16 * 1024;
+const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_LIMIT = 5;
 const loginAttempts = new Map();
@@ -119,6 +119,158 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
         } catch {
           sendJson(response, 503, { status: "not_ready" });
         }
+        return;
+      }
+
+      if (url.pathname === "/api/aop/public-glance" && request.method === "GET") {
+        const result = await getDatabase().query(
+          "SELECT id, data, updated_at FROM aop_public_glance WHERE id = 'nbu6' LIMIT 1"
+        );
+        sendJson(response, 200, { glance: result.rows[0] || null });
+        return;
+      }
+
+      if (url.pathname === "/api/aop/docs" && request.method === "GET") {
+        const token = parseCookies(request.headers.cookie)[SESSION_COOKIE];
+        const session = await getSession(getDatabase(), token);
+        const authorization = authorizationResult(session?.user, ["admin", "super_admin", "editor", "technical", "viewer"]);
+        if (!authorization.allowed) {
+          sendJson(response, authorization.status, {
+            error: authorization.status === 401 ? "unauthenticated" : "forbidden"
+          });
+          return;
+        }
+        const col = url.searchParams.get("col");
+        const allowedCollections = ["days", "months", "kpis", "logs", "sites"];
+        if (col && !allowedCollections.includes(col)) {
+          sendJson(response, 400, { error: "invalid_collection" });
+          return;
+        }
+        const limitValue = url.searchParams.get("limit");
+        const offsetValue = url.searchParams.get("offset");
+        const limit = limitValue === null ? 500 : Number(limitValue);
+        const offset = offsetValue === null ? 0 : Number(offsetValue);
+        if (!Number.isInteger(limit) || limit < 1 || limit > 1000 ||
+            !Number.isInteger(offset) || offset < 0) {
+          sendJson(response, 400, { error: "invalid_pagination" });
+          return;
+        }
+        const result = col
+          ? await getDatabase().query(
+              "SELECT col, id, data, updated_by, updated_at FROM aop_dashboard_docs WHERE col = $1 ORDER BY id LIMIT $2 OFFSET $3",
+              [col, limit, offset]
+            )
+          : await getDatabase().query(
+              "SELECT col, id, data, updated_by, updated_at FROM aop_dashboard_docs ORDER BY col, id LIMIT $1 OFFSET $2",
+              [limit, offset]
+            );
+        sendJson(response, 200, {
+          docs: result.rows,
+          limit,
+          offset,
+          hasMore: result.rows.length === limit
+        });
+        return;
+      }
+
+      const aopDocMatch = /^\/api\/aop\/docs\/([^/]+)\/([^/]+)$/.exec(url.pathname);
+      if (aopDocMatch && (request.method === "PUT" || request.method === "DELETE")) {
+        if (!originAllowed(request)) {
+          sendJson(response, 403, { error: "origin_not_allowed" });
+          return;
+        }
+        const token = parseCookies(request.headers.cookie)[SESSION_COOKIE];
+        const session = await getSession(getDatabase(), token);
+        if (!session) {
+          sendJson(response, 401, { error: "unauthenticated" });
+          return;
+        }
+        const csrfToken = request.headers["x-csrf-token"];
+        if (!csrfMatches(session.csrfToken, csrfToken)) {
+          sendJson(response, 403, { error: "invalid_csrf" });
+          return;
+        }
+        let col, id;
+        try {
+          col = decodeURIComponent(aopDocMatch[1]);
+          id = decodeURIComponent(aopDocMatch[2]);
+        } catch {
+          sendJson(response, 400, { error: "invalid_document_key" });
+          return;
+        }
+        const allowedCollections = ["days", "months", "kpis", "logs", "sites"];
+        if (!allowedCollections.includes(col) || !id || id.length > 60) {
+          sendJson(response, 400, { error: "invalid_document_key" });
+          return;
+        }
+        if (!canWriteAopDocument(session.user, col, id)) {
+          sendJson(response, 403, { error: "forbidden" });
+          return;
+        }
+
+        if (request.method === "PUT") {
+          const body = await readJson(request);
+          if (!body || typeof body !== "object" || Array.isArray(body) ||
+              !body.data || typeof body.data !== "object" || Array.isArray(body.data)) {
+            sendJson(response, 400, { error: "invalid_document_data" });
+            return;
+          }
+          const result = await getDatabase().query(
+            `INSERT INTO aop_dashboard_docs(col, id, data, updated_by, updated_at)
+             VALUES ($1, $2, $3::jsonb, $4, now())
+             ON CONFLICT (col, id) DO UPDATE
+               SET data = EXCLUDED.data, updated_by = EXCLUDED.updated_by, updated_at = now()
+             RETURNING col, id, data, updated_by, updated_at`,
+            [col, id, JSON.stringify(body.data), session.user.id]
+          );
+          await audit(getDatabase(), session.user.id, "aop.document_upsert", request, { col, id });
+          sendJson(response, 200, { doc: result.rows[0] });
+          return;
+        }
+
+        const result = await getDatabase().query(
+          "DELETE FROM aop_dashboard_docs WHERE col = $1 AND id = $2 RETURNING col, id",
+          [col, id]
+        );
+        await audit(getDatabase(), session.user.id, "aop.document_delete", request, { col, id });
+        sendJson(response, 200, { deleted: result.rowCount > 0 });
+        return;
+      }
+
+      if (url.pathname === "/api/aop/public-glance" && request.method === "PUT") {
+        if (!originAllowed(request)) {
+          sendJson(response, 403, { error: "origin_not_allowed" });
+          return;
+        }
+        const token = parseCookies(request.headers.cookie)[SESSION_COOKIE];
+        const session = await getSession(getDatabase(), token);
+        if (!session) {
+          sendJson(response, 401, { error: "unauthenticated" });
+          return;
+        }
+        if (!csrfMatches(session.csrfToken, request.headers["x-csrf-token"])) {
+          sendJson(response, 403, { error: "invalid_csrf" });
+          return;
+        }
+        if (!canUpdatePublicGlance(session.user, "nbu6")) {
+          sendJson(response, 403, { error: "forbidden" });
+          return;
+        }
+        const body = await readJson(request);
+        if (!body || typeof body !== "object" || Array.isArray(body) ||
+            !body.data || typeof body.data !== "object" || Array.isArray(body.data)) {
+          sendJson(response, 400, { error: "invalid_glance_data" });
+          return;
+        }
+        const result = await getDatabase().query(
+          `INSERT INTO aop_public_glance(id, data, updated_at)
+           VALUES ('nbu6', $1::jsonb, now())
+           ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()
+           RETURNING id, data, updated_at`,
+          [JSON.stringify(body.data)]
+        );
+        await audit(getDatabase(), session.user.id, "aop.public_glance_upsert", request, { id: "nbu6" });
+        sendJson(response, 200, { glance: result.rows[0] });
         return;
       }
 
