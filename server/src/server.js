@@ -1,4 +1,5 @@
 import { createServer as createHttpServer } from "node:http";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { loadConfig } from "./config.js";
 import { getPool, checkDatabase, closePool } from "./db.js";
@@ -95,6 +96,18 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
 
     const url = new URL(request.url || "/", "http://localhost");
     try {
+      if ((url.pathname === "/" || url.pathname === "/staff") && (request.method === "GET" || request.method === "HEAD")) {
+        const html = await readFile(new URL("../public/index.html", import.meta.url));
+        response.writeHead(200, {
+          "Content-Type": "text/html; charset=utf-8",
+          "Content-Length": html.length,
+          "Cache-Control": "no-store",
+          "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'"
+        });
+        response.end(request.method === "HEAD" ? undefined : html);
+        return;
+      }
+
       if (url.pathname === "/healthz") {
         if (request.method !== "GET" && request.method !== "HEAD") {
           sendJson(response, 405, { error: "method_not_allowed" }, { Allow: "GET, HEAD" });
