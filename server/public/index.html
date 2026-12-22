@@ -1,78 +1,63 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0d4f86">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d4f86">
 <title>WorldLink Staff Portal</title>
 <style>
-:root{color-scheme:light;--blue:#0869a9;--blue-dark:#07558b;--navy:#14243a;--muted:#78838e;--line:#d9e1e8}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:24px;display:grid;place-items:center;background:linear-gradient(135deg,#155f99 0%,#0b4779 58%,#083b68 100%);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--navy)}
-.card{width:min(100%,360px);padding:28px 25px 27px;background:#fff;border-radius:17px;box-shadow:0 18px 55px #062b4b45}
-.logo{display:block;width:154px;height:auto;max-width:75%;margin:0 0 18px}
-h1{font-size:21px;line-height:1.25;letter-spacing:-.025em;margin:0 0 7px;font-weight:750}
-.sub{margin:0 0 18px;color:var(--muted);font-size:13px}
-label{display:block;margin:13px 0 5px;color:#59636d;font-size:12px;font-weight:600}
-input{display:block;width:100%;height:42px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#172333;font:inherit;font-size:14px;outline:none}
-input:focus{border-color:#2788c5;box-shadow:0 0 0 3px #1682c51b}
-input::placeholder{color:#a1aab2}
-.password-wrap{position:relative}
-.password-wrap input{padding-right:58px}
-.show{position:absolute;right:5px;top:4px;height:34px;padding:0 8px;border:0;background:transparent;color:var(--blue);font:inherit;font-size:12px;cursor:pointer}
-.submit{width:100%;height:42px;margin-top:17px;border:0;border-radius:8px;background:var(--navy);color:#fff;font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:background .15s}
-.submit:hover{background:var(--blue-dark)}
-.submit:disabled{opacity:.65;cursor:wait}
-.message{display:none;margin-top:12px;padding:9px 11px;border-radius:7px;font-size:12px}
-.message.error{display:block;color:#a12c36;background:#fff0f1;border:1px solid #f0c9cd}
-.message.ok{display:block;color:#17633c;background:#edf9f1;border:1px solid #c7e8d2}
-.foot{margin:18px 0 0;text-align:center;color:#8a949d;font-size:11px}
-.session{display:none}
-.role{display:inline-block;margin:5px 0 13px;padding:4px 9px;border-radius:5px;background:#eaf4fb;color:var(--blue-dark);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
-.logout{height:39px;padding:0 15px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#33485b;font:inherit;font-size:13px;cursor:pointer}
-@media(max-width:420px){body{padding:17px}.card{padding:25px 22px;border-radius:15px}}
+:root{color-scheme:light;--blue:#0869a9;--navy:#14243a;--muted:#718096;--line:#dce5ed}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 18px;display:grid;place-items:center;background:linear-gradient(135deg,#155f99,#0b4779 58%,#083b68);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--navy)}
+.card{width:min(100%,390px);padding:30px;background:#fff;border-radius:17px;box-shadow:0 18px 55px #062b4b45}.card.portal{width:min(100%,1040px);padding:30px}
+.logo{display:block;width:154px;height:auto;max-width:75%;margin:0 0 18px}h1{font-size:22px;line-height:1.25;margin:0 0 7px;font-weight:750}h2{font-size:17px;margin:0}.sub{margin:0 0 18px;color:var(--muted);font-size:13px}
+label{display:block;margin:13px 0 5px;color:#59636d;font-size:12px;font-weight:600}input{display:block;width:100%;height:43px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#172333;font:inherit;font-size:14px;outline:none}input:focus{border-color:#2788c5;box-shadow:0 0 0 3px #1682c51b}
+.password-wrap{position:relative}.password-wrap input{padding-right:58px}.show{position:absolute;right:5px;top:4px;height:35px;padding:0 8px;border:0;background:transparent;color:var(--blue);font:inherit;font-size:12px;cursor:pointer}
+.submit{width:100%;height:43px;margin-top:17px;border:0;border-radius:8px;background:var(--navy);color:#fff;font:inherit;font-size:13px;font-weight:650;cursor:pointer}.submit:hover{background:#07558b}.submit:disabled{opacity:.65;cursor:wait}
+.message{display:none;margin-top:12px;padding:9px 11px;border-radius:7px;font-size:12px}.message.error{display:block;color:#a12c36;background:#fff0f1;border:1px solid #f0c9cd}.message.ok{display:block;color:#17633c;background:#edf9f1;border:1px solid #c7e8d2}
+.foot{margin:18px 0 0;text-align:center;color:#8a949d;font-size:11px}.session{display:none}.portal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}.who{font-size:12px;color:var(--muted);margin-top:6px}
+.role{display:inline-flex;margin-top:8px;padding:4px 9px;border-radius:5px;background:#eaf4fb;color:#07558b;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.06em}.logout{height:38px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#33485b;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.section-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:20px 0 11px}.section-title p{margin:0;color:var(--muted);font-size:12px}.modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.module{display:flex;flex-direction:column;min-height:142px;padding:17px;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s,box-shadow .15s}
+.module:hover{border-color:#8bbce0;transform:translateY(-2px);box-shadow:0 7px 20px #153c5c0d}.module .eyebrow{font-size:10px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:7px}.module strong{font-size:14px;margin-bottom:5px}.module span:last-child{font-size:12px;color:var(--muted)}
+.module.disabled{background:#f7f9fb;border-style:dashed;cursor:default}.module.disabled:hover{transform:none;box-shadow:none;border-color:var(--line)}.module.disabled .eyebrow{color:#8a949d}
+.source-note{margin-top:18px;padding:12px 14px;border-radius:9px;background:#f3f7fb;color:#526477;font-size:11px}.session-message{margin-top:12px}
+@media(max-width:760px){.modules{grid-template-columns:repeat(2,minmax(0,1fr))}.card.portal{padding:22px}}@media(max-width:480px){body{padding:14px}.card{padding:24px 21px}.modules{grid-template-columns:1fr}.module{min-height:112px}.card.portal{padding:18px}}
 </style>
 </head>
 <body>
-<main class="card">
-  <div id="loginPanel">
-    <img class="logo" src="/assets/worldlink-logo-blue.svg" alt="WorldLink Communications">
-    <h1>Staff Portal</h1>
-    <p class="sub">Sign in with your WorldLink account.</p>
-    <form id="loginForm">
-      <label for="email">Email</label>
-      <input id="email" name="email" type="email" autocomplete="username" placeholder="name@worldlink.com.np" required maxlength="254">
-      <label for="password">Password</label>
-      <div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="show" id="togglePassword" type="button">Show</button></div>
-      <button class="submit" id="submitButton" type="submit">Sign in</button>
-      <div id="message" class="message" role="status" aria-live="polite"></div>
-    </form>
-    <p class="foot">WorldLink Communications Ltd. · Authorized access only</p>
-  </div>
-  <div class="session" id="sessionPanel">
-    <img class="logo" src="/assets/worldlink-logo-blue.svg" alt="WorldLink Communications">
-    <h1 id="welcome">Welcome</h1>
-    <p class="sub">You are signed in to the WorldLink Staff Portal.</p>
-    <span class="role" id="role"></span>
-    <p class="sub">Staff profile, certificates and reporting modules will be enabled as they are completed.</p>
-    <button class="logout" id="logoutButton" type="button">Sign out</button>
-    <div id="sessionMessage" class="message" role="status" aria-live="polite"></div>
-  </div>
-</main>
+<main class="card" id="portalCard">
+<div id="loginPanel">
+<img class="logo" src="/assets/worldlink-logo-blue.svg" alt="WorldLink Communications"><h1>Staff Portal</h1><p class="sub">Sign in with your WorldLink account.</p>
+<form id="loginForm"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" placeholder="name@worldlink.com.np" required maxlength="254"><label for="password">Password</label>
+<div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="show" id="togglePassword" type="button">Show</button></div>
+<button class="submit" id="submitButton" type="submit">Sign in</button><div id="message" class="message" role="status" aria-live="polite"></div></form>
+<p class="foot">WorldLink Communications Ltd. · Authorized access only</p></div>
+<div class="session" id="sessionPanel">
+<div class="portal-head"><div><img class="logo" src="/assets/worldlink-logo-blue.svg" alt="WorldLink Communications"><h1>Operations Workspace</h1><div class="who" id="welcome">Signed in</div><span class="role" id="role"></span></div><button class="logout" id="logoutButton" type="button">Sign out</button></div>
+<div class="section-title"><div><h2>Existing WorldLink tools</h2><p>Open the dashboards and operational tools already maintained in this Git repository.</p></div></div>
+<div class="modules">
+<a class="module" href="https://kabijwe.github.io/WorldLink/aop-dashboard.html" target="_blank" rel="noopener noreferrer"><span class="eyebrow">Performance</span><strong>Region 7 · NBU-6 Dashboard</strong><span>Branch performance, AOP vs actual, KPI trends, reports and operational views.</span></a>
+<a class="module admin-only" href="https://kabijwe.github.io/WorldLink/admin.html" target="_blank" rel="noopener noreferrer"><span class="eyebrow">Administration</span><strong>Admin Console</strong><span>Existing dashboard administration, KPI management and reporting controls.</span></a>
+<a class="module admin-only" href="https://kabijwe.github.io/WorldLink/data-entry.html" target="_blank" rel="noopener noreferrer"><span class="eyebrow">Data management</span><strong>KPI Data Entry</strong><span>Daily, monthly, quarterly and yearly performance updates and historical imports.</span></a>
+<a class="module" href="https://kabijwe.github.io/WorldLink/index.html" target="_blank" rel="noopener noreferrer"><span class="eyebrow">Sales support</span><strong>Rate Calculator</strong><span>Existing WorldLink package and quotation calculator.</span></a>
+<a class="module admin-only" href="https://kabijwe.github.io/WorldLink/admin-calculator.html" target="_blank" rel="noopener noreferrer"><span class="eyebrow">Sales administration</span><strong>Admin Rate Calculator</strong><span>Administrative quotation and discount workflow.</span></a>
+</div>
+<div class="section-title"><div><h2>Staff management</h2><p>These modules are planned for the authenticated local PostgreSQL portal.</p></div></div>
+<div class="modules">
+<div class="module disabled"><span class="eyebrow">In development</span><strong>Staff Directory & Profiles</strong><span>Employee records, department assignments and profile management.</span></div>
+<div class="module disabled"><span class="eyebrow">In development</span><strong>Certificates & Documents</strong><span>Private document storage, expiry tracking and controlled access.</span></div>
+<div class="module disabled"><span class="eyebrow">In development</span><strong>Staff Reports</strong><span>Department and branch reporting with permission-aware exports.</span></div>
+</div>
+<div class="source-note">The existing dashboard tools continue to use their current data and sign-in services. Staff Portal sign-in does not automatically sign you into those tools. The local PostgreSQL staff modules are separate until their data and access controls are integrated and verified.</div>
+<div id="sessionMessage" class="message session-message" role="status" aria-live="polite"></div>
+</div></main>
 <script>
-const form=document.getElementById('loginForm');
-const button=document.getElementById('submitButton');
-const message=document.getElementById('message');
-const loginPanel=document.getElementById('loginPanel');
-const sessionPanel=document.getElementById('sessionPanel');
+const form=document.getElementById('loginForm'),button=document.getElementById('submitButton'),message=document.getElementById('message'),loginPanel=document.getElementById('loginPanel'),sessionPanel=document.getElementById('sessionPanel'),portalCard=document.getElementById('portalCard');
 let csrfToken='';
 function showMessage(text,type='error'){message.textContent=text;message.className='message '+type}
-function showUser(user){loginPanel.style.display='none';sessionPanel.style.display='block';document.getElementById('welcome').textContent='Welcome, '+(user.displayName||user.email);document.getElementById('role').textContent=user.role||'staff'}
+function showUser(user){loginPanel.style.display='none';sessionPanel.style.display='block';portalCard.classList.add('portal');document.getElementById('welcome').textContent=user.displayName||user.email;document.getElementById('role').textContent=user.role||'staff';const role=String(user.role||'staff').toLowerCase(),canAdmin=['super_admin','admin','editor'].includes(role);document.querySelectorAll('.admin-only').forEach(el=>{el.hidden=!canAdmin})}
 async function loadSession(){try{const r=await fetch('/api/auth/me',{credentials:'same-origin'});if(!r.ok)return;const d=await r.json();csrfToken=d.csrfToken||'';showUser(d.user)}catch{}}
 form.addEventListener('submit',async e=>{e.preventDefault();button.disabled=true;button.textContent='Signing in…';message.className='message';try{const r=await fetch('/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value})});const d=await r.json();if(!r.ok){showMessage(r.status===401?'Email or password is incorrect.':r.status===429?'Too many attempts. Please wait before trying again.':d.error==='not_found'?'The login service is unavailable.':'Unable to sign in. Please try again.');return}csrfToken=d.csrfToken||'';showUser(d.user)}catch{showMessage('Could not connect to the server. Check that it is running and try again.')}finally{button.disabled=false;button.textContent='Sign in'}});
-document.getElementById('togglePassword').addEventListener('click',()=>{const p=document.getElementById('password');const visible=p.type==='password';p.type=visible?'text':'password';document.getElementById('togglePassword').textContent=visible?'Hide':'Show'});
-document.getElementById('logoutButton').addEventListener('click',async()=>{const box=document.getElementById('sessionMessage');try{const r=await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin',headers:{'X-CSRF-Token':csrfToken}});if(!r.ok){box.textContent='Could not sign out. Refresh the page and try again.';box.className='message error';return}csrfToken='';sessionPanel.style.display='none';loginPanel.style.display='block';form.reset();showMessage('You have signed out.','ok')}catch{box.textContent='Could not connect to the server.';box.className='message error'}});
+document.getElementById('togglePassword').addEventListener('click',()=>{const p=document.getElementById('password'),visible=p.type==='password';p.type=visible?'text':'password';document.getElementById('togglePassword').textContent=visible?'Hide':'Show'});
+document.getElementById('logoutButton').addEventListener('click',async()=>{const box=document.getElementById('sessionMessage');try{const r=await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin',headers:{'X-CSRF-Token':csrfToken}});if(!r.ok){box.textContent='Could not sign out. Refresh the page and try again.';box.className='message error';return}csrfToken='';sessionPanel.style.display='none';loginPanel.style.display='block';portalCard.classList.remove('portal');form.reset();showMessage('You have signed out.','ok')}catch{box.textContent='Could not connect to the server.';box.className='message error'}});
 loadSession();
 </script>
-</body>
-</html>
+</body></html>
