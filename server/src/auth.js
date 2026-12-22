@@ -140,6 +140,16 @@ export async function revokeSession(pool, token) {
   await pool.query("DELETE FROM app_sessions WHERE token_hash = $1", [hashToken(token)]);
 }
 
+export function hasRole(user, allowedRoles) {
+  return Boolean(user && Array.isArray(allowedRoles) && allowedRoles.includes(user.role));
+}
+
+export function authorizationResult(user, allowedRoles) {
+  if (!user) return { allowed: false, status: 401 };
+  if (!hasRole(user, allowedRoles)) return { allowed: false, status: 403 };
+  return { allowed: true, status: 200 };
+}
+
 export function csrfMatches(expected, supplied) {
   return safeEqualText(expected, supplied);
 }
