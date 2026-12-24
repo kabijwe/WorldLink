@@ -973,7 +973,7 @@ function davg(k,ms){const s=dsum(k,ms);let n=0;for(const m of ms)for(let d=1;d<=
 function dtsum(k,ms,upto){let s=0,n=0;for(const m of ms)for(let d=1;d<=(upto&&m===upto.m?upto.d:DY[m]);d++){const v=day(m,d).t?.[k];if(has(v)){s+=+v;n++}}return n?s:null}
 const QM=q=>[q*3,q*3+1,q*3+2];
 function mT(K,m){const o=ST.months[mid(m)]?.t?.[K.k];return o!=null?o:(row(K.k)?.t[m]??null)}
-const AOPLIVE={'New Addition':m=>{const v=dsum('inst',[m]);return v},'Churn':m=>{const K=KP.find(x=>x.k==='churn');return K?kA(K,m,1)[0]:null},'Growth':m=>{const K=KP.find(x=>x.k==='growth');return K?kA(K,m,1)[0]:null},
+const AOPLIVE={'New Addition':m=>{const D=ST.kpis[mid(m)];return D?.use?.inst==='sheet'&&D.sv?.inst!=null?+D.sv.inst:dsum('inst',[m])},'Churn':m=>{const K=KP.find(x=>x.k==='churn');return K?kA(K,m,1)[0]:null},'Growth':m=>{const K=KP.find(x=>x.k==='growth');return K?kA(K,m,1)[0]:null},
   'Closing':m=>{const ld=lastAct(m,DY[m]);return ld?+day(m,ld).act+growBetween(m,ld+1,DY[m]):null},'Paid Sales':m=>{const K=KP.find(x=>x.k==='paid');return K?kA(K,m,1)[0]:null},
   'Retail Revenue':m=>{const K=KP.find(x=>x.k==='accr');return K?kA(K,m,1)[0]:null},'OTC Revenue':m=>{const K=KP.find(x=>x.k==='otr');return K?kA(K,m,1)[0]:null},'Enterprise Revenue':m=>{const K=KP.find(x=>x.k==='ent');return K?kA(K,m,1)[0]:null},
   'Total Revenue':m=>{const p=['accr','otr','ent'].map(k=>{const X=KP.find(x=>x.k===k);return X?kA(X,m,1)[0]:null}).filter(v=>v!=null);return p.length?p.reduce((x,y)=>x+ +y,0):null}};
@@ -1249,7 +1249,7 @@ function renderCal(){const a=adOf(TODAY.m,TODAY.d);
 /* goal cards */
 let goalSel=lsGet('r7goal')||null,drillView=lsGet('r7dview')||'d';
 function goalDefs(cm,Y){const G=[],KK=k=>KP.find(x=>x.k===k);
-  G.push({id:'inst',l:'New installations',dk:'inst',m:mm=>({t:mT(AKP('New Addition'),mm),a:mm===cm?dsum('inst',[mm],Y):(mA(AKP('New Addition'),mm)[0]??dsum('inst',[mm])),src:ST.sites['ins-'+mid(mm)]?'installation file':'daily entries'})});
+  G.push({id:'inst',l:'New installations',dk:'inst',m:mm=>({t:mT(AKP('New Addition'),mm),a:mm===cm?AOPLIVE['New Addition'](mm):(mA(AKP('New Addition'),mm)[0]??dsum('inst',[mm])),src:ST.sites['ins-'+mid(mm)]?'installation file':'daily entries'})});
   for(const k of ['paid','growth','churn','accr','otr','ent','g6','bizi']){const K=KK(k);if(!K)continue;G.push({id:k,l:K.l.replace(' revenue',''),u:K.u,d:K.d,K,dk:K.sum||null,m:mm=>{const[a,src]=kA(K,mm);return{t:kT(K,mm),a,src:k==='paid'&&ST.sites['ins-'+mid(mm)]?'installation file'+(src.includes('daily')?' + marked paid':''):src}}})}
   G.push({id:'tot',l:'Total revenue',u:'npr',m:mm=>{const p=['accr','otr','ent'].map(k=>{const K=KK(k);return K?kA(K,mm)[0]:null}),have=p.filter(v=>v!=null);
     if(have.length)return{t:mT(AKP('Total Revenue'),mm),a:have.reduce((x,y)=>x+ +y,0),src:'accrual + OTR + enterprise'};return{t:mT(AKP('Total Revenue'),mm),a:agg(AKP('Total Revenue'),[mm]).a,src:'AOP file'}}});
@@ -1554,8 +1554,8 @@ function adEmtByDate(){
  const list=Object.entries(ST.sites).filter(([id,v])=>id.startsWith('emt-')&&v?.schema==='emt-v1').map(([,v])=>v).sort((a,b)=>String(b.report_date).localeCompare(String(a.report_date)));
  if(!list.length)return'';
  const get=(r,name)=>Object.entries(r.periods?.['AS OF DATE']||{}).find(([k])=>k.toLowerCase()===name)?.[1]?.TOTAL?.raw;
- const cols=Object.keys(AD_EMT_DAILY),title=n=>list.flatMap(r=>Object.keys(r.periods?.['AS OF DATE']||{})).find(k=>k.toLowerCase()===n)||n;
- return'<h3>KPIs by date (as imported)</h3><div class="scroll"><table class="ctab"><thead><tr><th>Date</th>'+cols.map(c=>'<th>'+esc(title(c))+'</th>').join('')+'</tr></thead><tbody>'+list.map(r=>{const bs=adToBs(r.report_date);return'<tr><td>'+esc(bs?MN[bs.m]+' '+bs.d:r.report_date)+'</td>'+cols.map(c=>'<td>'+esc(get(r,c)??'—')+'</td>').join('')+'</tr>'}).join('')+'</tbody></table></div><h3 class="mt">Files</h3>';
+ const all=list.flatMap(r=>Object.keys(r.periods?.['AS OF DATE']||{})),cols=[...new Set(all.map(k=>k.toLowerCase()))],title=n=>all.find(k=>k.toLowerCase()===n)||n;
+ return'<h3>Daily records</h3><div class="scroll"><table class="ctab"><thead><tr><th>Date</th>'+cols.map(c=>'<th>'+esc(title(c))+'</th>').join('')+'</tr></thead><tbody>'+list.map(r=>{const bs=adToBs(r.report_date);return'<tr><td>'+esc(bs?MN[bs.m]+' '+bs.d:r.report_date)+'</td>'+cols.map(c=>'<td>'+esc(get(r,c)??'—')+'</td>').join('')+'</tr>'}).join('')+'</tbody></table></div><h3 class="mt">Files</h3>';
 }
 /* What an import would change in the daily record for the chosen date */
 function adEmtPlan(data,date){
@@ -1567,13 +1567,31 @@ function adEmtPlan(data,date){
   const current=has(doc[field])?+doc[field]:null;
   rows.push({kpi,field,value,current,state:current==null?'new':current===value?'same':'differs'});
  }
- return{bs,id,rows};
+ return{bs,id,rows,month:adEmtMonthRows(data,bs,date)};
+}
+/* MONTH TILL DATE · TOTAL sets the month figure that the AOP page and scorecards read */
+const AD_EMT_MONTH={inst:'inst',paid:'paid',grow:'growth',churn:'churn',biz:'bizi',bizu:'bizu',g6:'g6',accr:'accr',otr:'otr'};
+function adEmtMonthRows(data,bs,date){
+ const doc=ST.kpis[mid(bs.m)]||{},rows=[];
+ for(const [kpi,segs] of Object.entries(data.periods?.['MONTH TILL DATE']||{})){
+  const field=AD_EMT_DAILY[kpi.toLowerCase()],key=AD_EMT_MONTH[field],value=segs.TOTAL?.value;
+  if(!key||value==null)continue;
+  const mark=doc.emt_source?.[key],own=!!mark&&doc.sv?.[key]===mark.value&&doc.use?.[key]==='sheet';
+  const K=KP.find(x=>x.k===key),[cur,src]=own?[mark.value,'EMT']:K?kA(K,bs.m):[dsum('inst',[bs.m]),'daily total'];
+  const current=cur==null?null:+cur,computed=own||/^(daily|active customers|installations)/.test(src||'');
+  const state=own&&mark.report_date>date?'newer':own&&current===value?'same':current==null||computed||current===value?'new':'differs';
+  rows.push({kpi,key,value,current,state});
+ }
+ return rows;
 }
 function adEmtPlanShow(plan){
  const host=$('#adEmtPlan');if(!host)return;
  if(!plan){host.innerHTML=adEmtPending?'<p class="cap"><b>Choose the report date</b> (inside this financial year) to see what will change.</p>':'';return}
- host.innerHTML='<h3>Daily values for '+esc(MN[plan.bs.m])+' '+plan.bs.d+' · AS OF DATE · TOTAL</h3><p class="cap">New values are ticked. A value that differs from what is already saved is replaced only if you tick it.</p><div class="scroll"><table class="ctab"><thead><tr><th>Update</th><th>KPI</th><th>Saved now</th><th>In file</th><th></th></tr></thead><tbody>'
-  +plan.rows.map(r=>'<tr><td><input type="checkbox" data-emt-field="'+r.field+'" '+(r.state==='new'?'checked':'')+(r.state==='same'?' disabled':'')+'></td><td>'+esc(r.kpi)+'</td><td>'+(r.current==null?'—':esc(r.current))+'</td><td>'+esc(r.value)+'</td><td>'+(r.state==='same'?'already saved':r.state==='differs'?'<b>differs</b>':'new')+'</td></tr>').join('')+'</tbody></table></div>';
+ const num=v=>v==null?'—':(+v).toLocaleString('en-IN',{maximumFractionDigits:2});
+ const cell=(r,attr)=>!r?'—':'<label><input type="checkbox" '+attr+(r.state==='new'?' checked':'')+(r.state==='same'||r.state==='newer'?' disabled':'')+'> '+esc(num(r.value))+'</label>'+(r.state==='differs'?'<small class="src" style="display:block"><b>saved: '+esc(num(r.current))+'</b> · tick to replace</small>':r.state==='same'?'<small class="src" style="display:block">already saved</small>':r.state==='newer'?'<small class="src" style="display:block">a later report is saved</small>':'');
+ const names=Object.keys(AD_EMT_DAILY),have=names.filter(n=>plan.rows.some(r=>r.kpi.toLowerCase()===n)||plan.month.some(r=>r.kpi.toLowerCase()===n));
+ host.innerHTML='<h3>'+esc(MN[plan.bs.m])+' '+plan.bs.d+'</h3><div class="scroll"><table class="ctab"><thead><tr><th>KPI</th><th>This day</th><th>Month so far (AOP and scorecard)</th></tr></thead><tbody>'
+  +have.map(n=>{const d=plan.rows.find(r=>r.kpi.toLowerCase()===n),m=plan.month.find(r=>r.kpi.toLowerCase()===n);return'<tr><td>'+esc((d||m).kpi)+'</td><td>'+cell(d,d?'data-emt-field="'+d.field+'"':'')+'</td><td>'+cell(m,m?'data-emt-month="'+m.key+'"':'')+'</td></tr>'}).join('')+'</tbody></table></div>';
 }
 function adEmtHistory(){
   const host=$('#adEmtHistory');if(!host)return;
@@ -1601,7 +1619,7 @@ function renderAdEmt(){
  const host=$('#adp-emt');if(!host)return;
  /* the dashboard redraws itself regularly: keep the chosen file, date, ticks and message */
  if($('#adEmtFile')){if(!$('#adEmtSavedBody'))adEmtHistory();return}
- host.innerHTML='<div class="card"><h2>EMT KPI Upload</h2><p class="cap">Choose the EMT workbook and the date it reports on. Only the AS OF DATE figures update the daily record; all KPIs are kept with the original file.</p><div class="tools"><label>Choose EMT file <input class="ctl" id="adEmtFile" type="file" accept=".xlsx,.xls,.csv"></label><label>Report date <input class="ctl" id="adEmtDate" type="date"></label><label>Branch <input class="ctl" id="adEmtBranch" value="Region-7 NBU-6"></label><button class="btn sm pri" id="adEmtImportBtn" type="button" disabled>Import</button></div><p class="cap" id="adEmtStatus">No file selected.</p><div id="adEmtPlan"></div><div id="adEmtPreview"></div></div><div class="card mt"><h2>EMT import history</h2><div id="adEmtHistory"></div></div>';
+ host.innerHTML='<div class="card"><h2>EMT KPI Upload</h2><p class="cap">Choose the EMT workbook and the date it reports on. Saving updates that day, the month so far on AOP and scorecards, and keeps the original file.</p><div class="tools"><label>Choose EMT file <input class="ctl" id="adEmtFile" type="file" accept=".xlsx,.xls,.csv"></label><label>Report date <input class="ctl" id="adEmtDate" type="date"></label><label>Branch <input class="ctl" id="adEmtBranch" value="Region-7 NBU-6"></label><button class="btn sm pri" id="adEmtImportBtn" type="button" disabled>Save</button></div><p class="cap" id="adEmtStatus">No file selected.</p><div id="adEmtPlan"></div><div id="adEmtPreview"></div></div><div class="card mt"><h2>EMT import history</h2><div id="adEmtHistory"></div></div>';
  const file=$('#adEmtFile'),dateEl=$('#adEmtDate'),save=$('#adEmtImportBtn'),status=$('#adEmtStatus');
  adEmtPending=null;adEmtSelectedFile=null;
  const refresh=()=>{const plan=adEmtPending&&adEmtPlan(adEmtPending,dateEl.value);adEmtPlanShow(plan);save.disabled=!plan};
@@ -1614,18 +1632,18 @@ function renderAdEmt(){
    adEmtPending=adEmtParse(await adEmtReadFile(adEmtSelectedFile),adEmtSelectedFile.name);
    const branch=adEmtPending.source_metadata.filters.flat().join('\n').match(/BRANCH_NAME\s+IS\s+([^\n]+)/i);if(branch)$('#adEmtBranch').value=branch[1].trim();
    const found=adEmtFileDate(adEmtPending);dateEl.value=found?found.iso:'';
-   adEmtPreview(adEmtPending);refresh();
-   status.textContent='Read '+adEmtPending.kpi_count+' KPIs and '+adEmtPending.source_rows+' rows. '+(found?'Report date from the file: '+found.label+'. Check the values below, then click Import.':'The file does not state a date, so choose the date it reports on.');
+   refresh();
+   status.textContent='Read '+adEmtPending.kpi_count+' KPIs and '+adEmtPending.source_rows+' rows. '+(found?'Report date from the file: '+found.label+'. Check the values below, then click Save.':'The file does not state a date, so choose the date it reports on.');
   }catch(e){status.textContent='Could not read the file: '+(e?.message||e)}
  };
  save.onclick=async()=>{
   const date=dateEl.value,branch=$('#adEmtBranch').value.trim(),plan=adEmtPending&&adEmtPlan(adEmtPending,date);
   if(!plan||!branch){status.textContent='Choose a file, a report date and a branch.';return}
-  const chosen=new Set([...$('#adEmtPlan').querySelectorAll('[data-emt-field]:checked')].map(x=>x.dataset.emtField)),updates=plan.rows.filter(r=>chosen.has(r.field));
+  const chosen=new Set([...$('#adEmtPlan').querySelectorAll('[data-emt-field]:checked')].map(x=>x.dataset.emtField)),updates=plan.rows.filter(r=>chosen.has(r.field)),picked=new Set([...$('#adEmtPlan').querySelectorAll('[data-emt-month]:checked')].map(x=>x.dataset.emtMonth)),months=plan.month.filter(r=>picked.has(r.key));
   const match=adEmtFindExisting(date,branch),id=match?.id||('emt-'+date+'-'+branch.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')).slice(0,60),previous=ST.sites[id]||null;
   const changed=!previous||JSON.stringify(adEmtStable(previous.periods))!==JSON.stringify(adEmtStable(adEmtPending.periods));
-  if(!changed&&!updates.length){status.textContent='Nothing to do: this report is already saved and no daily value is ticked.';return}
-  const replaced=updates.filter(r=>r.state==='differs');
+  if(!changed&&!updates.length&&!months.length){status.textContent='Nothing to do: this is already saved.';return}
+  const replaced=[...updates.filter(r=>r.state==='differs'),...months.filter(r=>r.state==='differs').map(r=>({...r,kpi:r.kpi+' (month)'}))];
   if((previous&&changed||replaced.length)&&!confirm((previous&&changed?'A different report is already saved for this date. It will be kept as an earlier version.\n':'')+(replaced.length?'Replace saved values: '+replaced.map(r=>r.kpi+' '+r.current+' → '+r.value).join(', ')+'\n':'')+'Continue?'))return;
   save.disabled=true;status.textContent='Saving…';
   try{
@@ -1642,8 +1660,13 @@ function renderAdEmt(){
     for(const r of updates){doc[r.field]=r.value;doc.emt_source[r.field]=r.value}
     put('days',plan.id,doc);writes.push(['days',plan.id,v=>updates.every(r=>+v[r.field]===r.value)]);
    }
+   if(months.length){
+    const mm=mid(plan.bs.m),doc=clone(ST.kpis[mm]);doc.sv=doc.sv||{};doc.use=doc.use||{};doc.emt_source=doc.emt_source||{};
+    for(const r of months){doc.sv[r.key]=r.value;doc.use[r.key]='sheet';doc.emt_source[r.key]={value:r.value,report_date:date}}
+    put('kpis',mm,doc);writes.push(['kpis',mm,v=>months.every(r=>+v.sv?.[r.key]===r.value)]);
+   }
    await adEmtStored(writes);
-   const done=(changed?'Report saved. ':'Report was already saved. ')+updates.length+' daily values updated for '+MN[plan.bs.m]+' '+plan.bs.d+', confirmed from the database.';
+   const done=MN[plan.bs.m]+' '+plan.bs.d+' saved: '+updates.length+' daily values and '+months.length+' month totals.';
    file.value='';adEmtSelectedFile=null;adEmtPending=null;adEmtPreview(null);adEmtPlanShow(null);status.textContent=done;adEmtHistory();render();
   }catch(e){save.disabled=false;status.textContent='Import not confirmed: '+(e?.message||e)}
  };
@@ -2594,7 +2617,7 @@ function pLogoBox(B,slideTitle){const h=slideTitle?1.0:.5,w=Math.min(slideTitle?
   return pos==='tl'?{x:slideTitle?.7:.5,y:slideTitle?.6:.28,w,h:hh}:pos==='br'?{x:13.33-.45-w,y:7.0-hh,w,h:hh}:{x:13.33-.4-w,y:.28,w,h:hh}}
 function sumDefs(cm,ms,Y){
   const cust=c=>KP.filter(K=>K.cust&&K.c===c).map(K=>({l:K.l,kp:K.k,y:K.sum||K.avg||null}));
-  const S=[{l:'New installations',y:'inst',ma:dsum('inst',ms,Y),mt:mT(AKP('New Addition'),cm)},{l:'Paid sales',y:'paid',kp:'paid'},{l:'Net growth',y:'grow',kp:'growth'},{l:'Churn',y:'churn',kp:'churn',d:'down'},
+  const S=[{l:'New installations',y:'inst',ma:AOPLIVE['New Addition'](cm),mt:mT(AKP('New Addition'),cm)},{l:'Paid sales',y:'paid',kp:'paid'},{l:'Net growth',y:'grow',kp:'growth'},{l:'Churn',y:'churn',kp:'churn',d:'down'},
     {l:'BIZ 24 install',y:'biz',kp:'bizi'},{l:'BIZ 24 upgrade',y:'bizu',kp:'bizu'},{l:'6G upgrades',y:'g6',kp:'g6'},...cust('sales')];
   const Rv=[{l:'Accrual',y:'accr',kp:'accr',u:'npr'},{l:'OTR',y:'otr',kp:'otr',u:'npr'},{l:'Enterprise',kp:'ent',u:'npr'},{l:'Total revenue',ma:agg(AKP('Total Revenue'),ms).a,mt:mT(AKP('Total Revenue'),cm),u:'npr'},...cust('revenue')];
   const O=[{l:'ART visits',y:'art',dt:1},{l:'CRM entries',y:'crm',dt:1},{l:'Billing numbers',y:'bill',dt:1},{l:'Disables',y:'dis',dt:1},{l:'Drop cable U / S / R',dc:1},...cust('ops')];
@@ -2622,7 +2645,7 @@ function renderOverview(){
   const Y=YEST,D=day(Y.m,Y.d),T=day(TODAY.m,TODAY.d);
   $('#ovKicker').textContent=`Branch overview · REGION7-NBU6`;
   const entered=BASE_OPS.some(o=>has(D[o.k]));
-  const mi=dsum('inst',[Y.m],Y),mtg=mT(AKP('New Addition'),Y.m),mg=kA(KP.find(x=>x.k==='growth'),Y.m)[0]??dsum('grow',[Y.m],Y);
+  const mi=AOPLIVE['New Addition'](Y.m),mtg=mT(AKP('New Addition'),Y.m),mg=kA(KP.find(x=>x.k==='growth'),Y.m)[0]??dsum('grow',[Y.m],Y);
   $('#ovHead').textContent=entered?`Yesterday ${N(has(D.inst)?+D.inst:0)} installations${has(D.grow)?`, growth ${(+D.grow>0?'+':'')+N(+D.grow)}`:''}`:`Yesterday (${MN[Y.m]} ${Y.d}) isn't entered yet`;
   $('#ovSub').textContent=`${MN[Y.m]} so far: ${N(mi)} of ${N(mtg)} installations${mg!=null?`, net growth ${(mg>0?'+':'')+N(mg)}`:''}`;
   renderCal();
