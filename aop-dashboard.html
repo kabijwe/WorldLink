@@ -616,8 +616,8 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
     <div class="tools"><label class="src">Month <select class="ctl" id="tkM"></select></label></div></div>
   <div class="seg tktabs" id="tkTabs" style="margin-bottom:12px"></div>
   <div id="tkBody"></div>
-  <div class="card mt log-only"><h2>Upload ticket export</h2><p class="cap">The solved-ticket CSV from the support system (same columns as before: Ticket ID, Solved Date, Solve Dur Hr, Solved By and so on). Upload it daily or whenever you export. Tickets already on file are updated, new ones added.</p>
-    <div class="tools"><input type="file" id="tkFile" accept=".csv,text/csv" aria-label="Ticket CSV file"><span class="src" id="tkMsg" role="status"></span></div></div>
+  <div class="card mt log-only"><h2>Upload ticket export</h2><p class="cap">The solved-ticket file (Excel or CSV) from the support system (same columns as before: Ticket ID, Solved Date, Solve Dur Hr, Solved By and so on). Upload it daily or whenever you export. Tickets already on file are updated, new ones added.</p>
+    <div class="tools"><input type="file" id="tkFile" accept=".csv,text/csv,.xlsx,.xls" aria-label="Ticket file, Excel or CSV"><span class="src" id="tkMsg" role="status"></span></div></div>
 </section>
 
 <section class="view" id="v-admin">
@@ -1391,10 +1391,11 @@ function tkAll(){const meta=ST.sites['tk-meta'];const sig=meta?meta.updated+':'+
   if(meta)for(let i=0;i<(meta.parts||0);i++){const p=ST.sites['tk-'+i];if(p&&Array.isArray(p.rows))for(const r of p.rows){const o={};TKF.forEach((k,j)=>o[k]=r[j]);out.push(o)}}
   tkCache=out;return out}
 function adToBs(s){const d=new Date(String(s).slice(0,10)+'T00:00:00');if(isNaN(d))return null;let off=Math.round((d-anchor)/864e5);if(off<0)return null;for(let m=0;m<12;m++){if(off<DY[m])return{m,d:off+1};off-=DY[m]}return null}
+const tkIso=s=>{const a=/^\d{4}-\d\d-\d\d/.test(s)?null:parseAD(s);return a?(a+' '+((s.match(/\d{1,2}:\d\d/)||[''])[0]).padStart(5,'0')).slice(0,16).trim():s.slice(0,16)};
 function tkParse(text){const rows=parseCSV(text.replace(/^﻿/,'')).filter(r=>r.some(c=>String(c).trim()));if(rows.length<2)return[];const h=rows[0].map(x=>String(x).trim()),ix=n=>h.indexOf(n);
   const need=['Ticket ID','Solved Date','Solve Dur Hr','Solved By'];if(need.some(n=>ix(n)<0))return null;
-  return rows.slice(1).map(r=>{const g=n=>{const i=ix(n);return i<0?'':String(r[i]??'').trim()},sd=g('Solved Date').slice(0,10),fm=g('FY Month').match(/M(\d+)/),bs=adToBs(sd);
-    return[g('Ticket ID'),fm?+fm[1]-1:bs?bs.m:null,sd,g('Issued Date').slice(0,16),Math.round((parseFloat(g('Solve Dur Hr'))||0)*100)/100,g('Solved By'),g('Group'),g('Problem Type Name'),g('Diagnosed'),g('OLT'),g('Splitter'),g('Username'),g('Issued By Group'),g('Quick Support'),g('Solution'),+g('Solve Dur Sec')||null,g('Solve Via'),g('Issued By')]}).filter(r=>r[0])}
+  return rows.slice(1).map(r=>{const g=n=>{const i=ix(n);return i<0?'':String(r[i]??'').trim()},sd=parseAD(g('Solved Date'))||g('Solved Date').slice(0,10),fm=g('FY Month').match(/M(\d+)/),bs=adToBs(sd);
+    return[g('Ticket ID'),fm?+fm[1]-1:bs?bs.m:null,sd,tkIso(g('Issued Date')),Math.round((parseFloat(g('Solve Dur Hr'))||0)*100)/100,g('Solved By'),g('Group'),g('Problem Type Name'),g('Diagnosed'),g('OLT'),g('Splitter'),g('Username'),g('Issued By Group'),g('Quick Support'),g('Solution'),+g('Solve Dur Sec')||null,g('Solve Via'),g('Issued By')]}).filter(r=>r[0])}
 function tkSave(newRows){const cur=tkAll().map(o=>TKF.map(k=>o[k])),byId=new Map(cur.map(r=>[r[0],r]));let added=0;for(const r of newRows){if(!byId.has(r[0]))added++;byId.set(r[0],r)}
   const all=[...byId.values()].sort((a,b)=>String(a[2]).localeCompare(String(b[2]))),CH=150,parts=Math.ceil(all.length/CH),old=(ST.sites['tk-meta']||{}).parts||0;
   for(let i=0;i<parts;i++)put('sites','tk-'+i,{rows:all.slice(i*CH,i*CH+CH)});for(let i=parts;i<old;i++)put('sites','tk-'+i,null);
@@ -1476,15 +1477,33 @@ const mOfName=s=>{s=String(s||'').toLowerCase();return MNAMES.findIndex(v=>v.som
 const isTestUser=u=>/^test_|olt/i.test(u||'');
 let IMP=null;
 function loadXlsx(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error("Couldn't load the Excel reader. Check the internet, or save the sheet as CSV."));document.head.appendChild(s)})}
-async function xlsxToCsv(f){await loadXlsx();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_csv(ws,{blankrows:false})}
+/* anySheet: use the first sheet with columns we know, wherever it sits in the workbook */
+async function xlsxToCsv(f,anySheet){await loadXlsx();const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellNF:true});let first='';
+  for(const n of wb.SheetNames){const ws=wb.Sheets[n];if(!ws||!ws['!ref'])continue;
+    /* real Excel dates show as 12/20/26 or 20/12/2026: write those as 2026-12-20 so the day is never misread */
+    for(const a in ws){const c=ws[a];if(a[0]==='!'||c.t!=='n'||c.v<36526||!c.z||!XLSX.SSF.is_date(c.z))continue;if(parseAD(c.w)!==XLSX.SSF.format('yyyy-mm-dd',c.v))c.w=XLSX.SSF.format('yyyy-mm-dd hh:mm:ss',c.v)}
+    const t=XLSX.utils.sheet_to_csv(ws,{blankrows:false});if(!t.replace(/[,\s"]/g,''))continue;if(!anySheet)return t;
+    const R=impRows(t);if(R&&impKind(R))return t;first=first||t}
+  return first}
 function impRows(text){const all=parseCSV(String(text).replace(/^\uFEFF/,'')).filter(r=>r.some(c=>String(c).trim()));
-  /* system exports can carry a title or filter lines above the column names */
-  const head=rows=>rows.findIndex((r,i)=>i<20&&r.filter(c=>String(c).trim()).length>=3);
-  const at=Math.max(0,head(all)),rows=all.slice(at);if(rows.length<2)return null;
+  /* system exports can carry a title or filter lines above the column names: look for the row that has names we know */
+  const top=all.slice(0,40).map(r=>r.map(c=>String(c).trim()));
+  let at=top.findIndex(r=>impDetect(r)||tkHead(r));
+  if(at<0){const known=impKnown(),sc=top.map(r=>new Set(r.map(impNz).filter(x=>known.has(x))).size),mx=Math.max(0,...sc);at=mx>=3?sc.indexOf(mx):top.findIndex(r=>r.filter(Boolean).length>=3)}
+  at=Math.max(0,at);const rows=all.slice(at);if(rows.length<2)return null;
   const h=rows[0].map(x=>String(x).replace(/^\uFEFF/,'').trim()),L=rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=String(r[i]??'').trim());return o});
   const src=at?rows.map(r=>r.map(v=>/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v).join(',')).join('\n'):null;
   return{h,L,src}}
 const has1=(h,...n)=>n.every(x=>h.includes(x));
+const impNz=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const impKnown=()=>new Set([...INS_CANON,...Object.values(INS_ALIAS).flat(),...TKH].map(impNz));
+/* ticket export columns, matched in any case or spacing */
+const TKH=['Ticket ID','FY Month','Solved Date','Issued Date','Solve Dur Hr','Solve Dur Sec','Solved By','Group','Problem Type Name','Diagnosed','OLT','Splitter','Username','Issued By Group','Quick Support','Solution','Solve Via','Issued By'];
+const tkHead=h=>{const s=new Set(h.map(impNz));return['Ticket ID','Solved Date','Solve Dur Hr','Solved By'].every(c=>s.has(impNz(c)))};
+function impTkAlt(R){if(!tkHead(R.h))return false;const cm=new Map(TKH.map(c=>[impNz(c),c])),used=new Set(R.h),ren=R.h.map(h=>{const c=cm.get(impNz(h));if(!c||used.has(c))return h;used.add(c);return c});
+  R.L=R.L.map(r=>{const o={};R.h.forEach((h,i)=>o[ren[i]]=r[h]);return o});R.h=ren;const q=v=>{v=String(v??'');return/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};R.raw=[ren,...R.L.map(r=>ren.map(h=>r[h]))].map(r=>r.map(q).join(',')).join('\n');return true}
+/* what kind of sheet this is; tidies the column names on R when they are written differently */
+function impKind(R){return impDetect(R.h)||(impTkAlt(R)?'tk':impInsAlt(R)?'inst':null)}
 /* ===== Admin data centre: uploads, records, auto KPIs, customer lifecycle, FA report cards, files ===== */
 let adTab=lsGet('r7adtab')||'up',adQ='',adFA='',adPer='mtd',luU='',adM=null;
 const AD_TABS=[['up','Uploads'],['emt','EMT KPI Upload'],['ins','Installations'],['tk','Field tickets'],['onm','ONM TT'],['bill','Billing'],['art','ART visits'],['crm','CRM entries'],['un','Uninstallation'],['life','Customer lifecycle'],['staff','Staff'],['fa','Report cards'],['files','Slides and files'],['acc','Access and checks']];
@@ -2184,7 +2203,7 @@ function planOf(r,now){const name=String((now?r.now||r.plan:r.plan)||'').trim();
   return{name:`${bw?bw+' Mbps':'Plan'}${mo?' · '+mo+' month'+(mo>1?'s':''):''}${tv?' · '+tv+' TV':' · internet only'}${/special offer/i.test(tag)?' · special offer'+(var_?' '+var_:''):/F&F/i.test(tag)?' · staff (F&F)':''}`,price:price||null,sys:name,ok:!!price,special:/special offer|F&F/i.test(name)}}
 function recDocCh(ch,kind,m,rows,last,show){const rid=kind+'-'+mid(m),prev=ST.sites[rid];{const key=kind==='bill'?(r=>r.no||`${r.d}|${r.u}|${r.gt}`):kind==='crm'||kind==='un'?(r=>r.k):(r=>`${r.d}|${r.u}|${r.act}|${r.by}`),mp=new Map((prev?.rows||[]).map(r=>[key(r),r])),before=mp.size;let same=0;for(const r of rows){const k=key(r);if(mp.has(k)&&JSON.stringify(mp.get(k))===JSON.stringify(r))same++;mp.set(k,r)}const added=mp.size-before;rows=[...mp.values()].sort((a,b)=>a.d-b.d);last=Math.max(last,prev?.upto||0);show=`${rows.length} on file · ${added} new · ${same} already there`}ch.push({col:'sites',id:rid,path:['rows'],old:prev?.rows?`${prev.rows.length} rows`:null,nw:rows,l:`${MN[m]} · ${({art:'ART visit',bill:'billing',crm:'CRM',un:'uninstallation'})[kind]} records`,show});ch.push({col:'sites',id:rid,path:['upto'],old:prev?.upto??null,nw:last,l:`${MN[m]} · file covers up to day`});ch.push({col:'sites',id:rid,path:['ts'],old:null,nw:new Date().toISOString(),l:'Uploaded',hide:1});return rows}
 function kch(m,k,v){const K=KP.find(x=>x.k===k),id=K?kdoc(K,m):mid(m),o=ST.kpis[id]?.a?.[k]??ST.kpis[mid(m)]?.a?.[k];return{col:'kpis',id,path:['a',k],old:o??null,nw:v,l:`${MN[m]} · ${K?K.l:k}`}}
-async function impFiles(files){IMP=[];for(const f of files){let text;if(/\.xlsx?$/i.test(f.name)){try{text=await xlsxToCsv(f)}catch(e){IMP.push({name:f.name,err:e.message});continue}}else text=await f.text();const R=impRows(text);if(!R){IMP.push({name:f.name,err:'Empty or not a CSV'});continue}R.raw=R.src||text;let type=impDetect(R.h);if(!type&&impInsAlt(R))type='inst';if(type){const d=impDedupe(type,R);R.dups=d}if(!type){IMP.push({name:f.name,err:`Didn't recognise this sheet's columns. It has: ${R.h.slice(0,8).join(', ')}${R.h.length>8?'…':''}. Use the export from the system (e.g. New installation details), or the Download CSV from this page.`});continue}
+async function impFiles(files){IMP=[];for(const f of files){let text;if(/\.xlsx?$/i.test(f.name)){try{text=await xlsxToCsv(f,true)}catch(e){IMP.push({name:f.name,err:e.message});continue}}else text=await f.text();const R=impRows(text);if(!R){IMP.push({name:f.name,err:'Empty or not a CSV'});continue}R.raw=R.src||text;const type=impKind(R);if(type){const d=impDedupe(type,R);R.dups=d}if(!type){IMP.push({name:f.name,err:`Didn't recognise this sheet's columns. It has: ${(h=>h.slice(0,8).join(', ')+(h.length>8?'…':''))(R.h.filter(Boolean))}. Use the export from the system (e.g. New installation details), or the Download CSV from this page.`});continue}
   const P=impPlan(type,R);if(type==='onm'&&!P.err)P.onm=R.L;const hash=strHash(text),seen=upLog().find(e=>e.hash===hash);IMP.push({name:f.name,...P,rows:R.L.length,dups:R.dups||0,hash,seen})}renderImport()}
 function renderImport(){const el=$('#impList');if(!el)return;if(!IMP||!IMP.length){el.innerHTML='';$('#impGo').hidden=true;return}
   let tot=0;el.innerHTML=IMP.map((x,i)=>{if(x.err)return `<div class="impf bad"><div><b>${esc(x.name)}</b><small>${esc(x.err)}</small></div><span class="gtag bad">Skipped</span></div>`;
@@ -3424,7 +3443,8 @@ $('#ovChecks').onclick=e=>{const b=e.target.closest('[data-gd]');if(!b)return;se
 $('#tkTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tkTab=b.dataset.t;lsSet('r7tktab',tkTab);renderSupport()};
 $('#tkM').onchange=e=>{tkM=e.target.value==='all'?'all':+e.target.value;renderSupport()};
 $('#tkBody').onclick=e=>{const b=e.target.closest('button[data-ch]');if(b)chartAct(b)};
-$('#tkFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const rows=tkParse(await f.text());e.target.value='';
+$('#tkFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';let rows=null;
+  try{const R=impRows(/\.xlsx?$/i.test(f.name)?await xlsxToCsv(f,true):await f.text());if(R&&impTkAlt(R))rows=tkParse(R.raw)}catch(err){$('#tkMsg').textContent=err.message;return}
   if(rows===null){$('#tkMsg').textContent="That file doesn't have the ticket columns (Ticket ID, Solved Date, Solve Dur Hr, Solved By).";return}
   if(!rows.length){$('#tkMsg').textContent='No tickets found in that file.';return}
   const r=tkSave(rows);upLogAdd([{name:f.name,type:'tk',rows:rows.length,dups:0,hash:'',sum:`${r.added} new, ${rows.length-r.added} updated`}]);setTimeout(autoKpis,60);$('#tkMsg').textContent=`Read ${rows.length} tickets: ${r.added} new, ${rows.length-r.added} updated. ${r.total} on file.`;renderSupport()};
