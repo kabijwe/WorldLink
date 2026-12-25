@@ -1,5 +1,8 @@
 import pg from "pg";
 
+// dates stay as 2026-12-25 text, the way the pages expect them
+pg.types.setTypeParser(1082, (value) => value);
+
 let pool;
 
 export function getPool(config = process.env) {

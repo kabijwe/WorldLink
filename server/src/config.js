@@ -15,6 +15,10 @@ export function loadConfig(env = process.env) {
     host: env.HOST?.trim() || "127.0.0.1",
     port: parsePort(env.PORT),
     environment,
+    tlsCert: env.TLS_CERT?.trim() || "",
+    tlsKey: env.TLS_KEY?.trim() || "",
+    lanHost: env.LAN_HOST?.trim() || "0.0.0.0",
+    lanPort: env.LAN_PORT ? parsePort(env.LAN_PORT) : 8443,
     cookieSecure: env.COOKIE_SECURE === "true" || (env.COOKIE_SECURE !== "false" && environment === "production")
   });
 }

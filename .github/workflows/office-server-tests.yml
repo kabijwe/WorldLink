@@ -2,7 +2,7 @@ name: WorldLink office server tests
 
 on:
   push:
-    branches: ["feature/worldlink-local-migration"]
+    branches: ["feature/worldlink-local-migration", "feature/kali-server"]
     paths:
       - "server/**"
       - ".github/workflows/office-server-tests.yml"
@@ -41,7 +41,7 @@ jobs:
           node-version: 22
       - name: Install server dependencies
         working-directory: server
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Apply versioned PostgreSQL migrations
         working-directory: server
         run: npm run migrate

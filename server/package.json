@@ -1,6 +1,6 @@
 {
   "name": "worldlink-office-server",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Office-hosted API foundation for the WorldLink dashboard",
   "type": "module",
@@ -8,14 +8,21 @@
     "node": ">=22"
   },
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
-    "migrate": "node src/migrate.js",
-    "create-admin": "node src/create-admin.js",
+    "start": "node --env-file=.env src/server.js",
+    "dev": "node --env-file=.env --watch src/server.js",
+    "migrate": "node --env-file-if-exists=.env src/migrate.js",
+    "create-admin": "node --env-file-if-exists=.env src/create-admin.js",
+    "backup": "node --env-file=.env scripts/backup.js",
+    "restore": "node --env-file=.env scripts/restore.js",
     "test": "node --test"
   },
   "dependencies": {
     "argon2": "^0.44.0",
-    "pg": "^8.16.3"
+    "jspdf": "2.5.1",
+    "jszip": "3.10.1",
+    "leaflet": "1.9.4",
+    "pg": "^8.16.3",
+    "pptxgenjs": "3.12.0",
+    "xlsx": "0.18.5"
   }
 }

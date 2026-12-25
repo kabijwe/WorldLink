@@ -1,4 +1,8 @@
 import { createServer as createHttpServer } from "node:http";
+import { createServer as createHttpsServer } from "node:https";
+import { readFileSync } from "node:fs";
+import { isIP } from "node:net";
+import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { loadConfig } from "./config.js";
 import { getPool, checkDatabase, closePool } from "./db.js";
@@ -7,37 +11,50 @@ import {
   parseCookies, sessionCookie, clearSessionCookie, csrfMatches,
   SESSION_COOKIE, hashPassword, verifyPassword, revokeOtherSessions, authorizationResult, canWriteAopDocument, canUpdatePublicGlance
 } from "./auth.js";
+import { runDbRequest, TABLES } from "./db-api.js";
+import { findPage } from "./app-pages.js";
+import { ACTIONS, backupFile } from "./manage.js";
+import { startJobs } from "./jobs.js";
 
-const MAX_BODY_BYTES = 2 * 1024 * 1024;
+const MAX_BODY_BYTES = 32 * 1024 * 1024; // one month of invoices or a stored file part
+const MAX_LOGIN_BYTES = 16 * 1024;
+const MAX_RESTORE_BYTES = 512 * 1024 * 1024;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
-const LOGIN_LIMIT = 5;
+const LOGIN_LIMIT = 5; // wrong attempts for one email from one address
+const LOGIN_IP_LIMIT = 40; // wrong attempts from one address, any email
 const loginAttempts = new Map();
 
 function sendJson(response, status, data, extraHeaders = {}) {
-  const body = JSON.stringify(data);
+  let body = Buffer.from(JSON.stringify(data));
+  if (body.length > 1400 && response.wantsGzip) { body = gzipSync(body, { level: 5 }); extraHeaders = { ...extraHeaders, "Content-Encoding": "gzip", Vary: "Accept-Encoding" }; }
   response.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
-    "Content-Length": Buffer.byteLength(body),
+    "Content-Length": body.length,
     "Cache-Control": "no-store",
     ...extraHeaders
   });
   response.end(body);
 }
 
-async function readJson(request) {
+async function readBody(request, max) {
   const chunks = [];
   let bytes = 0;
   for await (const chunk of request) {
     bytes += chunk.length;
-    if (bytes > MAX_BODY_BYTES) {
+    if (bytes > max) {
       const error = new Error("Request body is too large.");
       error.statusCode = 413;
       throw error;
     }
     chunks.push(chunk);
   }
+  return Buffer.concat(chunks);
+}
+
+async function readJson(request, max = MAX_BODY_BYTES) {
+  const raw = await readBody(request, max);
   try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    return JSON.parse(raw.toString("utf8"));
   } catch {
     const error = new Error("A valid JSON request body is required.");
     error.statusCode = 400;
@@ -45,24 +62,26 @@ async function readJson(request) {
   }
 }
 
-function requestIp(request) {
-  return request.socket.remoteAddress || "unknown";
+// Behind Tailscale or another proxy on this machine, the visitor's address is in X-Forwarded-For.
+// The header is believed only when the connection itself comes from this machine.
+export function requestIp(request) {
+  const direct = String(request.socket.remoteAddress || "").replace(/^::ffff:/, "");
+  if (direct === "127.0.0.1" || direct === "::1") {
+    const last = String(request.headers["x-forwarded-for"] || "").split(",").pop().trim();
+    if (isIP(last)) return last;
+  }
+  return isIP(direct) ? direct : "0.0.0.0";
 }
 
-function allowLoginAttempt(ip, now = Date.now()) {
-  const current = (loginAttempts.get(ip) || []).filter((time) => now - time < LOGIN_WINDOW_MS);
-  if (current.length >= LOGIN_LIMIT) {
-    loginAttempts.set(ip, current);
-    return false;
-  }
-  current.push(now);
-  loginAttempts.set(ip, current);
-  if (loginAttempts.size > 5000) {
-    for (const [key, times] of loginAttempts) {
-      if (!times.length || now - times[times.length - 1] >= LOGIN_WINDOW_MS) loginAttempts.delete(key);
-    }
-  }
-  return true;
+const recent = (key, now) => (loginAttempts.get(key) || []).filter((time) => now - time < LOGIN_WINDOW_MS);
+const loginKeys = (ip, email) => [`${ip}|${String(email || "").trim().toLowerCase().slice(0, 254)}`, ip];
+function loginBlocked(ip, email, now = Date.now()) {
+  const [one, all] = loginKeys(ip, email);
+  return recent(one, now).length >= LOGIN_LIMIT || recent(all, now).length >= LOGIN_IP_LIMIT;
+}
+function loginFailed(ip, email, now = Date.now()) {
+  for (const key of loginKeys(ip, email)) loginAttempts.set(key, [...recent(key, now), now]);
+  if (loginAttempts.size > 5000) for (const key of loginAttempts.keys()) if (!recent(key, now).length) loginAttempts.delete(key);
 }
 
 function originAllowed(request) {
@@ -89,12 +108,13 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
   return createHttpServer(async (request, response) => {
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("Referrer-Policy", "no-referrer");
-    response.setHeader("X-Frame-Options", "DENY");
+    response.setHeader("X-Frame-Options", "SAMEORIGIN");
     response.setHeader("Cache-Control", "no-store");
     response.setHeader("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
 
-    const url = new URL(request.url || "/", "http://localhost");
+    response.wantsGzip = /\bgzip\b/.test(request.headers["accept-encoding"] || "");
     try {
+      const url = new URL(request.url || "/", "http://localhost");
       if (url.pathname === "/healthz") {
         if (request.method !== "GET" && request.method !== "HEAD") {
           sendJson(response, 405, { error: "method_not_allowed" }, { Allow: "GET, HEAD" });
@@ -307,23 +327,25 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
           return;
         }
         const ip = requestIp(request);
-        if (!allowLoginAttempt(ip)) {
-          sendJson(response, 429, { error: "too_many_attempts" }, { "Retry-After": "900" });
-          return;
-        }
-        const body = await readJson(request);
+        const body = await readJson(request, MAX_LOGIN_BYTES);
         if (!body || typeof body !== "object" || Array.isArray(body)) {
           sendJson(response, 400, { error: "invalid_request" });
           return;
         }
+        if (loginBlocked(ip, body.email)) {
+          sendJson(response, 429, { error: "too_many_attempts" }, { "Retry-After": "900" });
+          return;
+        }
         const user = await authenticate(getDatabase(), body.email, body.password);
         if (!user) {
+          loginFailed(ip, body.email);
           await audit(getDatabase(), null, "auth.login_failed", request, {
             email: typeof body.email === "string" ? body.email.slice(0, 254).toLowerCase() : ""
           });
           sendJson(response, 401, { error: "invalid_credentials" });
           return;
         }
+        loginAttempts.delete(loginKeys(ip, body.email)[0]);
         const session = await createSession(getDatabase(), user.id);
         await audit(getDatabase(), user.id, "auth.login", request);
         sendJson(response, 200, { user, csrfToken: session.csrfToken }, {
@@ -401,8 +423,64 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
         return;
       }
 
+      if (url.pathname === "/api/db" && request.method === "POST") {
+        const session = await getSession(getDatabase(), parseCookies(request.headers.cookie)[SESSION_COOKIE]);
+        const body = await readJson(request, session ? MAX_BODY_BYTES : MAX_LOGIN_BYTES);
+        const write = body?.op !== "select" && body?.op !== "rpc";
+        if (session?.user.mustResetPassword) { sendJson(response, 403, { error: "password_change_required" }); return; }
+        if (!session && !(body?.op === "select" && body?.table === "aop_public_glance")) { sendJson(response, 401, { error: "unauthenticated" }); return; }
+        if (write && !originAllowed(request)) { sendJson(response, 403, { error: "origin_not_allowed" }); return; }
+        if (write && !csrfMatches(session.csrfToken, request.headers["x-csrf-token"])) { sendJson(response, 403, { error: "invalid_csrf" }); return; }
+        const result = await runDbRequest(getDatabase(), session?.user || null, body);
+        if (write && body.table !== "aop_public_glance") {
+          const first = Array.isArray(body.values) ? body.values[0] : body.values;
+          const keys = Object.fromEntries((TABLES[body.table]?.key || []).map((k) => [k, String(first?.[k] ?? (body.filters || []).find((f) => f.column === k)?.value ?? "").slice(0, 254)]));
+          await audit(getDatabase(), session.user.id, `db.${body.op}`, request, { table: body.table, ...keys });
+        }
+        sendJson(response, 200, result);
+        return;
+      }
+
+      const manage = /^\/api\/manage\/([a-z_]{1,20})$/.exec(url.pathname);
+      if (manage) {
+        const session = await getSession(getDatabase(), parseCookies(request.headers.cookie)[SESSION_COOKIE]);
+        const authorization = authorizationResult(session?.user, ["admin", "super_admin"]);
+        if (!authorization.allowed) { sendJson(response, authorization.status, { error: authorization.status === 401 ? "unauthenticated" : "forbidden" }); return; }
+        if (session.user.mustResetPassword) { sendJson(response, 403, { error: "password_change_required" }); return; }
+        if (manage[1] === "file" && request.method === "GET") {
+          const name = url.searchParams.get("name"), file = await backupFile(process.env, name);
+          if (!file) { sendJson(response, 404, { error: "not_found" }); return; }
+          await audit(getDatabase(), session.user.id, "manage.backup_download", request, { name });
+          response.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename="${name}"`, "Content-Length": file.length });
+          response.end(file); return;
+        }
+        const action = Object.hasOwn(ACTIONS, manage[1]) ? ACTIONS[manage[1]] : null;
+        if (!action || request.method !== "POST") { sendJson(response, 404, { error: "not_found" }); return; }
+        if (!originAllowed(request)) { sendJson(response, 403, { error: "origin_not_allowed" }); return; }
+        if (!csrfMatches(session.csrfToken, request.headers["x-csrf-token"])) { sendJson(response, 403, { error: "invalid_csrf" }); return; }
+        let body = {}, raw = null;
+        if (manage[1] === "restore" && request.headers["content-type"] === "application/octet-stream") { raw = await readBody(request, MAX_RESTORE_BYTES); body.passphrase = decodeURIComponent(String(request.headers["x-backup-passphrase"] || "")); }
+        else body = (await readJson(request, MAX_LOGIN_BYTES)) || {};
+        const result = await action({ pool: getDatabase(), env: process.env, user: session.user, body, raw });
+        if (manage[1] !== "status") await audit(getDatabase(), null, `manage.${manage[1]}`, request, { by: session.user.email, ...(typeof body.email === "string" ? { email: body.email.slice(0, 254) } : {}) });
+        sendJson(response, 200, result);
+        return;
+      }
+
+      if (!url.pathname.startsWith("/api/") && (request.method === "GET" || request.method === "HEAD")) {
+        const page = await findPage(url.pathname);
+        if (page) {
+          const zip = response.wantsGzip && /text|svg/.test(page.type), body = zip ? gzipSync(page.body, { level: 6 }) : page.body;
+          response.writeHead(200, { "Content-Type": page.type, "Content-Length": body.length, "Cache-Control": page.cache, Vary: "Accept-Encoding", ...(zip ? { "Content-Encoding": "gzip" } : {}), ...(page.csp ? { "Content-Security-Policy": page.csp } : {}) });
+          response.end(request.method === "HEAD" ? undefined : body);
+          return;
+        }
+      }
+
       sendJson(response, 404, { error: "not_found" });
     } catch (error) {
+      if (response.headersSent) { response.destroy(); return; }
+      if (/^(22|23)\d{3}$/.test(error.code || "")) error = Object.assign(new Error("The value was not accepted by the database."), { statusCode: 400, cause: error });
       const status = Number.isInteger(error.statusCode) ? error.statusCode : 500;
       if (status === 500) process.stderr.write(`Request failed: ${error.message}\n`);
       sendJson(response, status, {
@@ -419,12 +497,21 @@ const isMain = process.argv[1] &&
 if (isMain) {
   const config = loadConfig();
   const server = createAppServer({ config });
+  const stopJobs = startJobs(getPool());
+  let lan = null;
+  if (config.tlsCert && config.tlsKey) {
+    lan = createHttpsServer({ cert: readFileSync(config.tlsCert), key: readFileSync(config.tlsKey) }, server.listeners("request")[0]);
+    lan.listen(config.lanPort, config.lanHost, () => process.stdout.write(`Office network: https://${config.lanHost}:${config.lanPort}\n`));
+  }
   server.listen(config.port, config.host, () => {
     process.stdout.write(`WorldLink office server listening on http://${config.host}:${config.port}\n`);
   });
 
   const shutdown = (signal) => {
     process.stdout.write(`Received ${signal}; shutting down.\n`);
+    stopJobs();
+    lan?.close(); lan?.closeIdleConnections();
+    server.closeIdleConnections();
     server.close(async (error) => {
       if (error) {
         process.stderr.write(`${error.message}\n`);

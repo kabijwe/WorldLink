@@ -20,7 +20,7 @@ test("GET /healthz returns process liveness without claiming database readiness"
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
 });
 
-test("non-health routes are not exposed by the foundation server", async (t) => {
+test("unknown and private paths are not served", async (t) => {
   const server = createAppServer();
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   t.after(() => new Promise((resolve, reject) =>
@@ -28,8 +28,10 @@ test("non-health routes are not exposed by the foundation server", async (t) => 
   ));
 
   const address = server.address();
-  const response = await fetch(`http://127.0.0.1:${address.port}/`);
-  assert.equal(response.status, 404);
+  for (const path of ["/nothing", "/server/.env", "/server/src/server.js", "/README.md", "/database/schema.json", "/assets/..%2fREADME.md", "/%2e%2e/etc/passwd", "/.git/config", "/vendor/nothing.js", "/supabase-setup.sql"]) {
+    const response = await fetch(`http://127.0.0.1:${address.port}${path}`);
+    assert.equal(response.status, 404, path);
+  }
 });
 
 test("health endpoint rejects unsupported methods", async (t) => {

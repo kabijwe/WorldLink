@@ -7,7 +7,7 @@ test("uses safe local defaults", () => {
     host: "127.0.0.1",
     port: 8080,
     environment: "development",
-    cookieSecure: false
+    cookieSecure: false, tlsCert: "", tlsKey: "", lanHost: "0.0.0.0", lanPort: 8443
   });
 });
 
@@ -20,7 +20,7 @@ test("accepts explicit host, port, and environment", () => {
     host: "0.0.0.0",
     port: 9090,
     environment: "test",
-    cookieSecure: false
+    cookieSecure: false, tlsCert: "", tlsKey: "", lanHost: "0.0.0.0", lanPort: 8443
   });
 });
 
