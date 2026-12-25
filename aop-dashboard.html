@@ -1250,7 +1250,7 @@ function renderCal(){const a=adOf(TODAY.m,TODAY.d);
 /* goal cards */
 let goalSel=lsGet('r7goal')||null,drillView=lsGet('r7dview')||'d';
 function goalDefs(cm,Y){const G=[],KK=k=>KP.find(x=>x.k===k);
-  G.push({id:'inst',l:'New installations',dk:'inst',m:mm=>({t:mT(AKP('New Addition'),mm),a:mm===cm?AOPLIVE['New Addition'](mm):(mA(AKP('New Addition'),mm)[0]??dsum('inst',[mm])),src:ST.sites['ins-'+mid(mm)]?'installation file':'daily entries'})});
+  G.push({id:'inst',l:'New installations',dk:'inst',m:mm=>({t:mT(AKP('New Addition'),mm),a:mm===cm?AOPLIVE['New Addition'](mm):(mA(AKP('New Addition'),mm)[0]??dsum('inst',[mm])),src:instNote(mm)||(ST.sites['ins-'+mid(mm)]?'installation file':'daily entries')})});
   for(const k of ['paid','growth','churn','accr','otr','ent','g6','bizi']){const K=KK(k);if(!K)continue;G.push({id:k,l:K.l.replace(' revenue',''),u:K.u,d:K.d,K,dk:K.sum||null,m:mm=>{const[a,src]=kA(K,mm);return{t:kT(K,mm),a,src:k==='paid'&&ST.sites['ins-'+mid(mm)]?'installation file'+(src.includes('daily')?' + marked paid':''):src}}})}
   G.push({id:'tot',l:'Total revenue',u:'npr',m:mm=>{const p=['accr','otr','ent'].map(k=>{const K=KK(k);return K?kA(K,mm)[0]:null}),have=p.filter(v=>v!=null);
     if(have.length)return{t:mT(AKP('Total Revenue'),mm),a:have.reduce((x,y)=>x+ +y,0),src:'accrual + OTR + enterprise'};return{t:mT(AKP('Total Revenue'),mm),a:agg(AKP('Total Revenue'),[mm]).a,src:'AOP file'}}});
@@ -2388,7 +2388,9 @@ async function plExcel(D){await loadXlsx();const wb=XLSX.utils.book_new(),ms=plM
 function emtNow(m,key,dk){const D=ST.kpis[mid(m)],k=D?.emt_source?.[key];if(!k||D.use?.[key]!=='sheet'||D.sv?.[key]!==k.value)return null;const b=adToBs(k.report_date);if(!b||b.m!==m)return null;const later=b.d<DY[m]?dRange(dk,m,b.d+1,DY[m]):null;return{d:b.d,v:+k.value,later,to:+k.value+(later||0)}}
 function instNow(m){const E=emtNow(m,'inst','inst'),D=ST.kpis[mid(m)],F_=ST.sites['ins-'+mid(m)],up=F_?.upto||0,rec=F_?.rows?F_.rows.filter(r=>!r.test&&!r.comp):null;
   /* the saved customers are the count up to the file's last day; days after it come from daily entries */
-  const to=d=>{const e=dRange('inst',m,1,d);return rec?Math.max(rec.filter(r=>r.d<=Math.min(d,up)).length+(d>up?dRange('inst',m,up+1,d)||0:0),e||0):e},all=to(DY[m]);if(!E)return D?.use?.inst==='sheet'&&D.sv?.inst!=null&&all==null?+D.sv.inst:all;if(F_&&up>=E.d)return all;return Math.max(E.v,to(E.d)||0)+(E.later||0)}
+  const to=d=>{const e=dRange('inst',m,1,d);return rec?Math.max(rec.filter(r=>r.d<=Math.min(d,up)).length+(d>up?dRange('inst',m,up+1,d)||0:0),e||0):e},all=to(DY[m]);if(!E)return D?.use?.inst==='sheet'&&D.sv?.inst!=null&&all==null?+D.sv.inst:all;if(F_&&up>=E.d)return all;return Math.max(E.v,rec?rec.filter(r=>r.d<=E.d).length:0)+(E.later||0)}
+/* the EMT report already counts its days, so a typed day inside them never raises the total; the card says when the two differ */
+function instNote(m){const E=emtNow(m,'inst','inst'),F_=ST.sites['ins-'+mid(m)];if(!E||(F_?.upto||0)>=E.d)return'';const e=dRange('inst',m,1,E.d),t=instNow(m)-(E.later||0);return e!=null&&e!==t?`EMT report to ${MN[m]} ${E.d}: ${t} · daily entries add up to ${e}`:''}
 /* a past month is covered by uploads when the file reaches its end or a later month is on file */
 function upCovers(k,m){if(k==='New Addition'){const F_=ST.sites['ins-'+mid(m)];return!!F_?.rows?.length&&((F_.upto||0)>=DY[m]-3||Object.keys(ST.sites).some(id=>/^ins-m\d\d$/.test(id)&&+id.slice(5)-1>m&&ST.sites[id]?.rows?.length))}
   const dk=k==='Growth'?'grow':k==='Churn'?'churn':null;if(!dk||m===0)return false;let n=0;for(let d=1;d<=DY[m];d++)if(has(day(m,d)[dk]))n++;return n>=DY[m]-3}
