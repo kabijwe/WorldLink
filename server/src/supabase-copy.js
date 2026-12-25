@@ -19,6 +19,7 @@ async function call(base, path, { key, token, method = "GET", body } = {}) {
   try { r = await fetch(base + path, { method, headers: { apikey: key, Authorization: `Bearer ${token || key}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(120000) }); }
   catch (e) { throw bad(`Supabase can't be reached from this server: ${e.cause?.code || e.message}`, 502); }
   const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch { /* not JSON */ }
+  if (r.status === 404 && j?.code === "PGRST205") throw Object.assign(bad(`Supabase: ${j.message}`, 502), { noTable: true });
   if (!r.ok) { const m = j?.error_description || j?.msg || j?.message || `HTTP ${r.status}`; throw bad(path.startsWith("/auth") ? `Supabase did not accept the sign-in: ${m}` : `Supabase: ${m}`, path.startsWith("/auth") ? 400 : 502); }
   return j;
 }
@@ -32,13 +33,17 @@ export async function readSupabase({ url, key, email, password }) {
   if (role !== "admin") throw bad("That Supabase account is not an admin, so it can't see everything. Sign in with the admin account.");
   const out = {};
   for (const t of DATA_TABLES) {
+    let absent = false;
     const rows = [], seen = new Set();
     for (let from = 0; ; from += t.page) {
-      const page = await call(base, `/rest/v1/${t.name}?select=*&order=${t.order}&limit=${t.page}&offset=${from}`, { key, token });
+      let page;
+      try { page = await call(base, `/rest/v1/${t.name}?select=*&order=${t.order}&limit=${t.page}&offset=${from}`, { key, token }); }
+      // the sign-in page figures are optional: the dashboard fills them in again by itself
+      catch (e) { if (e.noTable && t.name === "aop_public_glance") { absent = true; break; } throw e; }
       for (const r of page) { const k = t.key.map((c) => r[c]).join("|"); if (!seen.has(k)) { seen.add(k); rows.push(r); } }
       if (page.length < t.page) break;
     }
-    out[t.name] = rows;
+    out[t.name] = absent ? null : rows; // null: Supabase has no such table
   }
   // sign out this one session; other devices stay signed in
   await call(base, "/auth/v1/logout?scope=local", { key, token, method: "POST" }).catch(() => {});
@@ -47,6 +52,7 @@ export async function readSupabase({ url, key, email, password }) {
 export async function compareWith(db, source) {
   const res = {};
   for (const t of DATA_TABLES) {
+    if (!source[t.name]) { res[t.name] = { absent: true, supabase: 0, here: Number((await db.query(`SELECT count(*) AS n FROM ${t.name}`)).rows[0].n), same: 0, differ: 0, missing: 0, extra: 0 }; continue; }
     const local = new Map((await db.query(`SELECT to_jsonb(x) AS j FROM ${t.name} x`)).rows.map(({ j }) => [t.key.map((c) => j[c]).join("|"), rowHash(j, t.strip)]));
     let same = 0, differ = 0, missing = 0;
     for (const r of source[t.name]) { const h = local.get(t.key.map((c) => r[c]).join("|")); if (h === undefined) missing++; else if (h === rowHash(r, t.strip)) same++; else differ++; }
@@ -60,8 +66,9 @@ export async function copyIn(pool, source) {
   const before = await tableCounts(pool), client = await pool.connect();
   try {
     await client.query("BEGIN");
-    for (const t of [...DATA_TABLES].reverse()) await client.query(`DELETE FROM ${t.name}`);
-    for (const t of DATA_TABLES) await insertRows(client, t.name, source[t.name].map((r) => { const o = { ...r }; for (const s of t.strip) o[s] = null; return o; }));
+    const tables = DATA_TABLES.filter((t) => source[t.name]); // a table Supabase lacks is left as it is here
+    for (const t of [...tables].reverse()) await client.query(`DELETE FROM ${t.name}`);
+    for (const t of tables) await insertRows(client, t.name, source[t.name].map((r) => { const o = { ...r }; for (const s of t.strip) o[s] = null; return o; }));
     const check = await compareWith(client, source);
     const wrong = Object.entries(check).filter(([, c]) => c.differ || c.missing || c.extra);
     if (wrong.length) throw bad(`The copy did not match in ${wrong.map(([n]) => n).join(", ")}. Nothing was changed here.`, 500);

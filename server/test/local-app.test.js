@@ -15,7 +15,7 @@ export function fakeSupabase(tables) {
     if (u.pathname === "/auth/v1/token") { const p = JSON.parse(b); return p.password === "right-password" ? out(200, { access_token: p.email.startsWith("viewer") ? "V" : "A" }) : out(400, { error_description: "Invalid login credentials" }); }
     if (u.pathname === "/rest/v1/rpc/aop_dashboard_role") return out(200, /V$/.test(q.headers.authorization) ? "viewer" : "admin");
     if (u.pathname === "/auth/v1/logout") return out(200, {});
-    const t = tables[u.pathname.slice(9)]; if (!t || q.method !== "GET") return out(404, { message: "no" });
+    const t = tables[u.pathname.slice(9)]; if (!t || q.method !== "GET") return out(404, { code: "PGRST205", message: `Could not find the table 'public${u.pathname.slice(8).replace("/", ".")}' in the schema cache` });
     const k = u.searchParams.get("order").split(","), sorted = [...t].sort((a, c) => k.map((x) => a[x]).join("|") < k.map((x) => c[x]).join("|") ? -1 : 1), o = +u.searchParams.get("offset"); out(200, sorted.slice(o, o + +u.searchParams.get("limit")));
   });
   return { s, log, start: () => new Promise((ok) => s.listen(0, "127.0.0.1", () => ok(`http://127.0.0.1:${s.address().port}`))) };
@@ -62,6 +62,15 @@ test("local app end to end", { skip }, async (t) => {
     src.aop_dashboard_docs[0].data.inst = 99; src.aop_dashboard_docs.push({ col: "logs", id: "n1", data: { x: 1 }, updated_by: null, updated_at: "2026-12-21T00:00:00Z" });
     const c = (await admin.act("copy_check", { email: "a@b.co", password: "right-password" })).j.check.aop_dashboard_docs; assert.deepEqual([c.differ, c.missing, c.extra], [1, 1, 0]);
     const again = await admin.act("copy_run", { email: "a@b.co", password: "right-password" }); assert.equal(again.status, 200); assert.match(again.j.backup, /^worldlink-/);
+  });
+  await t.test("a Supabase without the sign-in page figures still copies, any other missing table stops it", async () => {
+    const go = (n) => admin.act(n, { email: "a@b.co", password: "right-password" }), glance = src.aop_public_glance, daily = src.daily_branch_reports;
+    delete src.aop_public_glance;
+    assert.equal((await go("copy_check")).j.check.aop_public_glance.absent, true);
+    const r = await go("copy_run"); assert.equal(r.status, 200, r.j.message); assert.equal(r.j.check.aop_dashboard_docs.same, src.aop_dashboard_docs.length); assert.equal(r.j.check.aop_public_glance.here, 1, "what was here is kept");
+    delete src.daily_branch_reports; const n = async () => +(await pool.query("select count(*) n from daily_branch_reports")).rows[0].n;
+    const x = await go("copy_run"); assert.equal(x.status, 502); assert.match(x.j.message, /daily_branch_reports/); assert.equal(await n(), 1);
+    src.aop_public_glance = glance; src.daily_branch_reports = daily; assert.equal((await go("copy_run")).status, 200);
   });
   let tech = client(), view = client();
   await t.test("people get accounts, must change the temporary password, and keep their level", async () => {
