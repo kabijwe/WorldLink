@@ -143,6 +143,7 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
       }
 
       if (url.pathname === "/api/aop/public-glance" && request.method === "GET") {
+        if (!await getSession(getDatabase(), parseCookies(request.headers.cookie)[SESSION_COOKIE])) { sendJson(response, 401, { error: "unauthenticated" }); return; }
         const result = await getDatabase().query(
           "SELECT id, data, updated_at FROM aop_public_glance WHERE id = 'nbu6' LIMIT 1"
         );
@@ -428,7 +429,7 @@ export function createAppServer({ pool: suppliedPool, config = loadConfig() } = 
         const body = await readJson(request, session ? MAX_BODY_BYTES : MAX_LOGIN_BYTES);
         const write = body?.op !== "select" && body?.op !== "rpc";
         if (session?.user.mustResetPassword) { sendJson(response, 403, { error: "password_change_required" }); return; }
-        if (!session && !(body?.op === "select" && body?.table === "aop_public_glance")) { sendJson(response, 401, { error: "unauthenticated" }); return; }
+        if (!session) { sendJson(response, 401, { error: "unauthenticated" }); return; }
         if (write && !originAllowed(request)) { sendJson(response, 403, { error: "origin_not_allowed" }); return; }
         if (write && !csrfMatches(session.csrfToken, request.headers["x-csrf-token"])) { sendJson(response, 403, { error: "invalid_csrf" }); return; }
         const result = await runDbRequest(getDatabase(), session?.user || null, body);

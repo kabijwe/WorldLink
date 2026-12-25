@@ -45,8 +45,7 @@ test("local app end to end", { skip }, async (t) => {
   assert.equal((await admin.login("admin@example.com", "admin password 1")).status, 200);
 
   await t.test("nothing private is readable without signing in", async () => {
-    for (const table of ["aop_dashboard_docs", "daily_branch_reports", "monthly_performance", "aop_dashboard_members", "worldlink_admins"]) assert.equal((await anon.db({ op: "select", table })).status, 401, table);
-    assert.equal((await anon.db({ op: "select", table: "aop_public_glance" })).status, 200);
+    for (const table of ["aop_dashboard_docs", "daily_branch_reports", "monthly_performance", "aop_dashboard_members", "worldlink_admins", "aop_public_glance"]) assert.equal((await anon.db({ op: "select", table })).status, 401, table);
     assert.equal((await anon.act("status")).status, 401);
     assert.equal((await fetch(base + "/api/manage/file?name=x")).status, 401);
   });

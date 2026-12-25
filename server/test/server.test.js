@@ -203,7 +203,7 @@ test("unassigned account cannot read protected AOP documents", async (t) => {
   assert.deepEqual(await response.json(), { error: "forbidden" });
 });
 
-test("public glance is readable without authentication", async (t) => {
+test("the month summary is not readable without signing in", async (t) => {
   const server = createAppServer({ pool: aopReadPool(null) });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   t.after(() => new Promise((resolve, reject) =>
@@ -212,7 +212,6 @@ test("public glance is readable without authentication", async (t) => {
 
   const address = server.address();
   const response = await fetch(`http://127.0.0.1:${address.port}/api/aop/public-glance`);
-  assert.equal(response.status, 200);
-  const payload = await response.json();
-  assert.equal(payload.glance.id, "nbu6");
+  assert.equal(response.status, 401);
+  assert.equal((await response.json()).glance, undefined);
 });

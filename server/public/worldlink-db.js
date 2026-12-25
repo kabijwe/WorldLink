@@ -43,7 +43,7 @@
     maybeSingle() { this.one = "maybe"; return this; }
     single() { this.one = "one"; return this; }
     async run() {
-      if (!csrf && this.q.table !== "aop_public_glance") await me();
+      if (!csrf) await me();
       const read = this.q.op === "select", k = read && this.q.table === "aop_dashboard_docs" ? JSON.stringify([user && user.id, this.q]) : null, old = k && cache.get(k);
       const r = await post("/api/db", old ? { ...this.q, known: old.version } : this.q);
       if (r.status !== 200) return fail(say(r.body, "The server could not do this."), r.status);

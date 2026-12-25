@@ -151,7 +151,7 @@ By default it binds to `127.0.0.1:8080`. The process liveness endpoint is `http:
 - `GET /api/admin/users`: admin/super_admin-only user directory; Viewer, Technical, and Editor roles receive 403.
 - `GET /api/aop/docs`: authenticated dashboard-member read with bounded pagination.
 - `PUT /api/aop/docs/:collection/:id` and `DELETE /api/aop/docs/:collection/:id`: CSRF-protected writes with the existing Admin/Editor/Technical scope rules.
-- `GET /api/aop/public-glance`: public read of the single `nbu6` summary.
+- `GET /api/aop/public-glance`: signed-in read of the single `nbu6` summary (no figures are shown before sign-in).
 - `PUT /api/aop/public-glance`: CSRF-protected Admin/Editor/Technical update of `nbu6` only.
 - `POST /api/auth/logout`: CSRF-protected session revocation.
 - `POST /api/auth/password`: CSRF-protected password change and revocation of other sessions.
