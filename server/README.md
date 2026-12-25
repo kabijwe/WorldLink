@@ -12,10 +12,10 @@ cd /opt/worldlink
 sudo bash server/setup-kali.sh
 ```
 
-It asks for your email, your name and a new password for this server. At the end it prints two things to keep:
+It asks for your email, your name and a new password for this server. If it finds an earlier WorldLink database it keeps the accounts and data in it and doesn't ask. At the end it shows:
 
 - the office address, like `https://192.168.1.20:8443/server`
-- the **backup passphrase**. Keep it somewhere other than this machine. Without it no backup can be opened.
+- how to see the **backup passphrase**. Write it down and keep it somewhere other than this machine. Without it no backup can be opened.
 
 The browser warns about the certificate the first time, because the machine made it itself. Give the machine a fixed address in your router so the link doesn't change. If the address does change, run the setup script again. The server starts by itself after a restart. Turn off sleep on the machine.
 
@@ -90,7 +90,8 @@ journalctl -u worldlink -n 50
 ```
 
 - **Other computers can't open the office address:** check they are on the same network and that a firewall isn't blocking port 8443 (`sudo ufw allow 8443/tcp` if you use ufw).
-- **Forgot a password:** another admin can press **New password** on `/server`.
+- **Forgot a password:** another admin can press **New password** on `/server`. For the admin's own, run `sudo bash server/admin-password.sh` on the machine.
+- **The backup passphrase was seen by someone else:** run `sudo bash server/new-passphrase.sh`, then make a new backup. Older backups still need the old one.
 
 Never commit `server/.env`.
 

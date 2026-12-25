@@ -39,7 +39,7 @@ if [ ! -f "$ENVF" ]; then
   KEY="$(grep -oE "sb_publishable_[A-Za-z0-9_-]+" "$APP/aop-dashboard.html" | head -1 || true)"
   umask 077
   sed -e "s#^DATABASE_URL=.*#DATABASE_URL=postgresql://worldlink_app:$DBPW@127.0.0.1:$PORT_PG/worldlink_local#" -e "s#^BACKUP_DIR=.*#BACKUP_DIR=$DATA/backups#" -e "s#^BACKUP_PASSPHRASE=.*#BACKUP_PASSPHRASE=$PASS#" -e "s#^SUPABASE_KEY=.*#SUPABASE_KEY=$KEY#" -e "s#^TLS_CERT=.*#TLS_CERT=$DATA/tls/cert.pem#" -e "s#^TLS_KEY=.*#TLS_KEY=$DATA/tls/key.pem#" "$SRV/.env.example" > "$ENVF"
-  umask 022; NEWPASS=1
+  umask 022
 fi
 chown root:"$RUNAS" "$ENVF"; chmod 640 "$ENVF"
 
@@ -58,6 +58,8 @@ if [ "$(runuser -u postgres -- psql -d worldlink_local -qtAc 'select count(*) fr
   read -r -p "  Your email: " ADMIN_EMAIL; read -r -p "  Your name: " ADMIN_NAME
   while :; do read -r -s -p "  Password, 12 characters or more: " ADMIN_PASSWORD; echo; read -r -s -p "  Again: " A2; echo; [ "$ADMIN_PASSWORD" = "$A2" ] && [ "${#ADMIN_PASSWORD}" -ge 12 ] && break; echo "  Too short, or not the same. Try again."; done
   export ADMIN_EMAIL ADMIN_NAME ADMIN_PASSWORD; npm run -s create-admin; unset ADMIN_PASSWORD A2
+else
+  echo "  This database already has an admin, so your earlier accounts and data are kept."
 fi
 
 say "6 of 6  Start, and start again after every restart"
@@ -84,12 +86,15 @@ ReadWritePaths=$DATA $EXTRA
 [Install]
 WantedBy=multi-user.target
 UNIT
-systemctl daemon-reload; systemctl enable worldlink >/dev/null 2>&1; systemctl restart worldlink
-for _ in $(seq 1 20); do curl -fs http://127.0.0.1:8080/api/health/ready >/dev/null 2>&1 && OK=1 && break; sleep 1; done
-[ "${OK:-}" = 1 ] || die "The server did not start. Look at: journalctl -u worldlink -n 50"
+systemctl daemon-reload; systemctl enable worldlink >/dev/null 2>&1; systemctl restart worldlink; sleep 3
+for _ in $(seq 1 20); do [ "$(systemctl is-active worldlink)" = active ] && curl -fs http://127.0.0.1:8080/api/health/ready >/dev/null 2>&1 && OK=1 && break; sleep 1; done
+[ "${OK:-}" = 1 ] || die "The server did not start. Look at: journalctl -u worldlink -n 50
+If it says EADDRINUSE, an older copy is still running. See which:  sudo ss -ltnp | grep 8080"
 
 say "Ready"
 echo "  On this machine and the office network:  https://${IP:-$NAME}:8443/server"
 echo "  The browser warns about the certificate the first time, because this machine made it itself."
 echo "  For mobile data, follow 'Open it from outside' in server/README.md."
-if [ "${NEWPASS:-}" = 1 ]; then echo; echo "  BACKUP PASSPHRASE: $PASS"; echo "  Write it down and keep it away from this machine. Without it, no backup can be opened."; else echo; echo "  The backup passphrase is in server/.env. Keep a copy of it away from this machine."; fi
+echo; echo "  Write down the backup passphrase and keep it away from this machine. Without it, no backup can be opened."
+echo "  Don't share it or paste it in a chat. To see it:  sudo grep PASSPHRASE $ENVF"
+echo; echo "  Forgot the admin password?  sudo bash $SRV/admin-password.sh"
