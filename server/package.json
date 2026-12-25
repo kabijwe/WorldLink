@@ -17,6 +17,8 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/plus-jakarta-sans": "5.3.1",
     "argon2": "^0.44.0",
     "jspdf": "2.5.1",
     "jszip": "3.10.1",
