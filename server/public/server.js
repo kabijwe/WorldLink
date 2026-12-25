@@ -12,7 +12,20 @@
   const act = (name, body, raw) => post("/api/manage/" + name, body, raw);
   const say = (el, text, cls) => { el.className = "msg " + (cls || ""); el.textContent = text; };
   async function busy(btns, fn) { btns = [].concat(btns); btns.forEach((b) => b.disabled = true); try { await fn(); } finally { btns.forEach((b) => b.disabled = false); } }
-  function show(id) { for (const x of ["login", "pass", "app"]) $(x).hidden = x !== id; $("out").hidden = !user; }
+  function show(id) { for (const x of ["login", "pass", "app"]) $(x).hidden = x !== id; $("out").hidden = !user; document.body.classList.toggle("gate", id !== "app"); $("gl").hidden = true; document.body.classList.remove("wg"); if (id === "login") glance(); }
+  // the month at a glance, as on the dashboard's sign-in page
+  const MN = ["Shrawan", "Bhadra", "Ashoj", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra", "Baishakh", "Jestha", "Ashad"];
+  const num = (v, u) => u === "npr" ? "Rs " + Math.round(v).toLocaleString("en-IN") : u === "%" ? (+v).toFixed(1) + "%" : u === "h" ? (+v).toFixed(1) + " h" : Number.isInteger(+v) ? (+v).toLocaleString("en-IN") : (+v).toFixed(1);
+  async function glance() {
+    try {
+      const r = await fetch("/api/aop/public-glance"), j = r.ok && ((await r.json()).glance || {}).data; if (!j || !Array.isArray(j.tiles) || !j.tiles.length || !MN[j.m] || $("login").hidden) return;
+      const c = (s) => /^(ok|warn|bad)$/.test(s) ? s : "na", ts = j.ts ? new Date(j.ts) : null;
+      $("gl").innerHTML = `<h2>${MN[j.m]} at a glance</h2><div class="gls">Up to ${MN[j.m]} ${esc(j.d)} · ${esc(j.left)} day${j.left === 1 ? "" : "s"} left · where we should be: ${esc(j.pace)}%</div><div class="glg">` +
+        j.tiles.map((t) => `<div class="glt"><div class="gll"><span>${esc(t.l)}</span>${t.tag ? `<span class="gt ${c(t.s)}">${esc(t.tag)}</span>` : ""}</div><b>${t.a == null ? "–" : esc(num(t.a, t.u))}${t.t != null ? ` <small>/ ${esc(num(t.t, t.u))}${t.p != null && t.d !== "down" ? " · " + Math.round(t.p) + "%" : ""}</small>` : ""}</b><span class="gb"><i class="${c(t.s)}" style="width:${Math.max(2, Math.min(100, +t.w || 0))}%"></i></span></div>`).join("") +
+        `</div><div class="glf">${ts && !isNaN(ts) ? "Updated " + ts.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : ""}</div>`;
+      $("gl").hidden = false; document.body.classList.add("wg");
+    } catch (e) { /* the figures are optional here */ }
+  }
   async function start() {
     const r = await fetch("/api/auth/me", { credentials: "same-origin" }); if (r.ok) { const j = await r.json(); user = j.user; csrf = j.csrfToken; } else user = null;
     if (!user) return show("login"); if (user.mustResetPassword || location.hash === "#password") return show("pass");
