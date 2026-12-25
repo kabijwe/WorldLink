@@ -92,7 +92,7 @@ for _ in $(seq 1 20); do [ "$(systemctl is-active worldlink)" = active ] && curl
 If it says EADDRINUSE, an older copy is still running. See which:  sudo ss -ltnp | grep 8080"
 
 say "Ready"
-echo "  On this machine and the office network:  https://${IP:-$NAME}:8443/server"
+echo "  On this machine and the office network:  https://${IP:-$NAME}:$(sed -n "s/^LAN_PORT=//p" "$ENVF")/server"
 echo "  The browser warns about the certificate the first time, because this machine made it itself."
 echo "  For mobile data, follow 'Open it from outside' in server/README.md."
 echo; echo "  Write down the backup passphrase and keep it away from this machine. Without it, no backup can be opened."
