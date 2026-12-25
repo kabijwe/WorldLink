@@ -56,11 +56,10 @@
   }
   async function rpc(name) { await me(); const r = await post("/api/db", { op: "rpc", name }); return r.status === 200 ? { data: r.body.data, error: null } : fail(say(r.body, "The server could not do this.")); }
   window.supabase = { createClient: () => ({ auth, from: (t) => new Query(t), rpc }) };
-  /* a way to the server page, for admins, in the menu */
+  /* tells the dashboard to show the server page link, for admins */
   function mark() {
-    const nav = document.getElementById("nav"); if (!nav || document.getElementById("navServer") || !user || !/admin/.test(user.role || "")) return;
-    const a = document.createElement("a"); a.href = "/server"; a.id = "navServer"; a.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><span>Server and data</span>';
-    const adm = document.getElementById("navAdmin"); if (adm) adm.after(a); else nav.appendChild(a);
+    if (!user || !/admin/.test(user.role || "")) { delete document.documentElement.dataset.wlServer; return; }
+    document.documentElement.dataset.wlServer = "1"; window.dispatchEvent(new Event("wl-server"));
   }
   me().then(mark);
 })();
