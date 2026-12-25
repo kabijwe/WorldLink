@@ -13,11 +13,11 @@ const pkg = (name) => dirname(require.resolve(`${name}/package.json`));
 export const VENDOR = {
   "xlsx.js": ["xlsx", "dist/xlsx.full.min.js"], "jspdf.js": ["jspdf", "dist/jspdf.umd.min.js"], "jszip.js": ["jszip", "dist/jszip.min.js"],
   "pptxgen.js": ["pptxgenjs", "dist/pptxgen.bundle.js"], "leaflet.js": ["leaflet", "dist/leaflet.js"], "leaflet.css": ["leaflet", "dist/leaflet.css"],
-  ...Object.fromEntries([["barlow-condensed", [600, 700, 800]], ["plus-jakarta-sans", [400, 500, 600, 700, 800]]].flatMap(([f, w]) => w.map((n) => [`fonts/${f}-${n}.woff2`, [`@fontsource/${f}`, `files/${f}-latin-${n}-normal.woff2`]]))),
+  ...Object.fromEntries([["barlow-condensed", [600, 700, 800]], ["plus-jakarta-sans", [400, 500, 600, 700, 800]], ["inter", [400, 600, 700]], ["space-grotesk", [500, 700]]].flatMap(([f, w]) => w.map((n) => [`fonts/${f}-${n}.woff2`, [`@fontsource/${f}`, `files/${f}-latin-${n}-normal.woff2`]]))),
   ...Object.fromEntries(["layers.png", "layers-2x.png", "marker-icon.png", "marker-icon-2x.png", "marker-shadow.png"].map((f) => [`images/${f}`, ["leaflet", `dist/images/${f}`]]))
 };
 // the dashboard's fonts, kept here so they load without internet
-const FONTS = [["Barlow Condensed", "barlow-condensed", [600, 700, 800]], ["Plus Jakarta Sans", "plus-jakarta-sans", [400, 500, 600, 700, 800]]]
+const FONTS = [["Barlow Condensed", "barlow-condensed", [600, 700, 800]], ["Plus Jakarta Sans", "plus-jakarta-sans", [400, 500, 600, 700, 800]], ["Inter", "inter", [400, 600, 700]], ["Space Grotesk", "space-grotesk", [500, 700]]]
   .flatMap(([n, f, w]) => w.map((x) => `@font-face{font-family:"${n}";font-style:normal;font-weight:${x};font-display:swap;src:url(/vendor/fonts/${f}-${x}.woff2) format("woff2")}`)).join("\n");
 // [what to find, what to put]; every page is checked against these in the tests
 export const REWRITES = [
