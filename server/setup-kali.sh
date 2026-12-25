@@ -13,13 +13,16 @@ case "$APP" in /root/*|/home/*) die "Put the folder in /opt first, so the servic
   sudo mv '$APP' /opt/worldlink && cd /opt/worldlink && sudo bash server/setup-kali.sh";; esac
 
 say "1 of 6  Programs"
-apt-get update -qq
-apt-get install -y -qq postgresql postgresql-client openssl ca-certificates curl git >/dev/null
+echo "  Downloading and installing. This can take several minutes on a slow connection."
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+APT=(apt-get -y -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+"${APT[@]}" update
+"${APT[@]}" install postgresql postgresql-client openssl ca-certificates curl git
 node_ok(){ command -v node >/dev/null && node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=9)?0:1)'; }
-if ! node_ok; then apt-get install -y -qq nodejs npm >/dev/null || true; fi
+if ! node_ok; then "${APT[@]}" install nodejs npm || true; fi
 node_ok || die "Node.js 22.9 or newer is needed and this system offers $(node -v 2>/dev/null || echo none).
 Install it from https://nodejs.org/en/download and run this again."
-command -v npm >/dev/null || apt-get install -y -qq npm >/dev/null
+command -v npm >/dev/null || "${APT[@]}" install npm
 
 say "2 of 6  Service account and folders"
 id "$RUNAS" >/dev/null 2>&1 || useradd --system --home-dir "$DATA" --shell /usr/sbin/nologin "$RUNAS"
